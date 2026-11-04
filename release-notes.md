@@ -1,10 +1,8 @@
-## QuaX v4.20.1
+## QuaX v4.21.1
 
-What's new in QuaX v4.20.1:
-  - Opening a community shows a progress indicator instead of an empty page <sup>[[view modified code]](https://github.com/teskann/quax/commit/afa32d3c96fe61dd123d01796d2239a3117de189)</sup>
-  - Search results scroll smoothly again while the filter chips hide (fixed #311) <sup>[[view modified code]](https://github.com/teskann/quax/commit/e981164a29cf4105a2246cb9b1cae20ae942d5af)</sup>
-  - Updated API calls to match X website version (by @quax-bot) <sup>[[view modified code]](https://github.com/teskann/quax/commit/45648849cb85f3a016adf7ab6d6262839440f0c7)</sup>
-  - Tapping the repost button of a post opens its quotes <sup>[[view modified code]](https://github.com/teskann/quax/commit/748be4f4f30d2b6f23e00674661db4a50d7453b9)</sup>
+What's new in QuaX v4.21.1:
+  - Mentions, hashtags and links take the theme color right after a restart or a theme change (fixed #335) <sup>[[view modified code]](https://github.com/teskann/quax/commit/038635b5bd55bcf0e0f33289d73040e126258678)</sup>
+  - Fixed "couldn't find the sign module importer" errors because of changes on X side. Implemented a more robust solution that should avoid recurring failures (Fixed #348) <sup>[[view modified code]](https://github.com/teskann/quax/commit/6bfe9d857f6323ddb075287c36b848247eb19f99)</sup>
 
 
 ---

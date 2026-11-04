@@ -81,6 +81,14 @@ class SettingsPostsFragment extends StatelessWidget {
                 pref: optionDisableWarningsForUnrelatedPostsInFeed,
               ),
             ),
+            LabeledPref(
+              child: HalftonePrefSwitch(
+                glyph: HSettingIcons.keepFeedPosition,
+                title: Text(l10n.keep_feed_position),
+                subtitle: Text(l10n.keep_feed_position_description),
+                pref: optionKeepFeedOffset,
+              ),
+            ),
           ],
         ),
       ]),

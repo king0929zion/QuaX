@@ -282,6 +282,10 @@
   "@hide": {},
   "hide_from_main_feed": "Hide from main feed",
   "@hide_from_main_feed": {},
+  "hide_release_notes": "Hide the release notes",
+  "@hide_release_notes": {
+    "description": "Accessibility label of the button that hides the release notes post"
+  },
   "hide_sensitive_tweets": "Hide sensitive posts",
   "@hide_sensitive_tweets": {},
   "home": "Home",
@@ -339,6 +343,10 @@
   "@join_our_discord": {},
   "joined": "Joined {date}",
   "@joined": {},
+  "keep_feed_position": "Keep the feed position",
+  "@keep_feed_position": {},
+  "keep_feed_position_description": "Feeds reopen where you left them, without loading new posts. Pull down to load them.",
+  "@keep_feed_position_description": {},
   "language": "Language",
   "@language": {},
   "language_subtitle": "Requires a restart",
@@ -363,6 +371,8 @@
   "@load_media_manually": {},
   "load_media_manually_description": "Photos and videos won't load until you tap them, to save mobile data.",
   "@load_media_manually_description": {},
+  "log_in_again": "Log in again",
+  "@log_in_again": {},
   "log_out": "Log out",
   "@log_out": {
     "description": "Button removing the X account the user just logged in with from QuaX"
@@ -580,6 +590,10 @@
   },
   "refresh": "Refresh",
   "@refresh": {},
+  "release_notes_version": "Version {version}",
+  "@release_notes_version": {
+    "description": "Heading of the changes of one version in the release notes"
+  },
   "released_under_the_mit_license": "Released under the MIT License",
   "@released_under_the_mit_license": {},
   "remove_from_saved": "Remove from saved",
@@ -726,6 +740,14 @@
   "@search_filters_until": {},
   "search_filters_words": "Words",
   "@search_filters_words": {},
+  "search_rejected_message": "𝕏 doesn't accept some combinations of words and filters. Try again with another search.",
+  "@search_rejected_message": {
+    "description": "Body of the card titled search_rejected_title: the search itself is at fault, not QuaX"
+  },
+  "search_rejected_title": "𝕏 rejected this search",
+  "@search_rejected_title": {
+    "description": "Title of the card shown in place of search results when 𝕏 refused to run the search the user typed, e.g. some filters alone on the Top tab"
+  },
   "search_tab_communities": "Communities",
   "@search_tab_communities": {},
   "search_tab_latest": "Latest",
@@ -742,6 +764,17 @@
   "@select": {},
   "send": "Send",
   "@send": {},
+  "session_rejected_message": "Check that the account still works on x.com, then log in again.",
+  "@session_rejected_message": {},
+  "session_rejected_title": "𝕏 logged out {account}",
+  "@session_rejected_title": {
+    "description": "Title of the error shown when 𝕏 answered 401: the session of the account is no longer valid. {account} is its screen name, e.g. \"@alice\"",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "settings": "Settings",
   "@settings": {},
   "share": "Share",
@@ -786,6 +819,32 @@
   "@sort_by": {
     "description": "Accessibility label of the menu choosing how a list is sorted"
   },
+  "space_back_10_seconds": "Back 10 seconds",
+  "@space_back_10_seconds": {},
+  "space_ended": "Ended",
+  "@space_ended": {},
+  "space_forward_10_seconds": "Forward 10 seconds",
+  "@space_forward_10_seconds": {},
+  "space_host": "Host",
+  "@space_host": {},
+  "space_hosts": "Hosts",
+  "@space_hosts": {},
+  "space_listen_live": "Listen live",
+  "@space_listen_live": {},
+  "space_listening": "{count, plural, one{1 listening} other{{count} listening}}",
+  "@space_listening": {},
+  "space_live": "Live",
+  "@space_live": {},
+  "space_no_recording": "No recording",
+  "@space_no_recording": {},
+  "space_not_started": "Not started yet",
+  "@space_not_started": {},
+  "space_play_recording": "Play recording",
+  "@space_play_recording": {},
+  "space_speakers": "Speakers",
+  "@space_speakers": {},
+  "space_tuned_in": "{count, plural, one{1 tuned in} other{{count} tuned in}}",
+  "@space_tuned_in": {},
   "subscribe": "Subscribe",
   "@subscribe": {},
   "subscribers_only_post": "Post reserved for subscribers of @{screenName}",
@@ -893,6 +952,8 @@
   "@unable_to_load_the_profile": {},
   "unable_to_load_the_search_results": "Unable to load the search results.",
   "@unable_to_load_the_search_results": {},
+  "unable_to_load_the_space": "Unable to load the Space",
+  "@unable_to_load_the_space": {},
   "unable_to_load_the_trends_for_widget_place_name": "Unable to load the trends for {widgetPlaceName}",
   "@unable_to_load_the_trends_for_widget_place_name": {},
   "unable_to_load_the_tweet": "Unable to load the post",
@@ -905,6 +966,8 @@
   "@unable_to_open_link": {},
   "unable_to_open_link_details": "The link you clicked could not be opened in QuaX. Either the link is actually invalid or this is an error that should be reported.",
   "@unable_to_open_link_details": {},
+  "unable_to_play_the_space": "Unable to play the Space",
+  "@unable_to_play_the_space": {},
   "unable_to_refresh_the_subscriptions": "Unable to refresh the subscriptions",
   "@unable_to_refresh_the_subscriptions": {},
   "unable_to_run_the_database_migrations": "Unable to run the database migrations",
@@ -975,6 +1038,10 @@
   "@whether_to_hide_tweets_marked_as_sensitive": {},
   "which_tab_is_shown_when_the_app_opens": "Which tab is shown when the app opens",
   "@which_tab_is_shown_when_the_app_opens": {},
+  "x_returned_an_error": "𝕏 returned an error",
+  "@x_returned_an_error": {
+    "description": "Title of the error card shown when 𝕏 answered an error instead of what QuaX asked for. The technical message of 𝕏 is shown below it, with a button to report the bug"
+  },
   "yes": "Yes",
   "@yes": {},
   "yes_please": "Yes, please",

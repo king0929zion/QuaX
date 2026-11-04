@@ -19,12 +19,14 @@ import 'package:quax/tweet/_media.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/user.dart';
 import 'package:quax/utils/urls.dart';
+import 'package:quax/ui/link_style.dart';
 import 'package:quax/utils/rich_text.dart';
 import 'package:intl/intl.dart';
 import 'package:quax/ui/locale_fallback.dart';
 import 'package:measure_size/measure_size.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
+import 'package:quax/subscriptions/users_model.dart';
 import 'package:share_plus/share_plus.dart';
 
 typedef TabTitleBuilder = String Function(BuildContext context);
@@ -68,7 +70,10 @@ class ProfileScreen extends StatelessWidget {
 
     return Provider(
         create: (context) {
-          return ProfileModel()..loadProfileByScreenName(args.screenName!);
+          final subscriptions = context.read<SubscriptionsModel>();
+          return ProfileModel()
+            ..observer(onState: (profile) => subscriptions.refreshSubscriptions([profile.user]))
+            ..loadProfileByScreenName(args.screenName!);
         },
         child: _ProfileScreen(id: args.id, screenName: args.screenName, tabIndex: args.tabIndex));
   }
@@ -394,7 +399,7 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
                                                   maxLines: 5,
                                                   TextSpan(
                                                       style: HalftoneType.body(h.ink, size: 14.5, height: 1.5),
-                                                      children: displayRichText(descParts)
+                                                      children: displayRichText(descParts, linkStyle(context))
                                                   ))),
                                       Padding(
                                             padding: const EdgeInsets.only(bottom: 8.0),

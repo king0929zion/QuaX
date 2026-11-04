@@ -71,8 +71,12 @@ class _GlyphPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final scale = size.width / 24;
+    // A glyph is square: draw it in the largest centered square, so that a box stretched by its parent (such as a
+    // Positioned with left and right) does not blow the glyph up to the box width and spill over what is around it
+    final side = math.min(size.width, size.height);
+    final scale = side / 24;
     canvas.save();
+    canvas.translate((size.width - side) / 2, (size.height - side) / 2);
     canvas.scale(scale);
     final stroke = Paint()
       ..color = color

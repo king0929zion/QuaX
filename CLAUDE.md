@@ -8,14 +8,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build & Development Commands
 
-Use `fvm flutter` instead of raw `flutter` to enforce the pinned SDK version (3.47.8).
+Use `fvm flutter` instead of raw `flutter` to enforce the pinned SDK version (3.47.9).
 
 ```bash
 # Install the pinned Flutter SDK and activate it for this project
 fvm install
 fvm use
 
-# Generate launcher icon assets
+# Generate the PNG icons from the logo drawable
 python -mvenv .venv
 bash -c '
   source ./.venv/bin/activate
@@ -25,7 +25,6 @@ bash -c '
 
 # Run all build steps through fvm so the pinned SDK is used
 fvm flutter pub get
-fvm dart run flutter_launcher_icons
 fvm dart run dart_pubspec_licenses:generate
 fvm dart run intl_utils:generate
 fvm dart run flutter_iconpicker:generate_packs --packs material
@@ -49,6 +48,7 @@ Each feature folder contains its screen(s) and its model:
 | `home/` | Home screen with tab navigation |
 | `profile/` | User profile view |
 | `community/` | X communities: their page, members and search results |
+| `space/` | X Spaces: the card of a shared Space, its page and its player |
 | `tweet/` | Tweet card rendering, threads, video playback |
 | `search/` | Search for tweets and users |
 | `trends/` | Trending topics |
@@ -84,12 +84,15 @@ When requests fail because of the `x-client-transaction-id` header (e.g. `Couldn
 
 `AccountSelector.pick()` draws at random among the untried accounts with a credit left. Rate limits **short-circuit**: an account with no credit left on the endpoint is never picked, and when no untried account has a credit, `RateLimitedException` is thrown without sending anything. Errors surface through the single `ErrorCard` in `ui/errors.dart` (wrapped by `FullPageErrorWidget` when it takes the page), which gives each of these its own title and actions:
 - every account is out of credits, or got a 429, on the endpoint → `RateLimitedException`;
+- X answered 401, i.e. it no longer accepts the session of the account → `SessionRejectedException`, whose card offers to log in again. Logging in with an account already saved replaces it (`saveAccount()` in `accounts.dart`);
 - X answered 404, which happens now and then in normal use → `NotFoundException` (thrown in `get()`), whose card only offers retry, as its primary action;
 - there is no account at all → an unauthenticated (guest) request is attempted first; `NoAccountAvailableException` is thrown only if that guest request also fails.
 
 Any other error response is surfaced as-is via `HttpException`, and the card then offers to report it as a prefilled GitHub issue. Retry simply re-runs `fetch()`.
 
-Group feeds cache each chunk's tweets in `feed_group_chunk`: the first page (on open or refresh) shows the cache, reloads every chunk from scratch and replaces a chunk's cache only once X answered, so offline or rate-limited chunks keep theirs; later pages follow the stored `cursor_bottom`. They send one search per chunk in parallel, and a failing chunk must not block the others: `_listTweets()` (`group/_feed.dart`) keeps what X answered and the stored tweets of the failed chunks, and the error goes to `TweetFeedController.partialError`, shown above the tweets. When part of the feed loaded, a rate limit there becomes a `FeedRateLimitedException`, whose card says the whole feed could not be loaded, when to retry, and how many subscriptions loaded out of the total. When nothing loaded, the plain `RateLimitedException` is shown. The page only fails when every chunk did.
+Group feeds cache each chunk's tweets in `feed_group_chunk`: on open, the cache fills the list that loads the next pages, then a refresh reloads every chunk from scratch and replaces a chunk's cache only once X answered, so offline or rate-limited chunks keep theirs; each chunk then goes on from the `cursor_bottom` of its own last stored page. An empty page is stored without a cursor, and a chunk without a cursor is not searched again until the next refresh. `TweetFeedController.softRefresh()` stops loading next pages until the refreshed first page is in. A tweet already listed is not added again. At startup, `purgeOrphanFeedChunks()` drops the cache of the chunks no feed is made of anymore. They send one search per chunk in parallel, and a failing chunk must not block the others: `_listTweets()` (`group/_feed.dart`) keeps what X answered and the stored tweets of the failed chunks, and the error goes to `TweetFeedController.partialError`, shown above the tweets. When part of the feed loaded, a rate limit there becomes a `FeedRateLimitedException`, whose card says the whole feed could not be loaded, when to retry, and how many subscriptions loaded out of the total. When nothing loaded, the plain `RateLimitedException` is shown. The page only fails when every chunk did.
+
+With the "Keep the feed position" option, a feed opens on its cache without reloading it, on the tweet stored in `subscription_group.feed_position`. `PaginatedTweetList` remembers the highest tweet whose top is on the screen after each scroll, and lays the list out from that tweet (`CustomScrollView.center`), the newer tweets above it only once scrolled to, so opening there costs nothing. Scrolling to the top goes through `FeedScrollController.scrollToTop()`, which first lays the list out from its newest tweet again: `animateTo(0)` alone would stop on the remembered tweet.
 
 ### Search filters (`lib/search/`)
 
@@ -115,6 +118,7 @@ Strings live in `lib/l10n/*.arb` files. The `L10n` class in `lib/generated/l10n.
 - NEVER insert raw strings in the code if they are displayed on the UI, always use translated strings in arb files
 - Anytime when you are about to copy/paste code from somewhere, think about refactoring instead. Ask me first what to do in such cases.
 - Go easy on comments. Avoid comments that are obvious or redundant, or that simply describe the code you're about to write.
+- Put a comment right above the line it explains. A comment above a function, a class or a field describes it as a whole, never one detail of how it works.
 
 ## Custom Skills
 

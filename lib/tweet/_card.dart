@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/space/space_card.dart';
 import 'package:quax/tweet/_card_frame.dart';
 import 'package:quax/tweet/_carousel_card.dart';
 import 'package:quax/tweet/_grok_card.dart';
@@ -170,6 +171,9 @@ class TweetCard extends StatelessWidget {
 
         var child = TweetMedia(media: [Media.fromJson(media)], username: tweet.user!.screenName!, sensitive: false);
         return _createWebsiteCard(unifiedCard, uri, child);
+      case 'video_app':
+        // ad to install the Grok app, eg https://x.com/grok/status/2114225197637070993
+        return const SizedBox.shrink();
       case 'image_carousel_website':
         return ImageCarouselCard.fromUnifiedCard(unifiedCard, tweet.user!.screenName!) ??
             _createUnsupportedCard(context);
@@ -458,6 +462,9 @@ class TweetCard extends StatelessWidget {
                 ),
               ],
             ));
+      case '3691233323:audiospace':
+        final id = card['binding_values']?['id']?['string_value'] as String?;
+        return id == null ? _createUnsupportedCard(context) : SpaceCard(id: id);
       default:
         return _createUnsupportedCard(context);
     }

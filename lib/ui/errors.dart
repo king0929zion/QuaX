@@ -260,7 +260,7 @@ Future<void> reportBug(BuildContext context,
   await openUri(context, uri.toString());
 }
 
-enum _PrimaryAction { report, addAccount, retry }
+enum _PrimaryAction { report, addAccount, logIn, retry }
 
 typedef _CardContent = ({IconData icon, String title, String details, _PrimaryAction? primary});
 
@@ -300,6 +300,12 @@ class ErrorCard extends StatelessWidget {
           details: l10n.no_account_available_message,
           primary: _PrimaryAction.addAccount,
         ),
+      SessionRejectedException(:final screenName) => (
+          icon: Icons.key_off,
+          title: l10n.session_rejected_title(screenName == null ? l10n.unknown_username : '@$screenName'),
+          details: l10n.session_rejected_message,
+          primary: _PrimaryAction.logIn,
+        ),
       FeedRateLimitedException(:final availableAt, :final loaded, :final total) => (
           icon: Icons.hourglass_empty,
           title: l10n.feed_rate_limited_title,
@@ -319,6 +325,18 @@ class ErrorCard extends StatelessWidget {
           title: l10n.not_found_title,
           details: l10n.not_found_message,
           primary: _PrimaryAction.retry,
+        ),
+      RejectedSearchException() => (
+          icon: Icons.search_off,
+          title: l10n.search_rejected_title,
+          details: l10n.search_rejected_message,
+          primary: null,
+        ),
+      XApiError(:final message) => (
+          icon: Icons.error_outline,
+          title: l10n.x_returned_an_error,
+          details: message,
+          primary: _PrimaryAction.report,
         ),
       TwitterError() => (
           icon: Icons.error_outline,
@@ -366,6 +384,10 @@ class ErrorCard extends StatelessWidget {
       _PrimaryAction.addAccount => FilledButton(
           onPressed: () => openAddAccount(context),
           child: Text(l10n.add_account),
+        ),
+      _PrimaryAction.logIn => FilledButton(
+          onPressed: () => openAddAccount(context),
+          child: Text(l10n.log_in_again),
         ),
       _PrimaryAction.retry => FilledButton(
           onPressed: () => onRetry?.call(),

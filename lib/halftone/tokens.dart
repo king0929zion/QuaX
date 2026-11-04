@@ -154,10 +154,6 @@ class HalftoneColors extends ThemeExtension<HalftoneColors> {
 /// Colour of tappable entities (#tags, @mentions, links) in tweet text. The
 /// entity spans are built without a context, so the app shell keeps this in
 /// step with the current theme (`.tx .tag{color:var(--accent)}`).
-abstract final class HalftoneLinks {
-  static Color color = HalftoneColors.light.accent;
-}
-
 /// Short accessor: `Halftone.of(context)`.
 abstract final class Halftone {
   static HalftoneColors of(BuildContext context) =>

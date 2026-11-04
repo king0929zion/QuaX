@@ -41,6 +41,7 @@ const optionDiscordPopupDismissed = 'discord_popup.dismissed';
 const optionOnboardingDone = 'onboarding.done';
 
 const optionDisableWarningsForUnrelatedPostsInFeed = 'disable_warnings_for_unrelated_posts_in_feed';
+const optionKeepFeedOffset = 'keep_feed_offset';
 
 const alwaysShowFullTweetContents = 'always_show_full_tweet_contents';
 
@@ -106,6 +107,7 @@ const int maxSubscriptionsPerAccount = (maxSearchesPer15min - 2) ~/ 3 * subscrip
 
 const routeHome = '/';
 const routeCommunity = '/community';
+const routeSpace = '/space';
 const routeGroup = '/group';
 const routeProfile = '/profile';
 const routeSearch = '/search';
@@ -117,3 +119,4 @@ const routeStatus = '/status';
 
 const discordInviteUrl = 'https://discord.gg/K7UHuywPWD';
 const issuesUrl = 'https://github.com/teskann/quax/issues';
+const quaxIcon = 'assets/icon.png';

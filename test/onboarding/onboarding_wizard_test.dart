@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:quax/onboarding/_on_device_animation.dart';
 import 'package:quax/onboarding/onboarding_screen.dart';
 
@@ -96,6 +97,37 @@ void main() {
     expect(find.text('Browse 𝕏 with no ads or trackers. Your interactions stay on your device.'), findsOneWidget,
         reason: 'A short caption should sum the drawing up');
   });
+
+  // Physical sizes at 2.625 dpi: a small phone (320x568 dp), a common one (360x640 dp), a Pixel 10 and a tall one
+  const welcomeScreens = {
+    'small phone': Size(840, 1491),
+    '360dp phone': Size(945, 1680),
+    'Pixel 10': pixel10,
+    'tall phone': Size(1081, 2402),
+  };
+  for (final MapEntry(key: name, value: screen) in welcomeScreens.entries) {
+    testWidgets('Should keep the drawing off the welcome text on a $name', (tester) async {
+      await pumpWizard(tester, screen: screen);
+      const caption = 'Browse 𝕏 with no ads or trackers. Your interactions stay on your device.';
+
+      final drawing = tester.getRect(find.byType(OnDeviceAnimation));
+      for (final icon in tester.widgetList<HIcon>(find.descendant(of: find.byType(OnDeviceAnimation), matching: find.byType(HIcon)))) {
+        final box = tester.getRect(find.byWidget(icon));
+        // The glyph is drawn in the centered square of its box
+        final glyph = Rect.fromCenter(center: box.center, width: box.shortestSide, height: box.shortestSide);
+        expect(box.width, closeTo(box.height, 0.5), reason: 'An icon of the drawing should keep its own size, not the width of the drawing');
+        expect(drawing.inflate(0.5).contains(glyph.topLeft) && drawing.inflate(0.5).contains(glyph.bottomRight), isTrue,
+            reason: 'Every icon of the drawing should stay inside it on a $name');
+      }
+      final text = tester.getRect(find.text(caption));
+      expect(text.top, greaterThanOrEqualTo(drawing.bottom), reason: 'The caption should start under the drawing on a $name');
+      expect(text.overlaps(drawing), isFalse, reason: 'The drawing should never cover the caption on a $name');
+      await tester.ensureVisible(find.text('Get started'));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.text('Get started')).top, greaterThan(tester.getRect(find.text(caption)).bottom),
+          reason: 'The choices should come after the caption on a $name');
+    });
+  }
 
   testWidgets('Should bring the choices in once the drawing ends', (tester) async {
     await pumpWizard(tester, settle: false);

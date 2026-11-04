@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/group/_feed_shell.dart';
+import 'package:quax/group/feed_scroll_controller.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/onboarding/_theme_picker.dart';
 import 'package:quax/search/search.dart';
@@ -55,7 +56,7 @@ bool _isChildOfLabeledPref(Expression widget) {
     InstanceCreationExpression(:final constructorName) => constructorName.type.name.lexeme,
     _ => null,
   };
-  return argument is NamedExpression && argument.name.label.name == 'child' && callee == 'LabeledPref';
+  return argument is NamedArgument && argument.name.lexeme == 'child' && callee == 'LabeledPref';
 }
 
 /// Finds a `tooltip:`, a `semanticLabel:` or a `Semantics(label: ...)` anywhere in the arguments of a widget.
@@ -63,15 +64,15 @@ class _NameVisitor extends RecursiveAstVisitor<void> {
   var found = false;
 
   @override
-  void visitNamedExpression(NamedExpression node) {
-    final name = node.name.label.name;
+  void visitNamedArgument(NamedArgument node) {
+    final name = node.name.lexeme;
     final callee = switch (node.parent?.parent) {
       MethodInvocation(:final methodName) => methodName.name,
       InstanceCreationExpression(:final constructorName) => constructorName.type.name.lexeme,
       _ => null,
     };
     found = found || name == 'tooltip' || name == 'semanticLabel' || (name == 'label' && callee == 'Semantics');
-    super.visitNamedExpression(node);
+    super.visitNamedArgument(node);
   }
 }
 
@@ -160,7 +161,7 @@ Map<String, Future<void> Function(WidgetTester tester)> _screens() => {
           Builder(
               builder: (context) => AppBar(
                   actions: defaultGroupActions(context,
-                      model: GroupModel('group'), scrollToTopController: ScrollController(), onRefresh: () {})))),
+                      model: GroupModel('group'), scrollToTopController: FeedScrollController(), onRefresh: () {})))),
       'the profile header': (tester) => openProfile(tester, 'quax-tests', 'quax_tests', quaxTestsId),
       'the media viewer': (tester) => pumpInApp(
           tester,

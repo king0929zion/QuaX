@@ -93,7 +93,6 @@ Future<void> pumpShotApp(WidgetTester tester, Widget screen,
         darkTheme: buildHalftoneTheme(Brightness.dark),
         themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
         builder: (context, child) {
-          HalftoneLinks.color = Halftone.of(context).accent;
           return child!;
         },
         home: screen,

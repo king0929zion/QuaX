@@ -16,10 +16,11 @@ import 'package:quax/database/repository.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/ui/locale_fallback.dart';
 import 'package:quax/community/community_screen.dart';
-import 'package:quax/group/feed_session_cache.dart';
+import 'package:quax/space/space_screen.dart';
 import 'package:quax/tweet/tweet_actions.dart';
 import 'package:quax/tweet/video_controller_pool.dart';
 import 'package:quax/tweet/video_player_budget.dart';
+import 'package:quax/group/feed_cache.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/group/group_screen.dart';
 import 'package:quax/home/_feed.dart';
@@ -28,6 +29,7 @@ import 'package:quax/home/home_screen.dart';
 import 'package:quax/import_data_model.dart';
 import 'package:quax/onboarding/onboarding_screen.dart';
 import 'package:quax/profile/profile.dart';
+import 'package:quax/release_notes/release_notes_model.dart';
 import 'package:quax/saved/liked_tweet_model.dart';
 import 'package:quax/saved/saved_folders_screen.dart';
 import 'package:quax/saved/saved_tweet_folder_model.dart';
@@ -239,6 +241,7 @@ Future<void> main() async {
     optionDiscordPopupDismissed: false,
     optionSubscriptionGroupsOrderByAscending: true,
     optionDisableWarningsForUnrelatedPostsInFeed: false,
+    optionKeepFeedOffset: false,
     alwaysShowFullTweetContents: false,
     optionSubscriptionGroupsOrderByField: 'name',
     optionSubscriptionOrderByAscending: true,
@@ -288,17 +291,12 @@ Future<void> main() async {
 
     var subscriptionsModel = SubscriptionsModel(prefService, groupsModel);
     await subscriptionsModel.reloadSubscriptions();
+    unawaited(Repository.writable().then(purgeOrphanFeedChunks));
 
     await _decideOnboarding(prefService, subscriptionsModel);
 
-    var feedSessionCache = FeedSessionCache();
-    // Registration order matters: invalidateAll must run before any
-    // GroupFeedShell reload listener, so by the time the shell remounts the
-    // body via KeyedSubtree, the inner feed reads fresh controllers from the
-    // cache. LinkedHashMap iterates in insertion order, and registering here
-    // (before any shell exists) guarantees we win.
-    groupsModel.addReloadListener('FeedSessionCache', feedSessionCache.invalidateAll);
-    subscriptionsModel.addReloadListener('FeedSessionCache', feedSessionCache.invalidateAll);
+    var releaseNotesModel = ReleaseNotesModel((await PackageInfo.fromPlatform()).version);
+    await releaseNotesModel.load();
 
     var trendLocationModel = UserTrendLocationModel(prefService);
 
@@ -309,7 +307,7 @@ Future<void> main() async {
         child: MultiProvider(
           providers: [
             Provider(create: (context) => groupsModel),
-            Provider(create: (context) => feedSessionCache),
+            Provider(create: (context) => releaseNotesModel),
             Provider(create: (context) => VideoControllerPool(maxSize: videoPlayerBudget)),
             Provider(create: (context) => homeModel),
             ChangeNotifierProvider(create: (context) => importDataModel),
@@ -485,6 +483,7 @@ class _FritterAppState extends State<FritterApp> {
                         ? const DefaultPage()
                         : const OnboardingWizard(),
                     routeCommunity: (context) => const CommunityScreen(),
+                    routeSpace: (context) => const SpaceScreen(),
                     routeGroup: (context) => const GroupScreen(),
                     routeProfile: (context) => const ProfileScreen(),
                     routeSearch: (context) => const ResultsScreen(),
@@ -521,7 +520,6 @@ class _FritterAppState extends State<FritterApp> {
                           prefix: (l10n) => l10n.something_broke_in_fritter,
                         );
 
-                    HalftoneLinks.color = Halftone.of(context).accent;
                     // ignore: deprecated_member_use
                     return MaterialUiCompatibilityBridge(
                       child: HalftoneMotion(
@@ -571,6 +569,9 @@ class _DefaultPageState extends State<DefaultPage> {
         return;
       case CommunityUriInfo(id: final id, about: final about):
         Navigator.pushNamed(context, routeCommunity, arguments: CommunityScreenArguments(id, showAbout: about));
+        return;
+      case SpaceUriInfo(id: final id):
+        openSpace(context, id);
         return;
       case UnknownResult():
         showDialog(

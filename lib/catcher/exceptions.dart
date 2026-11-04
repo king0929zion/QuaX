@@ -48,6 +48,16 @@ class FeedRateLimitedException extends RateLimitedException {
   String toString() => 'Feed rate limited until $availableAt, $loaded/$total subscriptions loaded';
 }
 
+/// Thrown when X answers 401: it no longer accepts the session of the account, e.g. after a logout on x.com.
+class SessionRejectedException with SyntheticException implements Exception {
+  final String? screenName;
+
+  SessionRejectedException(this.screenName);
+
+  @override
+  String toString() => 'X rejected the session of $screenName';
+}
+
 /// Thrown when X answers 404, which happens now and then in normal use. Surfaced
 /// with a dedicated error widget offering to retry, rather than reported to the
 /// crash catcher.
@@ -63,3 +73,41 @@ class ManuallyReportedException {
 }
 
 mixin SyntheticException {}
+
+/// Errors X listed in the body of a GraphQL response, with or without the data that was asked for.
+class XApiError implements Exception {
+  final String message;
+  final String? kind;
+  final List<String> path;
+
+  XApiError(this.message, {this.kind, this.path = const []});
+
+  /// The errors of [body], or null when X listed none.
+  static XApiError? fromBody(Map<String, dynamic> body) {
+    final errors = List<Map<String, dynamic>>.from(body['errors'] as List? ?? const []);
+    if (errors.isEmpty) {
+      return null;
+    }
+    return XApiError(
+      errors.map((e) => e['message'] as String? ?? '').join('\n'),
+      kind: errors.first['kind'] as String?,
+      path: List<String>.from((errors.first['path'] as List? ?? const []).whereType<String>()),
+    );
+  }
+
+  /// X rejected the user search request
+  bool get isRejectedSearch => kind == 'Validation' && path.contains('search_by_raw_query');
+
+  @override
+  String toString() => 'X returned an error: $message';
+}
+
+/// A search typed by the user that X refused to run. Not a bug of QuaX, so it is not offered for reporting.
+class RejectedSearchException with SyntheticException implements Exception {
+  final XApiError cause;
+
+  RejectedSearchException(this.cause);
+
+  @override
+  String toString() => 'Search rejected by X: ${cause.message}';
+}

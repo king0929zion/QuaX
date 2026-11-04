@@ -60,7 +60,8 @@ class _OnDeviceAnimationState extends State<OnDeviceAnimation> with SingleTicker
       right: 0,
       child: Opacity(
         opacity: _interval(start, start + 0.1).value,
-        child: HalftoneIcon(_data[index], size: 30, color: color),
+        // Centered, so the icon keeps its own size inside the full-width Positioned
+        child: Center(child: HalftoneIcon(_data[index], size: 30, color: color)),
       ),
     );
   }
@@ -73,10 +74,13 @@ class _OnDeviceAnimationState extends State<OnDeviceAnimation> with SingleTicker
         opacity: _interval(0.74, 0.86).value,
         child: Transform.scale(
           scale: _interval(0.74, 1, Curves.easeOutBack).value,
-          child: CircleAvatar(
-            radius: 26,
-            backgroundColor: colors.primaryContainer,
-            child: HalftoneIcon(Icons.lock, size: 28, color: colors.onPrimaryContainer),
+          // Halftone: a flat square ink plate rather than a round avatar
+          child: Container(
+            width: 52,
+            height: 52,
+            color: colors.onSurface,
+            alignment: Alignment.center,
+            child: HalftoneIcon(Icons.lock, size: 26, color: colors.surface),
           ),
         ),
       ),
@@ -99,7 +103,8 @@ class _OnDeviceAnimationState extends State<OnDeviceAnimation> with SingleTicker
             child: AnimatedBuilder(
               animation: _controller,
               builder: (context, _) => Stack(
-                clipBehavior: Clip.none,
+                // Clipped to the drawing: nothing it draws may spill over the text under it
+                clipBehavior: Clip.hardEdge,
                 children: [
                   Positioned.fill(
                     child: CustomPaint(

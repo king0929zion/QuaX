@@ -59,7 +59,7 @@ QUAX_KEYSTORE_PROPERTIES=/path/to/your.properties \
 [![Build Status](https://img.shields.io/github/actions/workflow/status/teskann/quax/ci.yml?style=for-the-badge&logo=github)](https://github.com/teskann/quax/actions)
 ![Minimum Android version](https://img.shields.io/badge/Android-7.0+-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 [![Downloads](https://img.shields.io/github/downloads/teskann/quax/total?style=for-the-badge&logo=github)](https://github.com/teskann/quax/releases)
-![Flutter version](https://img.shields.io/badge/Flutter-3.47.8-54C5F8?style=for-the-badge&logo=flutter&logoColor=white)
+![Flutter version](https://img.shields.io/badge/Flutter-3.47.9-54C5F8?style=for-the-badge&logo=flutter&logoColor=white)
 ![Target SDK](https://img.shields.io/badge/Target%20SDK-37-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 
 **QuaX** is a free, open-source, privacy-focused client for X (formerly Twitter). It is forked
@@ -123,7 +123,7 @@ The Flutter SDK version is pinned in [`.fvmrc`](./.fvmrc) and provisioned by FVM
 fvm install
 fvm use
 
-# Generate launcher icon assets
+# Generate the PNG icons from the logo drawable
 python -mvenv .venv
 bash -c '
   source ./.venv/bin/activate
@@ -133,7 +133,6 @@ bash -c '
 
 # Run all build steps through fvm so the pinned SDK is used
 fvm flutter pub get
-fvm dart run flutter_launcher_icons
 fvm dart run dart_pubspec_licenses:generate
 fvm dart run intl_utils:generate
 fvm dart run flutter_iconpicker:generate_packs --packs material

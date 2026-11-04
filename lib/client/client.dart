@@ -17,6 +17,7 @@ import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/profile/profile_model.dart';
+import 'package:quax/space/space.dart';
 import 'package:quax/article/article.dart';
 import 'package:quax/user.dart';
 import 'package:quax/utils/cache.dart';
@@ -77,6 +78,9 @@ class _QuackerTwitterClient extends TwitterClient {
       final response = await XRegularAccount()
           .fetch(uri, headers: headers, log: log, authHeader: json.decode(account.authHeader));
       _recordQuota(accountEndpoint, response);
+      if (response.statusCode == 401) {
+        throw SessionRejectedException(account.screenName);
+      }
       if (response.statusCode != 429) {
         return response;
       }
@@ -611,15 +615,15 @@ class Twitter {
     String product = "Latest",
   }) {
     var timeline = result['data']?['search_by_raw_query']?['search_timeline'];
-    if (timeline == null) {
-      return TweetStatus(chains: [], cursorBottom: null, cursorTop: null);
+    final error = XApiError.fromBody(result);
+    if (timeline?['timeline'] == null) {
+      return error == null ? TweetStatus(chains: [], cursorBottom: null, cursorTop: null) : throw error;
     }
 
-    if (product == "Media") {
-      return _createChainsFromGridModule(timeline);
-    }
-
-    return createUnconversationedChainsGraphql(timeline, 'tweet', [], true);
+    final status = product == "Media"
+        ? _createChainsFromGridModule(timeline)
+        : createUnconversationedChainsGraphql(timeline, 'tweet', [], true);
+    return status.withError(error);
   }
 
   static const Map<String, bool> _communityFeatures = {
@@ -1175,6 +1179,64 @@ class Twitter {
 
     return json.decode(response.body);
   }
+
+  static const Map<String, bool> _spaceFeatures = {
+    "spaces_2022_h2_spaces_communities": true,
+    "spaces_2022_h2_clipping": true,
+    "creator_subscriptions_tweet_preview_api_enabled": true,
+    "profile_label_improvements_pcf_label_in_post_enabled": true,
+    "responsive_web_profile_redirect_enabled": true,
+    "rweb_tipjar_consumption_enabled": false,
+    "verified_phone_label_enabled": false,
+    "premium_content_api_read_enabled": false,
+    "communities_web_enable_tweet_community_results_fetch": true,
+    "c9s_tweet_anatomy_moderator_badge_enabled": true,
+    "responsive_web_grok_analyze_button_fetch_trends_enabled": false,
+    "responsive_web_grok_analyze_post_followups_enabled": true,
+    "rweb_cashtags_composer_attachment_enabled": true,
+    "responsive_web_jetfuel_frame": true,
+    "rweb_sports_post_context_enabled": true,
+    "responsive_web_grok_share_attachment_enabled": true,
+    "responsive_web_grok_annotations_enabled": true,
+    "articles_preview_enabled": true,
+    "responsive_web_edit_tweet_api_enabled": true,
+    "rweb_conversational_replies_downvote_enabled": false,
+    "graphql_is_translatable_rweb_tweet_is_translatable_enabled": true,
+    "view_counts_everywhere_api_enabled": true,
+    "longform_notetweets_consumption_enabled": true,
+    "responsive_web_twitter_article_tweet_consumption_enabled": true,
+    "content_disclosure_indicator_enabled": true,
+    "content_disclosure_ai_generated_indicator_enabled": true,
+    "responsive_web_grok_show_grok_translated_post": true,
+    "responsive_web_grok_analysis_button_from_backend": true,
+    "post_ctas_fetch_enabled": false,
+    "rweb_cashtags_enabled": true,
+    "freedom_of_speech_not_reach_fetch_enabled": true,
+    "standardized_nudges_misinfo": true,
+    "tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled": true,
+    "longform_notetweets_rich_text_read_enabled": true,
+    "longform_notetweets_inline_media_enabled": false,
+    "responsive_web_nested_quote_preview_enabled": true,
+    "responsive_web_grok_image_annotation_enabled": true,
+    "responsive_web_grok_imagine_annotation_enabled": true,
+    "responsive_web_made_on_x_label_enabled": false,
+    "responsive_web_graphql_timeline_navigation_enabled": true,
+    "responsive_web_grok_community_note_auto_translation_is_enabled": true,
+  };
+
+  static Future<Space> getSpace(String id) async {
+    final uri = Uri.https('x.com', '/i/api/graphql/Zi-Z2ucwAJGWcFmtsj4cvw/AudioSpaceById', {
+      'variables': jsonEncode({'id': id, 'isMetatagsQuery': false, 'withReplays': true, 'withListeners': true}),
+      'features': jsonEncode(_spaceFeatures),
+    });
+    final response = await _twitterApi.client.get(uri);
+    return Space.fromGraphql(jsonDecode(response.body) as Map<String, dynamic>) ?? (throw NotFoundException());
+  }
+
+  static Future<String> getSpacePlaylist(String mediaKey) async {
+    final source = (await getBroadcastDetails(mediaKey))['source'];
+    return source?['noRedirectPlaybackUrl'] as String? ?? source?['location'] as String? ?? (throw NotFoundException());
+  }
 }
 
 class TweetWithCard extends Tweet {
@@ -1385,26 +1447,32 @@ class TweetWithCard extends Tweet {
   }
 
   static Map<String, dynamic> rearrangeBirdwatch(Map<String, dynamic> birdwatch) {
-    Map<String, dynamic> newBirdwatch = {};
-    String text = birdwatch['text'];
-    newBirdwatch['text'] = text;
-    newBirdwatch['display_text_range'] = [0, text.length - 1];
-    var entities = birdwatch['entities'];
-    newBirdwatch['entities'] = {"urls": []};
-    for (final entity in entities) {
-      int fromIndex = entity['fromIndex'];
-      int toIndex = entity['toIndex'];
-      String displayedUrl = text.substring(fromIndex, toIndex);
-      String url = entity['ref']['url'];
-      newBirdwatch['entities']["urls"].add({
-        'display_url': displayedUrl,
-        'expanded_url': url,
-        'url': url,
-        'indices': [fromIndex, toIndex],
-      });
-    }
-    return newBirdwatch;
+    final text = birdwatch['text'] as String? ?? '';
+    final entities = List<Map<String, dynamic>>.from(birdwatch['entities'] as List? ?? const []);
+    return {
+      'text': text,
+      'display_text_range': [0, text.length - 1],
+      'entities': {
+        'urls': entities.where((e) => e['ref']?['url'] is String).map((e) => _birdwatchUrl(text, e)).toList(),
+        'hashtags': entities.where((e) => e['ref']?['type'] == 'TimelineRichTextHashtag').map(_birdwatchHashtag).toList(),
+      },
+    };
   }
+
+  static Map<String, dynamic> _birdwatchUrl(String text, Map<String, dynamic> entity) {
+    final url = entity['ref']['url'] as String;
+    return {
+      'display_url': text.substring(entity['fromIndex'] as int, entity['toIndex'] as int),
+      'expanded_url': url,
+      'url': url,
+      'indices': [entity['fromIndex'], entity['toIndex']],
+    };
+  }
+
+  static Map<String, dynamic> _birdwatchHashtag(Map<String, dynamic> entity) => {
+        'text': entity['ref']['text'],
+        'indices': [entity['fromIndex'], entity['toIndex']],
+      };
 
   factory TweetWithCard.fromCardJson(Map<String, dynamic> tweets, Map<String, dynamic> users, Map<String, dynamic> e) {
     var user = e['user_id_str'] == null ? null : UserWithExtra.fromJson(users[e['user_id_str']]);
@@ -1542,7 +1610,13 @@ class TweetStatus {
   final String? cursorTop;
   final List<TweetChain> chains;
 
-  TweetStatus({required this.chains, required this.cursorBottom, required this.cursorTop});
+  /// What X reported wrong along with the tweets it still sent
+  final XApiError? error;
+
+  TweetStatus({required this.chains, required this.cursorBottom, required this.cursorTop, this.error});
+
+  TweetStatus withError(XApiError? error) =>
+      TweetStatus(chains: chains, cursorBottom: cursorBottom, cursorTop: cursorTop, error: error);
 }
 
 class TwitterError {
