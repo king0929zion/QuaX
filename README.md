@@ -5,7 +5,7 @@
 
 ## 这是什么
 
-- **上游**：QuaX 4.20.1（`com.teskann.quax`），作者与贡献者见下方原 README 与 `LICENSE`。本版本保留原 MIT `LICENSE` 文件与全部版权署名，未删改任何上游许可文本。
+- **上游**：QuaX 4.21.1（`com.teskann.quax`；已合入 v4.21.0 的 Spaces 支持与 Grok 广告修复、v4.21.1 的 sign module 修复），作者与贡献者见下方原 README 与 `LICENSE`。本版本保留原 MIT `LICENSE` 文件与全部版权署名，未删改任何上游许可文本。
 - **本版改动**：新增 `lib/halftone/`（设计令牌、主题、动效、组件、线性图标），并将主框架、时间线、推文行与详情、资料页、搜索/趋势、已保存、订阅、设置、媒体查看、Articles 阅读、登录/账号、首次引导等页面改为 Halftone 风格。测试（含 `test/halftone/` 截图测试）全部通过。
 - **独立安装**：applicationId 改为 `com.teskann.quax.halftone`，应用名 “QuaX Halftone”，可与原版 QuaX 并存；签名配置通过环境变量 `QUAX_KEYSTORE_PROPERTIES` 指向仓库外的 properties 文件（仓库内不含任何密钥库）。
 - **不含其他项目代码**：本仓库只包含 QuaX 上游代码与本次 Halftone 重绘代码，不包含 “To 收藏夹（ToFavorites）” 或任何其他项目的代码、资源与签名文件。
@@ -28,13 +28,17 @@
 
 | 图标集 | 用途 | 许可 | 许可文本 |
 | --- | --- | --- | --- |
-| [Lucide](https://lucide.dev)（lucide-static 1.62.0） | 全部线性图标（153 个字形，1.75 线宽重绘） | ISC License，Copyright (c) 2026 Lucide Icons and Contributors | `assets/licenses/LUCIDE-LICENSE.txt` |
+| [Lucide](https://lucide.dev)（lucide-static 1.62.0） | 全部线性图标（160 个字形，1.75 线宽重绘） | ISC License，Copyright (c) 2026 Lucide Icons and Contributors | `assets/licenses/LUCIDE-LICENSE.txt` |
 
 字形路径由生成脚本从 Lucide 的 `icon-nodes.json` 转写为 `lib/halftone/lucide_glyphs.dart`（文件头保留 ISC 版权声明），由 `HIcon` 用 Flutter `Path` 绘制，不打包图标字体。ISC 许可全文随应用打包，并注册到应用内“开源许可”页面（`registerLucideLicense()`）。
 
 ## 设置页（第四轮）
 
 设置主页与全部子页统一为 `lib/halftone/settings.dart` 的组件：`HalftoneSettingsGroup`（IBM Plex Mono 小号大写分组标题 + 红色编号 01/02…）、`HalftoneSettingsTile`（Lucide 图标列 + 标题/副标题 + 右侧当前值/箭头，硬左轴：图标在 16px、文字在 56px，发丝线内缩到文字轴；危险操作红色），`HalftonePrefSwitch`（继承 pref 包 `PrefSwitch`，重写 State 绘制直角红色开关 `HalftoneSwitch`），`HalftonePrefChoice`（右侧显示当前值，点开底部面板，直角红色单选），`HalftonePrefSlider`（直角红色滑块）。
+
+## Spaces（v4.21 合并）
+
+上游 v4.21.0 新增的 Spaces（语音空间）界面按 Halftone 改写：推文中的 Space 卡片为发丝线方框 + 顶部 2px 墨线（直播时为红色），mono 小标签 “SPACE”、方形头像、方形“主持人”框、直角收听按钮（直播红色 / 录音墨色 / 无录音灰色）；Space 页使用 `HalftoneAppBar`、Archivo 大标题 + 2px 墨线、mono 状态行（直播为红色方块而非圆点）、`HalftoneSection` 分组标题；播放器为直角墨色播放键、细轨道直角滑块、mono 时间与倍速。图标均映射到 Lucide（audio-lines、mic、mic-off、calendar-clock、undo-dot/redo-dot 等）。
 
 ## 构建
 
@@ -44,8 +48,10 @@ flutter analyze
 flutter test                      # 全量测试
 HALFTONE_SHOTS=/tmp/shots flutter test test/halftone   # 生成界面截图
 QUAX_KEYSTORE_PROPERTIES=/path/to/your.properties \
-  flutter build apk --release --target-platform android-arm64
+  flutter build apk --release --no-tree-shake-icons
 ```
+
+无 keystore 时 release 回退为 debug 签名，可之后用 `apksigner sign --ks <你的.jks>` 重新签名（Flutter 3.47.9，JDK 25）。
 
 ---
 

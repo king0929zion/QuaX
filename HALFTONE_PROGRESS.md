@@ -11,7 +11,7 @@
 - [x] 2 动效：页面推入(-22%+变暗)、rise/fadeIn/shim/pop+burst/roll/flash/按压缩放、大标题折叠、tabs 指示条、底栏弹簧指示条、FAB 隐藏
 - [x] 3 逐页（第三轮补：登录/账号/引导页）
 - [x] 4 analyze/test/截图
-- [ ] 5 APK/zip/README
+- [x] 5 APK/zip/README（第六轮：v4.21.1，正式签名 quax-halftone.jks）
 
 ## 已改页面（第 3 阶段进行中）
 - 主框架 home_screen（底栏/抽屉/FAB/淡入）、feed shell（大标题+关注/为你 tabs，ExtendedNestedScrollView）
@@ -59,7 +59,7 @@
   - 办法 2：清理（删 qa、debug 引擎目录、fstrim）后把 caches 软链到 JuiceFS（/workspace/work/gradle-caches）→ flutter_tools/gradle/build.gradle.kts 脚本编译 “Unresolved reference JvmTarget / gradlePlugin”（Kotlin 编译器读 JuiceFS 上的插件 jar 失败，与此前 android.jar I/O 错误同类）。已删除该 JuiceFS 缓存。
 - 下次可试：更大内存的沙箱；或只把非 jar 内容（pub-cache、Flutter SDK 的 dart 部分）移到 JuiceFS、给 Gradle 缓存腾出内存盘空间；或在别处（CI/本地）用 README 的命令构建：`QUAX_KEYSTORE_PROPERTIES=… flutter build apk --release --target-platform android-arm64`
 
-## 第五轮（2026-10-28）Limrun 远程构建
+## 第五轮（2026-10-28）Limrun 远程构建（历史记录：Limrun 额度已用尽，构建改用 InstaBox，见第六轮）
 - `lim run` 对本项目只会克隆 iOS 样例 app（已移出到 /workspace/work/limrun-sample-native-app，其创建的 iOS 实例已删除），改用 `lim gradle` 远程构建（x86_64，32 核，标准 Flutter SDK / pub-cache，无本地 qemu/NDK 补丁）
 - 新增构建文件：
   - `mise.toml`：java = temurin-25，flutter = 3.47.8-stable（远程 mise 自动安装）
@@ -69,3 +69,26 @@
 - 远程构建修复：① 被 .gitignore 排除的生成图标（assets/icon-*.png、android res drawable-*/mipmap-*）需同步：`--include '^assets/icon-[^/]*\.png$' --include '^android/app/src/main/res/(drawable|mipmap)-[^/]+(/.*)?$'`；② flutter_iconpicker 非常量 IconData → 加 `--no-tree-shake-icons`（与上游 CI 一致）
 - 结果：release APK（95.2MB，全 ABI，debug 签名）→ /workspace/projects-out/QuaX-Halftone-release.apk；已在 Limrun 模拟器安装并启动（引导页 Halftone 风格）
 - 已知问题：引导首页 on-device 插画（黑色人形+锁）尺寸溢出，盖住介绍文字（模拟器 360dp 宽下截图 limrun_running.png）
+
+## 第六轮（2026-11-04）合入上游 v4.21.0 + v4.21.1、引导页修复、正式签名
+- 状态：已合入 v4.21.1（含 v4.21.0）；release APK 已用正式签名 quax-halftone.jks；引导页插画遮字已修复。Limrun 额度用尽，构建改用 InstaBox。
+- Git：本地分支 `halftone`。`764f935f` = 原 Halftone 改动（基于 v4.20.1）一次性提交；`3cd67aec` = `git merge v4.21.1`（上游 tag 已 fetch）；之后为 Spaces 样式/截图/测试提交。
+- 冲突解决（6 个文件）：
+  - home_screen.dart：保留 HalftoneNavBar，`_select` 改用上游 `FeedScrollController.scrollToTop(animate: true)`
+  - _feed_shell.dart：保留 ExtendedNestedScrollView + 上游 MultiProvider（FeedRefreshController + FeedScrollController）
+  - tweet.dart / profile.dart：保留 Halftone 文本样式，`displayRichText(parts, linkStyle(context))`（上游新签名）
+  - _entities.dart：采用上游（链接颜色由 linkStyle = colorScheme.primary = Halftone accent 统一给出）；删除 HalftoneLinks 全局变量（main.dart、shot_harness 同步删除）
+  - settings/_posts.dart：上游新开关“保留时间线位置”(optionKeepFeedOffset) 以 HalftonePrefSwitch 加入“行为”组，图标 Lucide locate-fixed
+- Lucide 生成脚本 /workspace/work/lucide/gen/gen.py（备份 gen.py.bak-v4.20）新增映射：graphic_eq→audio-lines、mic、mic_off、event→calendar-clock、schedule→clock、open_in_browser→globe、replay_10→undo-dot、forward_10→redo-dot、key_off→key-round；设置 keepFeedPosition→locate-fixed（共 160 字形）
+- Spaces Halftone 化：space_card（发丝框+顶部 2px 墨线/直播红线、mono “SPACE”、方形主持人框、直角 FilledButton：直播红/录音墨/无录音灰）、space_status（mono，红色方块代替圆点）、space_screen（HalftoneAppBar、Archivo 28 标题+2px 墨线、方形状态标签、HalftoneSection 分组）、space_player（直角墨色播放键、2px 轨道、mono 时间/倍速、Lucide 快退快进）；release_notes_card（title/mono/Lucide）
+  - 注意：HalftoneType 的 tracking 是 em 倍数（letterSpacing = tracking × size），只能用 ±0.0x 量级
+- 引导页 bug 根因：OnDeviceAnimation 的掉落图标在 `Positioned(left: 0, right: 0)` 里，被拉成 260 宽，HIcon 的 painter 按 `size.width/24` 缩放 → 图标放大约 9 倍、溢出盖住说明文字。修复：
+  - HIcon painter 在最大居中正方形内绘制（min(宽,高)），全局防止被拉伸的图标溢出
+  - 动画内图标外包 Center；锁改为直角墨色方块；动画 Stack 改 Clip.hardEdge
+  - 新测试：onboarding_wizard_test “Should keep the drawing off the welcome text on a {small phone 320×568dp, 360dp phone, Pixel 10, tall phone}”（图标正方形、在绘图区内、说明文字在绘图下方不重叠、选项在文字下方）
+  - 截图：14_onboarding_welcome_small / 14_onboarding_welcome_360dp、15_space_cards、16_space_screen（/workspace/projects-out/QuaX-Halftone-shots/）
+- 构建（InstaBox nb，m_agqyoglt2lpjvjcvxv7uapbkdm，x86_64，HTTP API）：/data/tools/{jdk25（Temurin 25.0.5）, flutter（3.47.9）, android-sdk（platforms 37.0/36、build-tools 36/37、NDK 29.0.14206865、CMake 3.22.1 由 AGP 自动装）}；PUB_CACHE=/data/pub-cache，GRADLE_USER_HOME=/data/gradle-home（gradle.properties：-Xmx3g、workers.max=2、kotlin daemon 1.5g）
+  - 脚本 /workspace/work/qx421/{setup.sh, build.sh, ib.sh}；源码以 tgz PUT 到 /data/work（不含 keystore/properties）；build.sh：pub get → licenses/intl_utils/iconpicker 生成 → generate_icons.py（venv）→ analyze → `flutter build apk --release --no-tree-shake-icons`（无 keystore → debug 签名）→ flutter test --concurrency=2
+  - 本地重签：apksigner 34（~/jdk21 运行 jar）`--ks quax-halftone.jks`，密码经环境变量传入不落盘；Gradle 输出 .so 已 16K 对齐且未压缩，apksigner 保持对齐（已用脚本核对 15 个 .so 偏移 %16384==0）；zipalign 34（qemu-x86_64）`-c -p 4` 通过
+- 验证：flutter analyze 无问题；全量 flutter test 1137 个全过、0 失败、0 跳过（含 4 个引导页尺寸测试与 4 张新截图测试）；APK com.teskann.quax.halftone / versionName 4.21.1 / versionCode 400001059 / minSdk 24 / targetSdk 37 / arm64-v8a+armeabi-v7a+x86_64；证书 SHA-256 58:2A:78:7F:…:99:96 与 quax-halftone.jks 一致
+- 注意：旧 v4.20.1 APK 为 debug 签名，签名不同，设备上需先卸载旧 QuaX Halftone 再装新版（数据会清空，可先在设置里导出）
