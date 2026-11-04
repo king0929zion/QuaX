@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/community/community.dart';
 import 'package:quax/generated/l10n.dart';
@@ -28,10 +29,10 @@ class CommunityAbout extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 16),
               child: SelectableText(description, style: text),
             ),
-          if (topic != null) ListTile(leading: const Icon(Icons.label_outline), title: Text(topic)),
+          if (topic != null) ListTile(leading: const HalftoneIcon(Icons.label_outline), title: Text(topic)),
           if (createdAt != null)
             ListTile(
-              leading: const Icon(Icons.calendar_today_outlined),
+              leading: const HalftoneIcon(Icons.calendar_today_outlined),
               title: Text(l10n.community_created(DateFormat.yMMMM(formattingLocale()).format(createdAt))),
             ),
           if (community.rules.isNotEmpty) ...[

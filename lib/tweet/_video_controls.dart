@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:quax/halftone/icons.dart';
 
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
@@ -170,11 +171,11 @@ class _QuaxControlsState extends State<QuaxControls> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 24),
       padding: const EdgeInsets.all(16),
-      decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+      decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.rectangle),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(back ? Icons.fast_rewind : Icons.fast_forward, color: Colors.white),
+          HalftoneIcon(back ? Icons.fast_rewind : Icons.fast_forward, color: Colors.white),
           const SizedBox(height: 4),
           Text('$_kSeekSeconds s', style: const TextStyle(color: Colors.white, fontSize: 12)),
         ],
@@ -375,10 +376,10 @@ class _PlayPauseButtonState extends State<_PlayPauseButton> {
         child: Container(
           width: 64,
           height: 64,
-          decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+          decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.rectangle),
           child: Center(
             child: _completed
-                ? const Icon(Icons.replay, color: Colors.white, size: 32)
+                ? const HalftoneIcon(Icons.replay, color: Colors.white, size: 32)
                 : AnimatedPlayPause(playing: _playing, color: Colors.white, size: 32),
           ),
         ),
@@ -570,7 +571,7 @@ class _SeekBarState extends State<_SeekBar> with SingleTickerProviderStateMixin 
     const thumbSize = 12.0;
     final trackColor = Theme.of(context).disabledColor.withValues(alpha: 0.5);
     final bufferColor = Theme.of(context).colorScheme.surface.withValues(alpha: 0.5);
-    final radius = BorderRadius.circular(trackHeight / 2);
+    final radius = BorderRadius.zero;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -619,7 +620,7 @@ class _SeekBarState extends State<_SeekBar> with SingleTickerProviderStateMixin 
                     child: Container(
                       width: thumbSize,
                       height: thumbSize,
-                      decoration: BoxDecoration(color: widget.accentColor, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: widget.accentColor, shape: BoxShape.rectangle),
                     ),
                   ),
                 ),
@@ -646,7 +647,7 @@ class _MuteButton extends StatelessWidget {
         return IconButton(
           iconSize: 24.0,
           color: Colors.white,
-          icon: Icon(muted ? Icons.volume_off : Icons.volume_up,
+          icon: HalftoneIcon(muted ? Icons.volume_off : Icons.volume_up,
               semanticLabel: muted ? L10n.of(context).unmute : L10n.of(context).mute),
           onPressed: () => controller.setVolume(muted ? 1.0 : 0.0),
         );
@@ -667,7 +668,7 @@ class _FullscreenButton extends StatelessWidget {
       builder: (context, _) => IconButton(
         iconSize: 24.0,
         color: Colors.white,
-        icon: Icon(controller.isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
+        icon: HalftoneIcon(controller.isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
             semanticLabel: controller.isFullScreen ? L10n.of(context).exit_full_screen : L10n.of(context).full_screen),
         onPressed: controller.toggleFullScreen,
       ),
@@ -717,7 +718,7 @@ class _MoreButtonState extends State<_MoreButton> {
     return IconButton(
       iconSize: 24.0,
       color: Colors.white,
-      icon: Icon(Icons.more_vert, semanticLabel: L10n.of(context).more_options),
+      icon: HalftoneIcon(Icons.more_vert, semanticLabel: L10n.of(context).more_options),
       onPressed: () => _openMenu(context),
     );
   }
@@ -731,7 +732,7 @@ class _MoreButtonState extends State<_MoreButton> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.speed),
+              leading: const HalftoneIcon(Icons.speed),
               title: Text(L10n.of(sheetContext).playback_speed),
               onTap: () {
                 Navigator.of(sheetContext).pop();
@@ -740,7 +741,7 @@ class _MoreButtonState extends State<_MoreButton> {
             ),
             if (widget.qualities.length > 1)
               ListTile(
-                leading: const Icon(Icons.high_quality),
+                leading: const HalftoneIcon(Icons.high_quality),
                 title: Text(L10n.of(sheetContext).quality),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
@@ -749,16 +750,16 @@ class _MoreButtonState extends State<_MoreButton> {
               ),
             if (_hasSubtitles)
               ListTile(
-                leading: Icon(_subtitlesEnabled ? Icons.closed_caption : Icons.closed_caption_off),
+                leading: HalftoneIcon(_subtitlesEnabled ? Icons.closed_caption : Icons.closed_caption_off),
                 title: Text(L10n.of(sheetContext).subtitles),
-                trailing: _subtitlesEnabled ? const Icon(Icons.check) : null,
+                trailing: _subtitlesEnabled ? const HalftoneIcon(Icons.check) : null,
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   _toggleSubtitles();
                 },
               ),
             ListTile(
-              leading: const Icon(Icons.download),
+              leading: const HalftoneIcon(Icons.download),
               title: Text(L10n.of(sheetContext).download),
               onTap: () {
                 Navigator.of(sheetContext).pop();
@@ -811,7 +812,7 @@ Future<T?> showPlayerSheet<T>(
             constraints: BoxConstraints(maxWidth: 640, maxHeight: constraints.maxHeight * 0.9),
             child: Material(
               color: Theme.of(sheetContext).colorScheme.surfaceContainerLow,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+              borderRadius: const BorderRadius.vertical(top: Radius.zero),
               clipBehavior: Clip.antiAlias,
               child: ScrollConfiguration(
                 behavior: ScrollConfiguration.of(sheetContext).copyWith(overscroll: false),
@@ -909,7 +910,7 @@ class _SpeedSheet extends StatelessWidget {
         children: speeds.reversed.map((speed) {
           final isSelected = (speed - selected).abs() < 0.01;
           return ListTile(
-            leading: isSelected ? const Icon(Icons.check) : const SizedBox(width: 24),
+            leading: isSelected ? const HalftoneIcon(Icons.check) : const SizedBox(width: 24),
             title: Text('${speed}x'),
             onTap: () => Navigator.of(context).pop(speed),
           );
@@ -933,7 +934,7 @@ class _QualitySheet extends StatelessWidget {
         children: qualities.map((quality) {
           final isSelected = quality.url == selectedUrl;
           return ListTile(
-            leading: isSelected ? const Icon(Icons.check) : const SizedBox(width: 24),
+            leading: isSelected ? const HalftoneIcon(Icons.check) : const SizedBox(width: 24),
             title: Text(quality.label),
             onTap: () => Navigator.of(context).pop(quality),
           );
@@ -955,7 +956,7 @@ class GifBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: Colors.black54,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.zero,
       ),
       child: const Text(
         'GIF',
@@ -1001,7 +1002,7 @@ class FritterCenterPlayButton extends StatelessWidget {
               height: size,
               decoration: BoxDecoration(
                 color: backgroundColor,
-                shape: BoxShape.circle,
+                shape: BoxShape.rectangle,
               ),
               child: IconButton(
                 iconSize: size / 2,
@@ -1009,7 +1010,7 @@ class FritterCenterPlayButton extends StatelessWidget {
                   // A disabled button, as in the media grid, opens the post instead and has nothing to say
                   label: onPressed == null ? null : _playbackLabel(context, playing: isPlaying, finished: isFinished),
                   child: isFinished
-                      ? Icon(Icons.replay, color: iconColor)
+                      ? HalftoneIcon(Icons.replay, color: iconColor)
                       : AnimatedPlayPause(playing: isPlaying, color: iconColor, size: size / 2),
                 ),
                 onPressed: onPressed,

@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'package:quax/halftone/icons.dart';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/widgets.dart';
 import 'package:flutter/services.dart';
 
 import 'package:quax/group/group_model.dart';
@@ -106,7 +108,7 @@ class _SubscriptionImportScreenState extends State<SubscriptionImportScreen> {
         ]),
       ConnectionState.done => ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: Icon(Icons.check_circle, size: 36, color: Theme.of(context).colorScheme.primary),
+          leading: HalftoneIcon(Icons.check_circle, size: 36, color: Theme.of(context).colorScheme.primary),
           title: Text(l10n.subscriptions_imported(snapshot.data ?? 0)),
         ),
     };
@@ -117,7 +119,7 @@ class _SubscriptionImportScreenState extends State<SubscriptionImportScreen> {
     return FilledButton.icon(
       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
       onPressed: canImport ? importSubscriptions : null,
-      icon: const Icon(Icons.download),
+      icon: const HalftoneIcon(Icons.download),
       label: Text(L10n.of(context).import),
     );
   }
@@ -125,7 +127,7 @@ class _SubscriptionImportScreenState extends State<SubscriptionImportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(L10n.of(context).import_subscriptions)),
+      appBar: HalftoneAppBar(title: L10n.of(context).import_subscriptions),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -176,9 +178,9 @@ class ImportUsernameField extends StatelessWidget {
       decoration: InputDecoration(
         filled: true,
         fillColor: colors.surfaceContainerHigh,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide.none),
+        border: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide.none),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        prefixIcon: const Padding(padding: EdgeInsetsDirectional.only(start: 12), child: Icon(Icons.alternate_email)),
+        prefixIcon: const Padding(padding: EdgeInsetsDirectional.only(start: 12), child: HalftoneIcon(Icons.alternate_email)),
         hintText: L10n.of(context).username,
         counterText: '',
       ),

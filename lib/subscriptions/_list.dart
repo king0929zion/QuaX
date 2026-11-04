@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:pref/pref.dart';
 import 'package:quax/constants.dart';
@@ -60,12 +61,12 @@ class _SubscriptionUsersState extends State<SubscriptionUsers> {
         hintText: L10n.of(context).search,
         leading: const Padding(
           padding: EdgeInsets.symmetric(horizontal: 8),
-          child: Icon(Icons.search),
+          child: HalftoneIcon(Icons.search),
         ),
         trailing: hasQuery
             ? [
                 IconButton(
-                  icon: Icon(Icons.clear, semanticLabel: L10n.of(context).clear),
+                  icon: HalftoneIcon(Icons.clear, semanticLabel: L10n.of(context).clear),
                   onPressed: () {
                     _searchController.clear();
                     setState(() {});
@@ -193,8 +194,8 @@ Widget buildSubscriptionTile(BuildContext context, Subscription user) {
 
   return ListTile(
     key: Key(user.screenName),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-    leading: const SizedBox(width: 48, child: Icon(Icons.saved_search)),
+    shape: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
+    leading: const SizedBox(width: 36, child: HalftoneIcon(Icons.saved_search)),
     title: Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis),
     subtitle: Text(L10n.current.search_term),
     trailing: FollowButton(user: user),

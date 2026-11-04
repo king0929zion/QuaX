@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/tokens.dart';
 import 'package:quax/article/article_parser.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/profile/profile.dart';
@@ -196,7 +197,6 @@ class ArticleWidget extends StatelessWidget {
           orderedListItemIndex = 0;
           break;
         case ArticleTextBlockType.blockquote:
-          final colorScheme = Theme.of(context).colorScheme;
           padding = const EdgeInsets.symmetric(vertical: 8.0);
           result.add(
             Padding(
@@ -204,16 +204,8 @@ class ArticleWidget extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(12.0, 8.0, 8.0, 8.0),
                 decoration: BoxDecoration(
-                  border: Border(
-                    left: BorderSide(
-                      color: Color.alphaBlend(
-                        colorScheme.onSurface.withValues(alpha: 0.08),
-                        colorScheme.surfaceContainer,
-                      ),
-                      width: 4.0,
-                    ),
-                  ),
-                  color: Theme.of(context).colorScheme.surfaceContainer,
+                  // Halftone quote: a 2px accent rule on the text axis, no tint
+                  border: Border(left: BorderSide(color: Halftone.of(context).accent, width: 2.0)),
                 ),
                 child: SelectableText.rich(TextSpan(children: [spans])),
               ),
@@ -250,18 +242,21 @@ class ArticleWidget extends StatelessWidget {
   }
 
   Widget _buildCollapsed(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
+    final h = Halftone.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.fromLTRB(0, 10, 0, 0),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         child: Container(
+          // `.xcard`-like: an ink rule on top, hairline frame
           decoration: BoxDecoration(
-            border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.6)),
-            borderRadius: BorderRadius.circular(12),
+            border: Border(
+                top: BorderSide(color: h.ink, width: 2),
+                left: BorderSide(color: h.line),
+                right: BorderSide(color: h.line),
+                bottom: BorderSide(color: h.line)),
           ),
           clipBehavior: Clip.hardEdge,
           child: Column(
@@ -273,9 +268,11 @@ class ArticleWidget extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text('ARTICLE', style: HalftoneType.label(h.accent, tracking: .08)),
+                    const SizedBox(height: 6),
                     Text(
                       article.title,
-                      style: titleStyle ?? theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                      style: titleStyle ?? HalftoneType.title(h.ink, size: 17, weight: FontWeight.w800, tracking: -.01),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -283,7 +280,7 @@ class ArticleWidget extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         article.previewText,
-                        style: previewStyle ?? theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                        style: previewStyle ?? HalftoneType.body(h.mute, size: 13, height: 1.45),
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -301,33 +298,37 @@ class ArticleWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
 
     if (!expand) return _buildCollapsed(context);
 
     return Padding(
       padding: padding,
-      child: Column(
+      child: DefaultTextStyle.merge(
+       style: contentStyle ?? HalftoneType.body(Halftone.of(context).ink, size: 16, height: 1.65),
+       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (article.coverMedia != null) ...[
             Padding(padding: const EdgeInsets.only(bottom: 16.0), child: article.coverMedia!.toWidget(context)),
           ],
+          // X Articles reader: accent mono kicker, display title, then the text at 16/1.65
+          Text('ARTICLE', style: HalftoneType.label(Halftone.of(context).accent, tracking: .08)),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
+            padding: const EdgeInsets.only(top: 6, bottom: 12),
             child: Text(
               article.title,
-              style: titleStyle ?? theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+              style: titleStyle ?? HalftoneType.title(Halftone.of(context).ink, size: 28, weight: FontWeight.w800, tracking: -.03)
+                  .copyWith(height: 1.1),
             ),
           ),
           if (bottomBar != null) ...[
             bottomBar!,
-            Divider(height: 1, color: theme.colorScheme.surfaceBright.withAlpha(150)),
+            const Divider(height: 1),
             const SizedBox(height: 16),
           ],
           ..._buildParagraphSpans(context),
         ],
-      ),
+      )),
     );
   }
 }

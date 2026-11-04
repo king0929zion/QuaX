@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
@@ -14,7 +15,7 @@ void showFeedSettings(BuildContext context, GroupModel model) {
           children: [
             ListTile(
               leading: IconButton(
-                  icon: Icon(Icons.arrow_back, semanticLabel: L10n.of(context).back),
+                  icon: HalftoneIcon(Icons.arrow_back, semanticLabel: L10n.of(context).back),
                   onPressed: () {
                     Navigator.of(context).pop();
                   }),

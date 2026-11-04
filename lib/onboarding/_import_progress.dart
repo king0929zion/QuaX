@@ -1,5 +1,7 @@
 import 'package:flutter_triple/flutter_triple.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/onboarding/_page.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/onboarding/onboarding_model.dart';
 import 'package:quax/ui/errors.dart';
@@ -36,15 +38,17 @@ List<Widget> _tooLarge(L10n l10n, ImportTooLarge progress, SubscriptionImportMod
         FilledButton(
             onPressed: () => importModel.start(progress.screenName, progress.limit),
             child: Text(l10n.import_count_subscriptions(progress.limit))),
-        FilledButton.tonal(
-            onPressed: () => importModel.start(progress.screenName, progress.count),
-            child: Text(l10n.import_count_subscriptions(progress.count))),
+        Builder(
+            builder: (context) => FilledButton.tonal(
+                style: OnboardingPage.secondaryStyle(context),
+                onPressed: () => importModel.start(progress.screenName, progress.count),
+                child: Text(l10n.import_count_subscriptions(progress.count)))),
         TextButton(onPressed: importModel.reset, child: Text(l10n.cancel)),
       ]),
     ];
 
 Widget _status(BuildContext context, IconData icon, String text) => ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, size: 36, color: Theme.of(context).colorScheme.primary),
+      leading: HalftoneIcon(icon, size: 36, color: Theme.of(context).colorScheme.primary),
       title: Text(text),
     );

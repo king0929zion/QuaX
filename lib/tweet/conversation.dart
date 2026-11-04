@@ -11,6 +11,9 @@ class TweetConversation extends StatefulWidget {
   final bool tweetOpened;
   final int initialMediaIndex;
 
+  /// The opened tweet of a detail page, drawn larger (see [TweetTile.detail]).
+  final bool detail;
+
   const TweetConversation(
       {super.key,
       required this.id,
@@ -18,7 +21,8 @@ class TweetConversation extends StatefulWidget {
       required this.isPinned,
       required this.tweets,
       this.tweetOpened = false,
-      this.initialMediaIndex = 0});
+      this.initialMediaIndex = 0,
+      this.detail = false});
 
   @override
   State<TweetConversation> createState() => _TweetConversationState();
@@ -34,6 +38,7 @@ class _TweetConversationState extends State<TweetConversation> {
           currentUsername: widget.username,
           isPinned: widget.isPinned,
           tweetOpened: widget.tweetOpened,
+          detail: widget.detail,
           initialMediaIndex: widget.initialMediaIndex);
     }
 
@@ -54,23 +59,15 @@ class _TweetConversationState extends State<TweetConversation> {
 
     // One rounded card for the whole thread, so its tweets read as a single surface. The trailing
     // divider matches the one every standalone tweet draws below itself.
-    return Column(
-      children: [
-        Card(
-          clipBehavior: Clip.antiAlias,
-          color: tweetCardColor(context),
-          child: Column(
-            children: [
-              ...tiles,
-            ],
-          ),
-        ),
-        Divider(
-          height: 0,
-          thickness: 1,
-          color: Theme.of(context).colorScheme.surfaceBright.withAlpha(150),
-        ),
-      ],
+    // A thread reads as one block on the page plane, closed by the hairline `.tw` draws.
+    return Container(
+      color: tweetCardColor(context),
+      child: Column(
+        children: [
+          ...tiles,
+          const Divider(height: 1, thickness: 1),
+        ],
+      ),
     );
   }
 }

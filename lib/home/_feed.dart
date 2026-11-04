@@ -8,6 +8,7 @@ import 'package:quax/generated/l10n.dart';
 import 'package:quax/group/_feed_shell.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/group/group_screen.dart';
+import 'package:quax/halftone/widgets.dart';
 
 typedef FeedTabTitleBuilder = String Function(BuildContext context);
 
@@ -39,9 +40,28 @@ class FeedScreen extends StatefulWidget {
   State<FeedScreen> createState() => _FeedScreenState();
 }
 
-class _FeedScreenState extends State<FeedScreen> {
+class _FeedScreenState extends State<FeedScreen> with SingleTickerProviderStateMixin {
   final TweetFeedController _feedController = TweetFeedController();
   FeedTab? _tab;
+  TabController? _tabController;
+
+  TabController _controllerFor(FeedTab tab) {
+    return _tabController ??= TabController(
+      length: feedTabs.length,
+      initialIndex: feedTabs.indexWhere((e) => e.id == tab),
+      animationDuration: HalftoneDurations.tabUnderline,
+      vsync: this,
+    )..addListener(() {
+        final selected = feedTabs[_tabController!.index].id;
+        if (selected != _tab) setState(() => _tab = selected);
+      });
+  }
+
+  @override
+  void dispose() {
+    _tabController?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,18 +71,12 @@ class _FeedScreenState extends State<FeedScreen> {
     return GroupFeedShell(
       scrollController: widget.scrollController,
       groupId: widget.id,
-      titleBuilder: (context) => DropdownMenu<FeedTab>(
-        initialSelection: tab,
-        inputDecorationTheme: const InputDecorationTheme(
-          border: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          enabledBorder: InputBorder.none,
-        ),
-        dropdownMenuEntries:
-            feedTabs.map((e) => DropdownMenuEntry(value: e.id, label: e.titleBuilder(context))).toList(),
-        onSelected: (value) {
-          setState(() => _tab = value!);
-        },
+      title: L10n.of(context).home,
+      titleBuilder: (context) => Text(L10n.of(context).home),
+      // `.ftabs`: following / for you, replacing the old dropdown
+      tabs: HalftoneTabs(
+        controller: _controllerFor(tab),
+        tabs: feedTabs.map((e) => Tab(height: 44, text: e.titleBuilder(context))).toList(),
       ),
       actionsBuilder: (context) {
         final model = context.read<GroupModel>();
@@ -73,10 +87,10 @@ class _FeedScreenState extends State<FeedScreen> {
         );
       },
       bodyBuilder: (context) {
-        if (tab == FeedTab.following) {
-          return SubscriptionGroupScreenContent(id: widget.id);
-        }
-        return ForYouTweets(_feedController, type: 'profile', includeReplies: false, pref: prefs);
+        final Widget body = tab == FeedTab.following
+            ? SubscriptionGroupScreenContent(id: widget.id)
+            : ForYouTweets(_feedController, type: 'profile', includeReplies: false, pref: prefs);
+        return HFadeIn(key: ValueKey(tab), child: body);
       },
     );
   }

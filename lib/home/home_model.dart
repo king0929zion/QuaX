@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
@@ -40,7 +40,7 @@ class HomeModel extends Store<List<HomePage>> {
       var available = [
         ...defaultHomePages,
         ...groupsModel.state.map((e) =>
-            NavigationPage('group-${e.id}', (c) => L10n.of(c).group_name(e.name), Icon(e.iconData), Icon(e.iconData))),
+            NavigationPage('group-${e.id}', (c) => L10n.of(c).group_name(e.name), HalftoneIcon(e.iconData), HalftoneIcon(e.iconData))),
       ];
 
       var pages = <HomePage>[];

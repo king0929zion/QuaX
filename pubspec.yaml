@@ -141,8 +141,32 @@ flutter:
     - assets/icon.png
     - assets/icon-monochrome-432x432.png
     - assets/fonts/OFL.txt
+    - assets/fonts/halftone/OFL-Archivo.txt
+    - assets/fonts/halftone/OFL-IBMPlexMono.txt
+    - assets/licenses/LUCIDE-LICENSE.txt
 
   fonts:
+    # Halftone typefaces (SIL OFL 1.1, see assets/fonts/halftone/OFL-*.txt)
+    - family: Archivo
+      fonts:
+        - asset: assets/fonts/halftone/Archivo-400.ttf
+          weight: 400
+        - asset: assets/fonts/halftone/Archivo-500.ttf
+          weight: 500
+        - asset: assets/fonts/halftone/Archivo-600.ttf
+          weight: 600
+        - asset: assets/fonts/halftone/Archivo-700.ttf
+          weight: 700
+        - asset: assets/fonts/halftone/Archivo-800.ttf
+          weight: 800
+    - family: IBMPlexMono
+      fonts:
+        - asset: assets/fonts/halftone/IBMPlexMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/halftone/IBMPlexMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/halftone/IBMPlexMono-SemiBold.ttf
+          weight: 600
     - family: NotoSansMathAccents
       fonts:
         - asset: assets/fonts/NotoSansMath-Accents.ttf

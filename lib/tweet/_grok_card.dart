@@ -106,10 +106,10 @@ class _GrokQuestion extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.primaryContainer,
             borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(18),
-              topRight: Radius.circular(18),
-              bottomLeft: Radius.circular(18),
-              bottomRight: Radius.circular(4),
+              topLeft: Radius.zero,
+              topRight: Radius.zero,
+              bottomLeft: Radius.zero,
+              bottomRight: Radius.zero,
             ),
           ),
           child: DefaultTextStyle.merge(
@@ -145,10 +145,10 @@ class _GrokAnswer extends StatelessWidget {
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerHigh,
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(4),
-                topRight: Radius.circular(18),
-                bottomLeft: Radius.circular(18),
-                bottomRight: Radius.circular(18),
+                topLeft: Radius.zero,
+                topRight: Radius.zero,
+                bottomLeft: Radius.zero,
+                bottomRight: Radius.zero,
               ),
             ),
             child: DefaultTextStyle.merge(

@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:quax/utils/urls.dart';
 
-const cardRadius = BorderRadius.all(Radius.circular(8));
+const cardRadius = BorderRadius.zero;
 
 /// Outlined frame shared by the cards of a tweet, opening [url] when tapped
 class CardFrame extends StatelessWidget {
@@ -66,7 +67,7 @@ class CardDetails extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: Row(
                 children: [
-                  Icon(Icons.link, size: 14, color: colors.primary),
+                  HalftoneIcon(Icons.link, size: 14, color: colors.primary),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(uri,

@@ -1,5 +1,6 @@
 // ignore: implementation_imports - convertTwitterDateTime is not exported by twitter_api.dart
 import 'package:dart_twitter_api/src/utils/date_utils.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:dart_twitter_api/twitter_api.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/halftone/tokens.dart';
 import 'package:quax/group/group_model.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/subscriptions/users_model.dart';
@@ -27,7 +29,7 @@ Widget _createUserAvatar(String? uri, double size) {
       loadStateChanged: (state) {
         switch (state.extendedImageLoadState) {
           case LoadState.failed:
-            return const Icon(Icons.error_outline);
+            return const HalftoneIcon(Icons.error_outline);
           default:
             return state.completedWidget;
         }
@@ -49,7 +51,7 @@ Widget _expandUserAvatar(String? uri, double size) {
       loadStateChanged: (state) {
         switch (state.extendedImageLoadState) {
           case LoadState.failed:
-            return const Icon(Icons.error_outline);
+            return const HalftoneIcon(Icons.error_outline);
           default:
             return state.completedWidget;
         }
@@ -67,9 +69,10 @@ class UserAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(size),
-      child: _createUserAvatar(uri, size),
+    // `.av`: a square, flat plane; the soft plane shows while the picture loads
+    return SizedBox.square(
+      dimension: size,
+      child: ColoredBox(color: Halftone.of(context).soft, child: _createUserAvatar(uri, size)),
     );
   }
 }
@@ -81,17 +84,20 @@ class UserTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final h = Halftone.of(context);
+    // `.acc-row`: 36px square avatar, display name, mono handle, hairline
     return ListTile(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-      leading: UserAvatar(uri: user.profileImageUrlHttps),
+      shape: Border(bottom: BorderSide(color: h.line)),
+      leading: UserAvatar(uri: user.profileImageUrlHttps, size: 36),
       title: Row(
         children: [
           Flexible(child: Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
           if (user.verified) const SizedBox(width: 6),
-          if (user.verified) Icon(Icons.verified, size: 14, color: Theme.of(context).colorScheme.primary)
+          if (user.verified) HalftoneIcon(Icons.verified, size: 14, color: h.accent)
         ],
       ),
-      subtitle: Text('@${user.screenName}', maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text('@${user.screenName}',
+          maxLines: 1, overflow: TextOverflow.ellipsis, style: HalftoneType.mono(h.mute, size: 11.5)),
       trailing: FollowButton(user: user),
       onTap: () {
         Navigator.pushNamed(context, routeProfile, arguments: ProfileScreenArguments(user.id, user.screenName, null));
@@ -125,8 +131,8 @@ class _FollowButtonSelectGroupDialogState extends State<FollowButtonSelectGroupD
       searchHint: L10n.of(context).search,
       confirmText: Text(L10n.of(context).ok),
       cancelText: Text(L10n.of(context).cancel),
-      searchIcon: Icon(Icons.search, color: color),
-      closeSearchIcon: Icon(Icons.close, color: color),
+      searchIcon: HalftoneIcon(Icons.search, color: color),
+      closeSearchIcon: HalftoneIcon(Icons.close, color: color),
       itemsTextStyle: Theme.of(context).textTheme.bodyLarge,
       selectedColor: Theme.of(context).colorScheme.secondary,
       unselectedColor: color,
@@ -163,8 +169,8 @@ class FollowButton extends StatelessWidget {
         var inFeed = followed ? state.any((element) => element.id == user.id && element.inFeed) : false;
 
         var icon = followed
-            ? (inFeed ? Icon(Icons.person_remove, color: color) : Icon(Icons.visibility_off))
-            : Icon(Icons.person_add, color: color);
+            ? (inFeed ? HalftoneIcon(Icons.person_remove, color: color) : HalftoneIcon(Icons.visibility_off, color: color))
+            : HalftoneIcon(Icons.person_add, color: Halftone.of(context).accent);
         var text = followed ? L10n.of(context).unsubscribe : L10n.of(context).subscribe;
 
         return PopupMenuButton<String>(

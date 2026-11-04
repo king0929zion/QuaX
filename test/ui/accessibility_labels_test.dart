@@ -37,7 +37,7 @@ const _iconOnlyButtons = {
 };
 
 /// Toggles of the pref package, whose switch is read apart from its title unless a LabeledPref merges them.
-const _prefToggles = {'PrefSwitch', 'PrefCheckbox'};
+const _prefToggles = {'PrefSwitch', 'HalftonePrefSwitch', 'PrefCheckbox'};
 
 /// Every widget of [file] that a screen reader would announce without a name, as `path:line`.
 List<String> _unlabeledWidgets(File file) {

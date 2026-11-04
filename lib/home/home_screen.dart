@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/group/group_screen.dart';
+import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/widgets.dart';
 import 'package:quax/home/_feed.dart';
 import 'package:quax/home/_missing.dart';
 import 'package:quax/home/_saved.dart';
@@ -28,12 +30,13 @@ class NavigationPage {
 }
 
 final List<NavigationPage> defaultHomePages = [
-  NavigationPage('feed', (c) => L10n.of(c).home, const Icon(Icons.home_outlined), const Icon(Icons.home)),
-  NavigationPage('subscriptions', (c) => L10n.of(c).subscriptions, const Icon(Icons.people_outlined),
-      const Icon(Icons.people)),
-  NavigationPage('trending', (c) => L10n.of(c).search, const Icon(Icons.search_outlined), const Icon(Icons.search)),
-  NavigationPage(
-      'saved', (c) => L10n.of(c).saved, const Icon(Icons.bookmark_border_outlined), const Icon(Icons.bookmark)),
+  NavigationPage('feed', (c) => L10n.of(c).home, const HIcon(HIcons.home), const HIcon(HIcons.home, strokeWidth: 2.1)),
+  NavigationPage('subscriptions', (c) => L10n.of(c).subscriptions, const HIcon(HIcons.people),
+      const HIcon(HIcons.people, strokeWidth: 2.1)),
+  NavigationPage('trending', (c) => L10n.of(c).search, const HIcon(HIcons.search),
+      const HIcon(HIcons.search, strokeWidth: 2.1)),
+  NavigationPage('saved', (c) => L10n.of(c).saved, const HIcon(HIcons.bookmark),
+      const HIcon(HIcons.bookmark, filled: true)),
 ];
 
 class HomeScreen extends StatelessWidget {
@@ -155,7 +158,8 @@ class ScaffoldWithBottomNavigation extends StatefulWidget {
   State<ScaffoldWithBottomNavigation> createState() => _ScaffoldWithBottomNavigationState();
 }
 
-class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigation> {
+class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigation>
+    with SingleTickerProviderStateMixin {
   late PageController _pageController;
   late int _currentPage;
   final Map<int, ScrollController> _scrollControllers = {};
@@ -198,96 +202,139 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = L10n.of(context);
+  // `.panel.on{animation:fadeIn .3s}` — the shown page fades in on every tab switch
+  late final AnimationController _fade =
+      AnimationController(vsync: this, duration: HalftoneDurations.fadeIn, value: 1);
 
-    return Scaffold(
-      drawer: Drawer(
+  Future<void> _select(int index) async {
+    if (index == _currentPage) {
+      final tappedId = widget.pages[index].id;
+      if (tappedId == "feed" || tappedId.startsWith("group-")) {
+        final scrollController = _scrollControllers[_currentPage];
+        if (scrollController != null && scrollController.hasClients) {
+          await scrollController.animateTo(0, duration: const Duration(seconds: 1), curve: Curves.easeInOut);
+        }
+      }
+      if (tappedId == "trending") {
+        _focusNodes[_currentPage]!.requestFocus();
+      }
+    }
+    if (!mounted) return;
+    unfocusOtherPages();
+    _pageController.jumpToPage(index);
+    if (index != _currentPage && !Halftone.reduceMotion(context)) {
+      _fade.forward(from: 0);
+    }
+    // A PageView that just got more pages reports a wrong page after the jump
+    setState(() {
+      _currentPage = index;
+    });
+  }
+
+  Widget _drawer(BuildContext context) {
+    final l10n = L10n.of(context);
+    final h = Halftone.of(context);
+    return Drawer(
+      child: SafeArea(
         child: ListView(
+          padding: EdgeInsets.zero,
           children: [
-            ListTile(
-              leading: const Icon(Icons.search),
-              title: Text(l10n.search),
-              onTap: () =>
-                  Navigator.pushNamed(context, routeSearch, arguments: SearchArguments(SearchTab.top, focusInputOnOpen: true)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('QuaX', style: HalftoneType.display(h.ink)),
+                const SizedBox(height: 6),
+                Text('HALFTONE', style: HalftoneType.label(h.accent, size: 11, tracking: .06)),
+              ]),
             ),
-            ListTile(
-              leading: const Icon(Icons.settings),
-              title: Text(l10n.settings),
+            Container(height: 2, color: h.ink),
+            HalftoneRow(
+              leading: const HIcon(HIcons.search),
+              title: l10n.search,
+              onTap: () => Navigator.pushNamed(context, routeSearch,
+                  arguments: SearchArguments(SearchTab.top, focusInputOnOpen: true)),
+            ),
+            HalftoneRow(
+              index: 1,
+              leading: const HIcon(HIcons.settings),
+              title: l10n.settings,
               onTap: () => Navigator.pushNamed(context, routeSettings),
-            )
+            ),
           ],
         ),
       ),
-      body: PageView(
-        controller: _pageController,
-        onPageChanged: (page) {
-          setState(() {
-            _currentPage = page;
-          });
-        },
-        children: widget.builder(_scrollControllers, _focusNodes),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final showLabels = widget.prefs.get(optionShowNavigationLabels) == true;
+    final onFeed = _currentPage < widget.pages.length && widget.pages[_currentPage].id == 'feed';
+
+    return Scaffold(
+      drawer: _drawer(context),
+      body: HalftoneScrollHide(
+        child: FadeTransition(
+          opacity: CurvedAnimation(parent: _fade, curve: kHalftoneEase),
+          child: PageView(
+            controller: _pageController,
+            onPageChanged: (page) {
+              setState(() {
+                _currentPage = page;
+              });
+            },
+            children: widget.builder(_scrollControllers, _focusNodes),
+          ),
+        ),
+        builder: (context, hidden) => Positioned(
+          right: 16,
+          bottom: 20,
+          child: AnimatedSwitcher(
+            duration: HalftoneDurations.fab,
+            switchInCurve: kHalftoneEase,
+            transitionBuilder: (child, a) => ScaleTransition(scale: a, child: FadeTransition(opacity: a, child: child)),
+            child: onFeed
+                ? HalftoneFab(
+                    key: const ValueKey('fab'),
+                    hidden: hidden,
+                    tooltip: l10n.search,
+                    icon: const HIcon(HIcons.search, strokeWidth: 2),
+                    onPressed: () => Navigator.pushNamed(context, routeSearch,
+                        arguments: SearchArguments(SearchTab.top, focusInputOnOpen: true)),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: HalftoneNavBar(
         selectedIndex: _currentPage,
-        labelBehavior: widget.prefs.get(optionShowNavigationLabels)
-            ? NavigationDestinationLabelBehavior.alwaysShow
-            : NavigationDestinationLabelBehavior.alwaysHide,
-        shadowColor: Colors.transparent,
-        backgroundColor: Colors.transparent,
-        indicatorColor: Colors.transparent,
-        height: 64,
-        destinations: widget.pages.asMap().entries
-            .map(
-              (e) {
-                final index = e.key;
-                final page = e.value;
-                final isSelected = _currentPage == index;
-                final scale = widget.prefs.get(optionShowNavigationLabels) ? 1.0 : (isSelected ? 1.2 : 1.2);
-                return NavigationDestination(
-                  icon: AnimatedScale(
-                    scale: scale,
-                    duration: const Duration(milliseconds: 0),
-                    curve: Curves.easeOut,
-                    child: page.icon,
-                  ),
-                  selectedIcon: AnimatedScale(
-                    scale: scale,
-                    duration: const Duration(milliseconds: 0),
-                    curve: Curves.easeOut,
-                    child: page.selectedIcon,
-                  ),
-                  label: page.titleBuilder(context),
-                );
-              })
-            .toList(),
-        onDestinationSelected: (index) async {
-          if (index == _currentPage) {
-            final tappedId = widget.pages[index].id;
-            if (tappedId == "feed" || tappedId.startsWith("group-")) {
-              final scrollController = _scrollControllers[_currentPage];
-              if (scrollController != null) {
-                await scrollController.animateTo(0, duration: const Duration(seconds: 1), curve: Curves.easeInOut);
-              }
-            }
-            if (tappedId == "trending") {
-              _focusNodes[_currentPage]!.requestFocus();
-            }
-          }
-          unfocusOtherPages();
-          _pageController.jumpToPage(index);
-          // A PageView that just got more pages reports a wrong page after the jump
-          setState(() {
-            _currentPage = index;
-          });
-        },
+        count: widget.pages.length,
+        navigationBar: NavigationBar(
+          selectedIndex: _currentPage,
+          labelBehavior: showLabels
+              ? NavigationDestinationLabelBehavior.alwaysShow
+              : NavigationDestinationLabelBehavior.alwaysHide,
+          shadowColor: Colors.transparent,
+          backgroundColor: Colors.transparent,
+          indicatorColor: Colors.transparent,
+          height: showLabels ? 56 : 52,
+          destinations: widget.pages
+              .map((page) => NavigationDestination(
+                    icon: page.icon,
+                    selectedIcon: page.selectedIcon,
+                    label: page.titleBuilder(context),
+                  ))
+              .toList(),
+          onDestinationSelected: _select,
+        ),
       ),
     );
   }
 
   @override
   void dispose() {
+    _fade.dispose();
     _pageController.dispose();
     for (final controller in [..._scrollControllers.values, ..._focusNodes.values]) {
       controller.dispose();

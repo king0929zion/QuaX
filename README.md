@@ -1,3 +1,54 @@
+# QuaX Halftone
+
+> 基于 [QuaX](https://github.com/teskann/quax)（MIT）的界面重绘版本：只改界面，不改行为。
+> A UI-only redesign of QuaX in the "Halftone" visual language. Behaviour, data and network code are QuaX's own.
+
+## 这是什么
+
+- **上游**：QuaX 4.20.1（`com.teskann.quax`），作者与贡献者见下方原 README 与 `LICENSE`。本版本保留原 MIT `LICENSE` 文件与全部版权署名，未删改任何上游许可文本。
+- **本版改动**：新增 `lib/halftone/`（设计令牌、主题、动效、组件、线性图标），并将主框架、时间线、推文行与详情、资料页、搜索/趋势、已保存、订阅、设置、媒体查看、Articles 阅读、登录/账号、首次引导等页面改为 Halftone 风格。测试（含 `test/halftone/` 截图测试）全部通过。
+- **独立安装**：applicationId 改为 `com.teskann.quax.halftone`，应用名 “QuaX Halftone”，可与原版 QuaX 并存；签名配置通过环境变量 `QUAX_KEYSTORE_PROPERTIES` 指向仓库外的 properties 文件（仓库内不含任何密钥库）。
+- **不含其他项目代码**：本仓库只包含 QuaX 上游代码与本次 Halftone 重绘代码，不包含 “To 收藏夹（ToFavorites）” 或任何其他项目的代码、资源与签名文件。
+
+## Halftone 设计来源
+
+- 视觉语言来自 Halftone 原型（`Halftone.html`）：瑞士海报网格——一条硬左轴、平面色块、发丝分隔线、唯一的红色强调色、零圆角、零阴影。
+- 颜色、字号、时长与缓动曲线按原型 `:root` 变量 1:1 移植，见 `lib/halftone/tokens.dart`；动效（页面推入、上浮淡入、点赞弹跳、计数滚动、标签下划线滑动、底栏弹簧指示条等）见 `lib/halftone/motion.dart`，并遵循系统“移除动画”与 QuaX 的“禁用动画”设置。
+
+## 字体许可
+
+| 字体 | 用途 | 许可 | 许可文本 |
+| --- | --- | --- | --- |
+| Archivo | 标题与正文 | SIL Open Font License 1.1 | `assets/fonts/halftone/OFL-Archivo.txt` |
+| IBM Plex Mono | 数字、时间戳、标签 | SIL Open Font License 1.1 | `assets/fonts/halftone/OFL-IBMPlexMono.txt` |
+
+两种字体随应用打包，许可文本同时注册到应用内“开源许可”页面（`registerHalftoneFontLicenses()`）。中文与 Emoji 使用设备系统字体回退，未打包。
+
+## 图标许可
+
+| 图标集 | 用途 | 许可 | 许可文本 |
+| --- | --- | --- | --- |
+| [Lucide](https://lucide.dev)（lucide-static 1.62.0） | 全部线性图标（153 个字形，1.75 线宽重绘） | ISC License，Copyright (c) 2026 Lucide Icons and Contributors | `assets/licenses/LUCIDE-LICENSE.txt` |
+
+字形路径由生成脚本从 Lucide 的 `icon-nodes.json` 转写为 `lib/halftone/lucide_glyphs.dart`（文件头保留 ISC 版权声明），由 `HIcon` 用 Flutter `Path` 绘制，不打包图标字体。ISC 许可全文随应用打包，并注册到应用内“开源许可”页面（`registerLucideLicense()`）。
+
+## 设置页（第四轮）
+
+设置主页与全部子页统一为 `lib/halftone/settings.dart` 的组件：`HalftoneSettingsGroup`（IBM Plex Mono 小号大写分组标题 + 红色编号 01/02…）、`HalftoneSettingsTile`（Lucide 图标列 + 标题/副标题 + 右侧当前值/箭头，硬左轴：图标在 16px、文字在 56px，发丝线内缩到文字轴；危险操作红色），`HalftonePrefSwitch`（继承 pref 包 `PrefSwitch`，重写 State 绘制直角红色开关 `HalftoneSwitch`），`HalftonePrefChoice`（右侧显示当前值，点开底部面板，直角红色单选），`HalftonePrefSlider`（直角红色滑块）。
+
+## 构建
+
+```bash
+flutter pub get
+flutter analyze
+flutter test                      # 全量测试
+HALFTONE_SHOTS=/tmp/shots flutter test test/halftone   # 生成界面截图
+QUAX_KEYSTORE_PROPERTIES=/path/to/your.properties \
+  flutter build apk --release --target-platform android-arm64
+```
+
+---
+
 <div align="center">
 <img src="assets/readme/icon.png" height="100">
 

@@ -26,7 +26,10 @@ if (flutterVersionName == null) {
 }
 
 def keystoreProperties = new Properties()
-def keystorePropertiesFile = rootProject.file('key.properties')
+// QuaX Halftone: the signing config can live outside the repo; point
+// QUAX_KEYSTORE_PROPERTIES at a properties file (storeFile/storePassword/keyAlias/keyPassword).
+def keystorePropertiesPath = System.getenv('QUAX_KEYSTORE_PROPERTIES')
+def keystorePropertiesFile = (keystorePropertiesPath != null && !keystorePropertiesPath.isEmpty()) ? file(keystorePropertiesPath) : rootProject.file('key.properties')
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
@@ -58,7 +61,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.teskann.quax"
+        applicationId "com.teskann.quax.halftone"
         minSdkVersion flutter.minSdkVersion
         targetSdkVersion 37
         multiDexEnabled true
@@ -86,7 +89,9 @@ android {
         }
 
         release {
-            signingConfig signingConfigs.release
+            // QuaX Halftone: fall back to the debug key when no release keystore is
+            // configured (e.g. remote/CI test builds), so the APK is still installable.
+            signingConfig keystoreProperties['storeFile'] ? signingConfigs.release : signingConfigs.debug
 
             minifyEnabled = true
             shrinkResources = true
@@ -96,9 +101,9 @@ android {
                 variant.outputs.all { output ->
                     def abiName = output.getFilter(OutputFile.ABI)
                     if (abiName == null) {
-                        outputFileName = "quax-v${defaultConfig.versionName}.apk"
+                        outputFileName = "quax-halftone-v${defaultConfig.versionName}.apk"
                     } else {
-                        outputFileName = "quax-v${defaultConfig.versionName}_${abiName}.apk"
+                        outputFileName = "quax-halftone-v${defaultConfig.versionName}_${abiName}.apk"
                     }
                 }
             }

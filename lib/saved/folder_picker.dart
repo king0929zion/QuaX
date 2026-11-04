@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:provider/provider.dart';
@@ -84,7 +85,7 @@ class _SaveToFolderSheet extends StatelessWidget {
           title: L10n.of(context).save_to_folder,
           footer: ListTile(
             contentPadding: listSheetTilePadding,
-            leading: const Icon(Icons.create_new_folder_outlined),
+            leading: const HalftoneIcon(Icons.create_new_folder_outlined),
             title: Text(L10n.of(context).create_new_folder),
             onTap: () => _createAndFile(context),
           ),
@@ -114,7 +115,7 @@ class _FolderTile extends StatelessWidget {
     return ListTile(
       contentPadding: listSheetTilePadding,
       title: Text(label),
-      trailing: selected ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary) : null,
+      trailing: selected ? HalftoneIcon(Icons.check, color: Theme.of(context).colorScheme.primary) : null,
       onTap: onTap,
     );
   }

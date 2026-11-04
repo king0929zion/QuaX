@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/halftone/tokens.dart';
 import 'package:quax/onboarding/onboarding_model.dart';
 
 /// One step of the onboarding: its explanation, then [content] and the buttons to move on.
@@ -40,32 +42,52 @@ class OnboardingPage extends StatelessWidget {
     return busy ? const LinearProgressIndicator(year2023: false) : const SizedBox(height: 4);
   }
 
+  /// The secondary action of a step: an ink frame, so it reads apart from the filled main one.
+  static ButtonStyle secondaryStyle(BuildContext context) {
+    final h = Halftone.of(context);
+    return FilledButton.styleFrom(
+        backgroundColor: Colors.transparent, foregroundColor: h.ink, side: BorderSide(color: h.ink, width: 1.5));
+  }
+
   /// Whether the screen is short, such as a phone held sideways, where the header has to leave room for the rest
   static bool isShort(BuildContext context) => MediaQuery.sizeOf(context).height < 500;
 
   Widget _header(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final h = Halftone.of(context);
     final short = isShort(context);
-    final tile = short ? 52.0 : 72.0;
+    final tile = short ? 44.0 : 56.0;
+    final number = (OnboardingStep.values.indexOf(model.state.step) + 1).toString().padLeft(2, '0');
+    final total = OnboardingStep.values.length.toString().padLeft(2, '0');
+    // Swiss poster header: the step number in accent mono on the left axis, a flat accent plate with the glyph,
+    // the display title, the muted explanation and a 2px ink rule closing the block
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: tile,
-          height: tile,
-          decoration: BoxDecoration(color: colors.primaryContainer, borderRadius: BorderRadius.circular(tile / 3)),
-          child: IconTheme.merge(data: IconThemeData(size: tile / 2, color: colors.onPrimaryContainer), child: icon),
-        ),
-        SizedBox(height: short ? 12 : 24),
-        Text(title,
-            style: (short ? theme.textTheme.headlineMedium : theme.textTheme.headlineLarge)
-                ?.copyWith(color: colors.onSurface)),
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Container(
+            width: tile,
+            height: tile,
+            padding: EdgeInsets.all(tile / 6),
+            color: h.accent,
+            child: IconTheme.merge(data: IconThemeData(size: tile / 2, color: h.accentInk), child: Center(child: icon)),
+          ),
+          const Spacer(),
+          ExcludeSemantics(
+            child: Text.rich(TextSpan(children: [
+              TextSpan(text: number, style: TextStyle(color: h.accent)),
+              TextSpan(text: ' / $total', style: TextStyle(color: h.mute)),
+            ]), style: HalftoneType.label(h.mute, size: 11)),
+          ),
+        ]),
+        SizedBox(height: short ? 14 : 28),
+        Text(title, style: HalftoneType.display(h.ink, size: short ? 28 : 36)),
         if (text != null) ...[
           const SizedBox(height: 12),
-          Text(text!, style: theme.textTheme.bodyLarge?.copyWith(color: colors.onSurfaceVariant)),
+          Text(text!, style: HalftoneType.body(h.mute, size: 15, height: 1.55)),
         ],
-        SizedBox(height: short ? 16 : 24),
+        SizedBox(height: short ? 14 : 22),
+        Container(height: 2, color: h.ink),
+        SizedBox(height: short ? 14 : 22),
       ],
     );
   }
@@ -78,10 +100,11 @@ class OnboardingPage extends StatelessWidget {
     final tall = ButtonStyle(minimumSize: WidgetStateProperty.all(const Size.fromHeight(56)));
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+      // Taller buttons, on top of the Halftone button shapes of the theme
       child: FilledButtonTheme(
-        data: FilledButtonThemeData(style: tall),
+        data: FilledButtonThemeData(style: tall.merge(Theme.of(context).filledButtonTheme.style)),
         child: TextButtonTheme(
-          data: TextButtonThemeData(style: tall),
+          data: TextButtonThemeData(style: tall.merge(Theme.of(context).textButtonTheme.style)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 8,
@@ -180,25 +203,29 @@ class OnboardingChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return Card.filled(
-      margin: const EdgeInsets.only(bottom: 12),
-      color: colors.surfaceContainerHighest,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        leading: CircleAvatar(
-          radius: 24,
-          backgroundColor: colors.secondaryContainer,
-          child: Icon(icon, color: colors.onSecondaryContainer),
+    final h = Halftone.of(context);
+    final enabled = onTap != null;
+    // `.row2` as a large option: hairline frame, accent glyph on the left axis, arrow on the right
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: h.bg,
+        shape: Border.all(color: h.line),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          leading: Container(
+            width: 40,
+            height: 40,
+            color: h.soft,
+            child: HalftoneIcon(icon, color: enabled ? h.accent : h.mute, size: 22),
+          ),
+          title: Text(title, style: HalftoneType.title(enabled ? h.ink : h.mute, size: 16, tracking: -.01)),
+          subtitle: subtitle == null ? null : Text(subtitle!, style: HalftoneType.body(h.mute, size: 13, height: 1.45)),
+          trailing: HalftoneIcon(Icons.arrow_forward, color: enabled ? h.ink : h.mute, size: 20),
+          enabled: enabled,
+          onTap: onTap,
         ),
-        title: Text(title, style: theme.textTheme.titleMedium),
-        subtitle: subtitle == null ? null : Text(subtitle!, style: TextStyle(color: colors.onSurfaceVariant)),
-        trailing: const Icon(Icons.arrow_forward),
-        enabled: onTap != null,
-        onTap: onTap,
       ),
     );
   }

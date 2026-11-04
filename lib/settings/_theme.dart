@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/widgets.dart';
+import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/settings.dart';
 import 'package:intl/intl.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
@@ -12,69 +15,95 @@ Iterable<MapEntry<String, Color>> get selectableThemeColors =>
 
 String themeColorName(String key) => key == 'accent' ? 'Accent' : toBeginningOfSentenceCase(key)!;
 
+/// The name of the theme mode stored in the theme mode pref.
+String themeModeLabel(BuildContext context, String? mode) => switch (mode) {
+      'light' => L10n.of(context).light,
+      'dark' => L10n.of(context).dark,
+      _ => L10n.of(context).system,
+    };
+
 class SettingsThemeFragment extends StatelessWidget {
   const SettingsThemeFragment({super.key});
 
   @override
   Widget build(BuildContext context) {
     final BasePrefService prefs = PrefService.of(context);
+    final l10n = L10n.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(L10n.current.theme)),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: ListView(children: [
-          PrefDropdown(fullWidth: false, title: Text(L10n.of(context).theme_mode), pref: optionThemeMode, items: [
-            DropdownMenuItem(
-              value: 'system',
-              child: Text(L10n.of(context).system),
+      appBar: HalftoneAppBar(title: L10n.current.theme),
+      body: ListView(padding: EdgeInsets.only(bottom: 24 + MediaQuery.of(context).padding.bottom), children: [
+        HalftoneSettingsGroup(
+          number: 1,
+          rule: false,
+          title: halftoneSettingsLabel(context, HalftoneSettingsLabel.appearance),
+          children: [
+            HalftonePrefChoice<String>(
+              glyph: HSettingIcons.themeMode,
+              title: l10n.theme_mode,
+              pref: optionThemeMode,
+              choices: [
+                HalftoneChoice('system', l10n.system),
+                HalftoneChoice('light', l10n.light),
+                HalftoneChoice('dark', l10n.dark),
+              ],
             ),
-            DropdownMenuItem(
-              value: 'light',
-              child: Text(L10n.of(context).light),
+            HalftonePrefChoice<String>(
+              glyph: HSettingIcons.theme,
+              title: l10n.theme,
+              pref: optionThemeColor,
+              choices: [
+                HalftoneChoice('accent', themeColorName('accent')),
+                ...selectableThemeColors.map((scheme) => HalftoneChoice(scheme.key, themeColorName(scheme.key))),
+              ],
             ),
-            DropdownMenuItem(
-              value: 'dark',
-              child: Text(L10n.of(context).dark),
-            ),
-          ]),
-          PrefDropdown(title: Text(L10n.of(context).theme), fullWidth: false, pref: optionThemeColor, items: [
-            DropdownMenuItem(value: 'accent', child: Text(themeColorName('accent'))),
-            ...selectableThemeColors.map(
-                (scheme) => DropdownMenuItem(value: scheme.key, child: Text(themeColorName(scheme.key))))
-          ]),
-          const TrueBlackPref(),
-          LabeledPref(
-            child: PrefSwitch(
-              title: Text(L10n.of(context).true_black_tweet_cards),
-              pref: optionThemeTrueBlackTweetCards,
-              disabled: !prefs.get(optionThemeTrueBlack),
-              subtitle: Text(
-                L10n.of(context).use_true_black_for_tweet_cards,
+          ],
+        ),
+        HalftoneSettingsGroup(
+          number: 2,
+          title: halftoneSettingsLabel(context, HalftoneSettingsLabel.display),
+          children: [
+            const TrueBlackPref(),
+            HalftonePrefValue<bool>(
+              pref: optionThemeTrueBlack,
+              builder: (context, trueBlack) => LabeledPref(
+                child: HalftonePrefSwitch(
+                  glyph: HSettingIcons.cards,
+                  title: Text(l10n.true_black_tweet_cards),
+                  pref: optionThemeTrueBlackTweetCards,
+                  disabled: !(trueBlack ?? prefs.get(optionThemeTrueBlack) ?? false),
+                  subtitle: Text(l10n.use_true_black_for_tweet_cards),
+                ),
               ),
             ),
-          ),
-          LabeledPref(
-            child: PrefSwitch(
-              title: Text(L10n.of(context).show_navigation_labels),
-              pref: optionShowNavigationLabels,
+            LabeledPref(
+              child: HalftonePrefSwitch(
+                glyph: HSettingIcons.navLabels,
+                title: Text(l10n.show_navigation_labels),
+                pref: optionShowNavigationLabels,
+              ),
             ),
-          ),
-        ]),
-      ),
+          ],
+        ),
+      ]),
     );
   }
 }
 
 class TrueBlackPref extends StatelessWidget {
-  const TrueBlackPref({super.key});
+  /// Without the glyph and the side padding, for the onboarding.
+  final bool compact;
+
+  const TrueBlackPref({super.key, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
     final BasePrefService prefs = PrefService.of(context);
 
     return LabeledPref(
-      child: PrefSwitch(
+      child: HalftonePrefSwitch(
+        glyph: compact ? null : HSettingIcons.trueBlack,
+        padding: compact ? const EdgeInsets.symmetric(vertical: 10) : null,
         title: Text(L10n.of(context).true_black),
         pref: optionThemeTrueBlack,
         subtitle: Text(

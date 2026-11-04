@@ -1,4 +1,7 @@
 import 'package:dart_twitter_api/twitter_api.dart' show User;
+import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/settings.dart';
+import 'package:quax/halftone/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
 import 'package:quax/client/client.dart';
@@ -37,14 +40,15 @@ class _SettingsTweetActionsFragmentState extends State<SettingsTweetActionsFragm
     final config = parseTweetActions(PrefService.of(context).get<String>(optionTweetActions));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(L10n.of(context).customize_action_bar),
+      appBar: HalftoneAppBar(
+        title: L10n.of(context).customize_action_bar,
         actions: [
           IconButton(
-            icon: const Icon(Icons.restore),
+            icon: const HalftoneIcon(Icons.restore),
             tooltip: L10n.of(context).reset_to_default,
             onPressed: () => _save(defaultTweetActions),
           ),
+          const SizedBox(width: 4),
         ],
       ),
       body: ReorderableListView.builder(
@@ -91,10 +95,10 @@ class _ActionRow extends StatelessWidget {
           children: [
             ReorderableDragStartListener(
               index: index,
-              child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.drag_indicator)),
+              child: const Padding(padding: EdgeInsets.all(8), child: HalftoneIcon(Icons.drag_indicator)),
             ),
             const SizedBox(width: 8),
-            Icon(tweetActionIcon(setting.action)),
+            HalftoneIcon(tweetActionIcon(setting.action)),
           ],
         ),
         title: Row(
@@ -103,7 +107,7 @@ class _ActionRow extends StatelessWidget {
             if (isNew) ...[const SizedBox(width: 8), const NewBadge()],
           ],
         ),
-        trailing: Switch(value: setting.enabled, onChanged: (_) => onToggle()),
+        trailing: HalftoneSwitch(value: setting.enabled, onChanged: (_) => onToggle()),
         onTap: onToggle,
       ),
     );

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/halftone/tokens.dart';
 import 'package:quax/onboarding/_entrance.dart';
 import 'package:quax/onboarding/_on_device_animation.dart';
 import 'package:quax/onboarding/_page.dart';
@@ -30,7 +32,8 @@ class WelcomeStep extends StatelessWidget {
           delay: OnDeviceAnimation.duration,
           skip: model.state.welcomePlayed,
           child: Text(l10n.onboarding_welcome_text,
-              textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+              textAlign: TextAlign.center,
+              style: HalftoneType.title(Halftone.of(context).ink, size: 16, weight: FontWeight.w600)),
         ),
         const SizedBox(height: 24),
       ]),
@@ -84,7 +87,7 @@ class ThemeStep extends StatelessWidget {
     final l10n = L10n.of(context);
     return OnboardingPage(
       model: model,
-      icon: const Icon(Icons.palette),
+      icon: const HalftoneIcon(Icons.palette),
       title: l10n.onboarding_theme_title,
       text: l10n.onboarding_theme_text,
       content: [
@@ -114,19 +117,18 @@ class LoginStep extends StatelessWidget {
     return OnboardingPage(
       model: model,
       busy: model.isLoading,
-      icon: const Icon(Icons.account_circle),
+      icon: const HalftoneIcon(Icons.account_circle),
       title: l10n.onboarding_login_title,
       text: l10n.onboarding_login_text,
       content: [
         if (model.error != null) ErrorCard(error: model.error, stackTrace: null, prefix: (l10n) => l10n.login),
-        Card.filled(
-          margin: EdgeInsets.zero,
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        Material(
+          color: Halftone.of(context).soft,
+          shape: Border(left: BorderSide(color: Halftone.of(context).accent, width: 2)),
           clipBehavior: Clip.antiAlias,
           child: ExpansionTile(
             shape: const Border(),
-            leading: const Icon(Icons.help_outline),
+            leading: const HalftoneIcon(Icons.help_outline),
             title: Text(l10n.onboarding_login_details),
             childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             children: [Text(l10n.logging_in_quax_information)],
@@ -136,6 +138,7 @@ class LoginStep extends StatelessWidget {
       actions: [
         FilledButton(onPressed: model.isLoading ? null : () => model.logIn(logIn), child: Text(l10n.login)),
         FilledButton.tonal(
+            style: OnboardingPage.secondaryStyle(context),
             onPressed: model.isLoading ? null : () => model.goTo(OnboardingStep.noAccount),
             child: Text(l10n.onboarding_not_now)),
       ],
@@ -147,7 +150,7 @@ class LoginStep extends StatelessWidget {
     return OnboardingPage(
       model: model,
       busy: model.isLoading,
-      icon: const Icon(Icons.how_to_reg),
+      icon: const HalftoneIcon(Icons.how_to_reg),
       title: l10n.onboarding_logged_in_title,
       text: switch (account.screenName) {
         final screenName? => l10n.onboarding_logged_in_text(screenName),
@@ -161,6 +164,7 @@ class LoginStep extends StatelessWidget {
             onPressed: model.isLoading ? null : () => model.goTo(OnboardingStep.subscriptions),
             child: Text(l10n.next)),
         FilledButton.tonal(
+            style: OnboardingPage.secondaryStyle(context),
             onPressed: model.isLoading ? null : () => model.logOut(logOut), child: Text(l10n.log_out)),
       ],
     );
@@ -179,7 +183,7 @@ class NoAccountStep extends StatelessWidget {
     return OnboardingPage(
       model: model,
       busy: model.isLoading,
-      icon: const Icon(Icons.warning_amber),
+      icon: const HalftoneIcon(Icons.warning_amber),
       title: l10n.onboarding_no_account_title,
       text: l10n.onboarding_no_account_text,
       content: [
@@ -188,6 +192,7 @@ class NoAccountStep extends StatelessWidget {
       actions: [
         FilledButton(onPressed: model.isLoading ? null : () => model.logIn(logIn), child: Text(l10n.login)),
         FilledButton.tonal(
+            style: OnboardingPage.secondaryStyle(context),
             onPressed: model.isLoading ? null : () => model.goTo(OnboardingStep.community),
             child: Text(l10n.onboarding_continue_without_account)),
       ],
@@ -207,7 +212,7 @@ class CommunityStep extends StatelessWidget {
     final l10n = L10n.of(context);
     return OnboardingPage(
       model: model,
-      icon: const Icon(Icons.check_circle),
+      icon: const HalftoneIcon(Icons.check_circle),
       title: l10n.onboarding_all_set_title,
       text: l10n.discord_popup_message,
       content: [

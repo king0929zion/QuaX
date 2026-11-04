@@ -1,6 +1,7 @@
 import 'package:dart_twitter_api/twitter_api.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/tokens.dart';
 
 abstract class Entity {
   List<int>? indices;
@@ -28,7 +29,7 @@ class HashtagEntity extends Entity {
   InlineSpan getContent() {
     return TextSpan(
         text: '#${hashtag.text}',
-        style: const TextStyle(color: Colors.blue),
+        style: TextStyle(color: HalftoneLinks.color),
         recognizer: TapGestureRecognizer()
           ..onTap = () {
             onTap();
@@ -46,7 +47,7 @@ class UserMentionEntity extends Entity {
   InlineSpan getContent() {
     return TextSpan(
         text: '@${mention.screenName}',
-        style: const TextStyle(color: Colors.blue),
+        style: TextStyle(color: HalftoneLinks.color),
         recognizer: TapGestureRecognizer()
           ..onTap = () {
             onTap();
@@ -64,7 +65,7 @@ class UrlEntity extends Entity {
   InlineSpan getContent() {
     return TextSpan(
         text: url.displayUrl,
-        style: const TextStyle(color: Colors.blue),
+        style: TextStyle(color: HalftoneLinks.color),
         recognizer: TapGestureRecognizer()
           ..onTap = () {
             onTap();

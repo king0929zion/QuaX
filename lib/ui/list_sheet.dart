@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/icons.dart';
 
 const listSheetTilePadding = EdgeInsets.symmetric(horizontal: 24);
 
@@ -29,7 +30,7 @@ class ListSheet extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
             child: Row(
               children: [
-                Icon(icon),
+                HalftoneIcon(icon),
                 const SizedBox(width: 12),
                 Text(title, style: Theme.of(context).textTheme.titleMedium),
               ],

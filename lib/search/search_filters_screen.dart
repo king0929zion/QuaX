@@ -1,4 +1,5 @@
 import 'package:flutter_triple/flutter_triple.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/search/search_filter_fields.dart';
@@ -35,7 +36,7 @@ class _SearchFiltersScreenState extends State<SearchFiltersScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-            icon: Icon(Icons.close, semanticLabel: l10n.close), onPressed: () => Navigator.pop(context)),
+            icon: HalftoneIcon(Icons.close, semanticLabel: l10n.close), onPressed: () => Navigator.pop(context)),
         title: Text(l10n.filters),
         actions: [TextButton(onPressed: () => _draft.set(SearchFilters.none), child: Text(l10n.search_filters_clear_all))],
       ),

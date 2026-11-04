@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/widgets.dart';
 import 'package:quax/search/search.dart';
 import 'package:quax/search/search_filter_labels.dart';
 import 'package:quax/search/search_filters.dart';
@@ -47,31 +49,43 @@ class _TrendsScreenState extends State<TrendsScreen> with AutomaticKeepAliveClie
   Widget build(BuildContext context) {
     super.build(context);
 
+    final h = Halftone.of(context);
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        toolbarHeight: kToolbarHeight + 16,
-        titleSpacing: 8,
-        title: SearchBar(
-          controller: _queryController,
-          focusNode: widget.focusNode,
-          textInputAction: TextInputAction.search,
-          hintText: L10n.of(context).search,
-          leading: const Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Icon(Icons.search)),
-          onSubmitted: _openResults,
-          trailing: [SearchFiltersButton(count: 0, onPressed: _openFilters)],
+      body: HalftoneLargeTitlePage(
+        title: L10n.of(context).search,
+        meta: HalftoneMeta(text: L10n.of(context).trends),
+        actions: [
+          IconButton(
+            icon: HalftoneIcon(Icons.add_location_alt_outlined, size: 22, semanticLabel: L10n.of(context).add_location),
+            onPressed: _openLocations,
+          ),
+        ],
+        // `.field`: a soft plane with the search glyph; 2px ink frame when focused
+        below: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 14),
+          child: SearchBar(
+            controller: _queryController,
+            focusNode: widget.focusNode,
+            textInputAction: TextInputAction.search,
+            hintText: L10n.of(context).search,
+            leading: HIcon(HIcons.search, size: 20, color: h.mute),
+            onSubmitted: _openResults,
+            trailing: [SearchFiltersButton(count: 0, onPressed: _openFilters)],
+          ),
         ),
-        bottom: TrendsTabBar(),
-      ),
-      floatingActionButton: FloatingActionButton(
-          child: Icon(Icons.add, semanticLabel: L10n.of(context).add_location),
-          onPressed: () async => showModalBottomSheet(
-                context: context,
-                builder: (context) => const TrendsSettings(),
-              )),
-      body: TrendsList(
-        scrollController: widget.scrollController,
+        bottom: DecoratedBox(
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: h.ink, width: 2))),
+          child: const TrendsTabBar(),
+        ),
+        body: TrendsList(
+          scrollController: widget.scrollController,
+        ),
       ),
     );
   }
+
+  Future<void> _openLocations() async => showHalftoneSheet(
+        context: context,
+        builder: (context) => const TrendsSettings(),
+      );
 }

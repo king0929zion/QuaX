@@ -1,6 +1,10 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/widgets.dart';
+import 'package:quax/halftone/settings.dart';
+import 'package:quax/constants.dart';
 import 'package:quax/settings/_about.dart';
 import 'package:quax/settings/_accessibility.dart';
 import 'package:quax/settings/_account.dart';
@@ -11,6 +15,10 @@ import 'package:quax/settings/_media.dart';
 import 'package:quax/settings/_posts.dart';
 import 'package:quax/settings/_theme.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
+String _summary(List<String> parts) => parts.map((p) => p.replaceAll(RegExp(r'[?？]\s*$'), '')).join(' · ');
+
+void _open(BuildContext context, Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
 class SettingsScreen extends StatefulWidget {
   final String? initialPage;
@@ -42,135 +50,108 @@ class _SettingsScreenState extends State<SettingsScreen> {
     var key = widget.key ?? const Key("Settings");
     var appVersion = 'v${_packageInfo.version}+${_packageInfo.buildNumber}';
 
+    final h = Halftone.of(context);
+    final l10n = L10n.of(context);
+    final canPop = ModalRoute.of(context)?.canPop ?? false;
     return Scaffold(
-      appBar: AppBar(title: Text(L10n.of(context).settings)),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 16.0 + MediaQuery.of(context).padding.bottom),
+      body: CustomScrollView(slivers: [
+        HalftoneLargeTitleSliver(
+          title: L10n.of(context).settings,
+          meta: HalftoneMeta(text: appVersion),
+          leading: canPop
+              ? IconButton(
+                  icon: const HIcon(HIcons.back, size: 22),
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  onPressed: () => Navigator.maybePop(context))
+              : null,
+        ),
+        SliverPadding(
+        padding: EdgeInsets.only(bottom: 24.0 + MediaQuery.of(context).padding.bottom),
+        sliver: SliverList.list(
         children: [
-          ListTile(
-            title: Text(L10n.of(context).general),
-            leading: Icon(Icons.miscellaneous_services),
-            subtitle: Text(
-              "${L10n.of(context).language}, ${L10n.of(context).should_check_for_updates_label}, ${L10n.of(context).disable_screenshots}, ${L10n.of(context).default_tab}, ${L10n.of(context).share_base_url}",
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontStyle: FontStyle.italic),
-            ),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const SettingsGeneralFragment()),
-            ),
+          Container(height: 2, color: h.ink),
+          HalftoneSettingsGroup(
+            number: 1,
+            rule: false,
+            title: halftoneSettingsLabel(context, HalftoneSettingsLabel.reading),
+            children: [
+              HalftoneSettingsTile(
+                glyph: HSettingIcons.general,
+                title: Text(l10n.general),
+                subtitle: Text(_summary([l10n.language, l10n.should_check_for_updates_label, l10n.default_tab])),
+                value: HalftonePrefValue<String>(pref: optionLocale, builder: (context, v) => Text(languageLabel(context, v))),
+                chevron: true,
+                onTap: () => _open(context, const SettingsGeneralFragment()),
+              ),
+              HalftoneSettingsTile(
+                glyph: HSettingIcons.posts,
+                title: Text(l10n.tweets),
+                subtitle: Text(_summary([l10n.use_absolute_timestamp, l10n.hide_sensitive_tweets, l10n.customize_action_bar])),
+                chevron: true,
+                onTap: () => _open(context, const SettingsPostsFragment()),
+              ),
+              HalftoneSettingsTile(
+                glyph: HSettingIcons.media,
+                title: Text(l10n.media),
+                subtitle: Text(_summary([l10n.image_quality, l10n.video_quality, l10n.download_handling])),
+                chevron: true,
+                onTap: () => _open(context, const SettingsMediaFragment()),
+              ),
+              HalftoneSettingsTile(
+                glyph: HSettingIcons.home,
+                title: Text(l10n.home),
+                subtitle: Text(l10n.reset_home_pages),
+                chevron: true,
+                onTap: () => _open(context, const SettingsHomeFragment()),
+              ),
+            ],
           ),
-          ListTile(
-            title: Text(L10n.of(context).tweets),
-            leading: Icon(Icons.article),
-            subtitle: Text(
-              "${L10n.of(context).use_absolute_timestamp}, ${L10n.of(context).hide_sensitive_tweets}, ${L10n.of(context).always_show_full_tweet_contents}, ${L10n.of(context).activate_non_confirmation_bias_mode_label}, ${L10n.of(context).customize_action_bar}",
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontStyle: FontStyle.italic),
-            ),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const SettingsPostsFragment()),
-            ),
+          HalftoneSettingsGroup(
+            number: 2,
+            title: halftoneSettingsLabel(context, HalftoneSettingsLabel.appearance),
+            children: [
+              HalftoneSettingsTile(
+                glyph: HSettingIcons.theme,
+                title: Text(l10n.theme),
+                subtitle: Text(_summary([l10n.theme_mode, l10n.true_black, l10n.show_navigation_labels])),
+                value: HalftonePrefValue<String>(pref: optionThemeMode, builder: (context, v) => Text(themeModeLabel(context, v))),
+                chevron: true,
+                onTap: () => _open(context, const SettingsThemeFragment()),
+              ),
+              HalftoneSettingsTile(
+                glyph: HSettingIcons.accessibility,
+                title: Text(l10n.accessibility),
+                subtitle: Text(_summary([l10n.text_scale_factor, l10n.disable_animations])),
+                chevron: true,
+                onTap: () => _open(context, const SettingsAccessibilityFragment()),
+              ),
+            ],
           ),
-          ListTile(
-            title: Text(L10n.of(context).media),
-            leading: Icon(Icons.perm_media),
-            subtitle: Text(
-              "${L10n.of(context).image_quality}, ${L10n.of(context).video_quality}, ${L10n.of(context).mute_videos}, ${L10n.of(context).download_handling}",
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontStyle: FontStyle.italic),
-            ),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const SettingsMediaFragment()),
-            ),
+          HalftoneSettingsGroup(
+            number: 3,
+            title: halftoneSettingsLabel(context, HalftoneSettingsLabel.account),
+            children: [
+              HalftoneSettingsTile(
+                glyph: HSettingIcons.account,
+                title: Text(l10n.account),
+                subtitle: Text(l10n.add_account),
+                chevron: true,
+                onTap: () => openAccountSettings(context, key: key),
+              ),
+            ],
           ),
-          ListTile(
-            title: Text(L10n.of(context).account),
-            leading: Icon(Icons.account_circle),
-            subtitle: Text(
-              L10n.of(context).account,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontStyle: FontStyle.italic),
-            ),
-            onTap: () => openAccountSettings(context, key: key),
+          HalftoneSettingsGroup(
+            number: 4,
+            title: l10n.data,
+            children: settingsDataTiles(context),
           ),
-          ListTile(
-            title: Text(L10n.of(context).home),
-            leading: Icon(Icons.home),
-            subtitle: Text(
-              "${L10n.of(context).reset_home_pages}, ${L10n.of(context).home}",
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontStyle: FontStyle.italic),
-            ),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const SettingsHomeFragment()),
-            ),
+          HalftoneSettingsGroup(
+            number: 5,
+            title: halftoneSettingsLabel(context, HalftoneSettingsLabel.about),
+            children: settingsAboutTiles(context, appVersion),
           ),
-          ListTile(
-            title: Text(L10n.of(context).theme),
-            subtitle: Text(
-              "${L10n.of(context).theme_mode}, ${L10n.of(context).theme}, ${L10n.of(context).true_black}, ${L10n.of(context).true_black_tweet_cards} ${L10n.of(context).show_navigation_labels}",
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontStyle: FontStyle.italic),
-            ),
-            leading: Icon(Icons.palette),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const SettingsThemeFragment()),
-            ),
-          ),
-          ListTile(
-            title: Text(L10n.of(context).accessibility),
-            leading: Icon(Icons.settings_accessibility),
-            subtitle: Text(
-              "${L10n.of(context).text_scale_factor}, ${L10n.of(context).disable_animations}",
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontStyle: FontStyle.italic),
-            ),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const SettingsAccessibilityFragment()),
-            ),
-          ),
-          Card(
-              color: Theme.of(context).colorScheme.primaryContainer,
-              child: Column(children: [
-                ListTile(
-                  title: Text(
-                    L10n.of(context).data,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-                SettingsDataFragment()
-              ])),
-          const SizedBox(
-            height: 8.0,
-          ),
-          Card(
-              color: Theme.of(context).colorScheme.secondaryContainer,
-              child: Column(children: [
-                ListTile(
-                  title: Text(
-                    L10n.of(context).app_info,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-                SettingsAboutFragment(
-                  appVersion: appVersion,
-                )
-              ])),
         ],
-      ),
+      ))]),
     );
   }
 }

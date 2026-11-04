@@ -6,6 +6,7 @@ import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/database/repository.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/halftone/widgets.dart';
 import 'package:quax/subscriptions/_import.dart' show SubscriptionImportScreen;
 import 'package:webview_cookie_manager_plus/webview_cookie_manager_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -152,7 +153,7 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(toolbarHeight: 50),
+      appBar: HalftoneAppBar(title: L10n.of(context).login),
       body: SafeArea(top: false, child: WebViewWidget(controller: _webviewController)),
     );
   }

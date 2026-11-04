@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:quax/halftone/icons.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_triple/flutter_triple.dart';
@@ -6,6 +7,7 @@ import 'package:quax/community/community_search_results.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/halftone/widgets.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/search/search_filter_chips.dart';
 import 'package:quax/search/search_filter_labels.dart';
@@ -95,7 +97,11 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
   void initState() {
     super.initState();
 
-    _tabController = TabController(length: SearchTab.values.length, vsync: this, initialIndex: widget.initialTab.index);
+    _tabController = TabController(
+        length: SearchTab.values.length,
+        vsync: this,
+        initialIndex: widget.initialTab.index,
+        animationDuration: HalftoneDurations.tabUnderline);
 
     final parsed = SearchQuery.parse(widget.query ?? '', _appLanguage);
     final opened = SearchQuery(parsed.text, widget.filters.merge(parsed.filters));
@@ -226,7 +232,7 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
       SearchTab.people => (Icons.person_search, l10n.search_tab_people),
       SearchTab.communities => (Icons.groups, l10n.search_tab_communities),
     };
-    return Tab(icon: Icon(icon, semanticLabel: label));
+    return Tab(icon: HalftoneIcon(icon, semanticLabel: label));
   }
 
   Widget _tweets(SearchTweetsPagination pagination) => PaginatedTweetList(
@@ -264,16 +270,14 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
           hintText: L10n.of(context).search,
           onSubmitted: (_) => _moveTypedFilters(),
           leading: IconButton(
-              icon: Icon(Icons.arrow_back, semanticLabel: L10n.of(context).back),
+              icon: HalftoneIcon(Icons.arrow_back_ios_new, size: 20, semanticLabel: L10n.of(context).back),
               onPressed: () => Navigator.pop(context)),
           trailing: [_whenFilterable(Row(mainAxisSize: MainAxisSize.min, children: [_filtersButton(), _followButton()]))],
         ),
-        bottom: TabBar(
+        // `.ftabs` under the search field
+        bottom: HalftoneTabs(
           controller: _tabController,
           tabs: SearchTab.values.map(_tab).toList(),
-          labelColor: Theme.of(context).appBarTheme.foregroundColor,
-          indicatorColor: Theme.of(context).appBarTheme.foregroundColor,
-          dividerColor: Theme.of(context).colorScheme.surfaceBright.withAlpha(150),
         ),
       ),
       body: MultiProvider(
@@ -319,7 +323,7 @@ class _UserSearchResultList extends StatelessWidget {
       ),
       onState: (_, items) {
         if (items.isEmpty) {
-          return Center(child: Text(L10n.of(context).no_results));
+          return Center(child: HalftoneEmpty(title: L10n.of(context).no_results));
         }
         return ListView.builder(
           padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),

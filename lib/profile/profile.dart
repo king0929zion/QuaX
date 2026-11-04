@@ -1,6 +1,8 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/widgets.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
@@ -167,7 +169,7 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
     final title = Text(tab.titleBuilder(context), textAlign: TextAlign.center);
     if (tab.id != ProfileTabs.media) return Tab(child: title);
 
-    return Tab(key: _mediaTabKey, child: Row(mainAxisSize: MainAxisSize.min, children: [title, const Icon(Icons.keyboard_arrow_down, size: 18)]));
+    return Tab(key: _mediaTabKey, child: Row(mainAxisSize: MainAxisSize.min, children: [title, const HalftoneIcon(Icons.keyboard_arrow_down, size: 18)]));
   }
 
   void _onTabReselect(int index) {
@@ -263,10 +265,11 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
     var profileStuffTop = bannerHeight + 48;
 
     var theme = Theme.of(context);
+    final h = Halftone.of(context);
 
     var banner = user.profileBannerUrl;
     var bannerImage = banner == null
-        ? Container(height: bannerHeight, color: Colors.white)
+        ? HalftoneBanner(height: bannerHeight)
         : Semantics(
             button: true,
             label: L10n.of(context).profile_banner,
@@ -291,7 +294,7 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
     // The expanded app bar must hold the header and the tab bar; SliverAppBar adds the status bar height itself
     var appBarHeight = profileStuffTop + 16 + headerHeight + kToolbarHeight - mediaQuery.padding.top;
 
-    var metadataTextStyle = const TextStyle(fontSize: 12.5);
+    var metadataTextStyle = HalftoneType.body(Halftone.of(context).mute, size: 12.5, height: 1.3);
     var prefs = PrefService.of(context, listen: false);
 
     var shareBaseUrl = shareBaseUrlOf(prefs);
@@ -315,18 +318,17 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
                   snap: false,
                   forceElevated: innerBoxIsScrolled,
                   automaticallyImplyLeading: false,
+                  // One hairline under the tabs: the outer bar's; the inner bar and the tab bar draw none
                   bottom: AppBar(
                       automaticallyImplyLeading: false,
+                      toolbarHeight: kTextTabBarHeight + 2,
+                      shape: const Border(),
                       backgroundColor: theme.colorScheme.surface,
                       flexibleSpace: ReselectableTabBar(
                         controller: _tabController,
                         onReselect: _onTabReselect,
                         tabs: profileTabs.map(_tab).toList(),
-                        dividerColor: Theme
-                            .of(context)
-                            .colorScheme
-                            .surfaceBright
-                            .withAlpha(150),
+                        dividerColor: Colors.transparent,
                       )),
                   flexibleSpace: FlexibleSpaceBar(
                     centerTitle: true,
@@ -334,21 +336,20 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
                       top: false,
                       child: Stack(children: <Widget>[
                         Container(alignment: Alignment.topCenter, child: bannerImage),
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.bottomCenter,
-                              end: Alignment.topCenter,
-                              colors: <Color>[
-                                theme.colorScheme.surface,
-                                Color.fromARGB(
-                                    100,
-                                    (theme.colorScheme.surface.r * 255.0).round(),
-                                    (theme.colorScheme.surface.g * 255.0).round(),
-                                    (theme.colorScheme.surface.b * 255.0).round())
-                              ],
-                            ),
-                          ),
+                        // Flat planes: the banner meets the page on a hard edge with an ink rule
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          top: bannerHeight - 2,
+                          height: 2,
+                          child: ColoredBox(color: h.ink),
+                        ),
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          top: bannerHeight,
+                          bottom: 0,
+                          child: ColoredBox(color: h.bg),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 0),
@@ -368,24 +369,22 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
                                             child: Text(user.name!,
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                                                // `.pi h2`: display 800 28px, tight tracking
+                                                style: HalftoneType.title(h.ink,
+                                                    size: 26, weight: FontWeight.w800, tracking: -.03)),
                                           ),
                                           if (user.verified ?? false) const SizedBox(width: 6),
                                           if (user.verified ?? false)
-                                            Icon(Icons.verified, size: 24, color: theme.colorScheme.primary),
+                                            HalftoneIcon(Icons.verified, size: 20, color: h.accent),
                                           if (user.protected ?? false) const SizedBox(width: 6),
                                           if (user.protected ?? false)
-                                            Icon(Icons.lock, size: 24, color: theme.colorScheme.primary)
+                                            HalftoneIcon(Icons.lock, size: 20, color: h.ink)
                                         ],
                                       ),
                                       Container(
                                         margin: const EdgeInsets.only(bottom: 8),
                                         child: Text('@${(user.screenName!)}',
-                                            style: TextStyle(
-                                                fontSize: 14,
-                                                color: theme.brightness == Brightness.dark
-                                                    ? Colors.white70
-                                                    : Colors.black54)),
+                                            style: HalftoneType.mono(h.mute, size: 13)),
                                       ),
                                       if (user.description != null && user.description!.isNotEmpty)
                                         Container(
@@ -394,11 +393,7 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
                                                   minLines: 1,
                                                   maxLines: 5,
                                                   TextSpan(
-                                                      style: TextStyle(
-                                                          height: 1.4,
-                                                          color: theme.brightness == Brightness.dark
-                                                              ? Colors.white
-                                                              : Colors.black),
+                                                      style: HalftoneType.body(h.ink, size: 14.5, height: 1.5),
                                                       children: displayRichText(descParts)
                                                   ))),
                                       Padding(
@@ -418,11 +413,9 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
                                                                 child: Row(
                                                                   crossAxisAlignment: CrossAxisAlignment.center,
                                                                   children: [
-                                                                    Icon(Icons.location_on,
+                                                                    HalftoneIcon(Icons.location_on,
                                                                         size: 12,
-                                                                        color: theme.brightness == Brightness.dark
-                                                                            ? Colors.white
-                                                                            : Colors.black),
+                                                                        color: h.mute),
                                                                     const SizedBox(width: 4),
                                                                     Text(user.location!, style: metadataTextStyle),
                                                                     const SizedBox(
@@ -438,11 +431,9 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
                                                                   child: Row(
                                                                     crossAxisAlignment: CrossAxisAlignment.center,
                                                                     children: [
-                                                                      Icon(Icons.link,
+                                                                      HalftoneIcon(Icons.link,
                                                                           size: 12,
-                                                                          color: theme.brightness == Brightness.dark
-                                                                              ? Colors.white
-                                                                              : Colors.black),
+                                                                          color: h.mute),
                                                                       const SizedBox(width: 4),
                                                                       Builder(builder: (context) {
                                                                         var url = user.entities?.url?.urls?.firstWhere(
@@ -464,10 +455,7 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
 
                                                                         return InkWell(
                                                                           child: Text(displayUrl,
-                                                                              style: textStyle.copyWith(
-                                                                                  color: Theme.of(context)
-                                                                                      .colorScheme
-                                                                                      .primary)),
+                                                                              style: textStyle.copyWith(color: h.accent)),
                                                                           onTap: () => openUri(context, expandedUrl),
                                                                         );
                                                                       }),
@@ -483,11 +471,9 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
                                                                 child: Row(
                                                                   crossAxisAlignment: CrossAxisAlignment.center,
                                                                   children: [
-                                                                    Icon(Icons.calendar_today,
+                                                                    HalftoneIcon(Icons.calendar_today,
                                                                         size: 12,
-                                                                        color: theme.brightness == Brightness.dark
-                                                                            ? Colors.white
-                                                                            : Colors.black),
+                                                                        color: h.mute),
                                                                     const SizedBox(width: 4),
                                                                     Text(
                                                                         L10n.of(context).joined(DateFormat('MMMM yyyy', formattingLocale())
@@ -514,18 +500,16 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
                                                                       child: Row(
                                                                         crossAxisAlignment: CrossAxisAlignment.center,
                                                                         children: [
-                                                                          Icon(Icons.person,
+                                                                          HalftoneIcon(Icons.person,
                                                                               size: 12,
-                                                                              color: theme.brightness == Brightness.dark
-                                                                                  ? Colors.white
-                                                                                  : Colors.black),
+                                                                              color: h.mute),
                                                                           const SizedBox(width: 4),
                                                                           Text.rich(TextSpan(children: [
                                                                             TextSpan(
                                                                                 text: numberFormat.format(
                                                                                     widget.profile.user.friendsCount),
-                                                                                style: metadataTextStyle.copyWith(
-                                                                                    fontWeight: FontWeight.w500)),
+                                                                                style: HalftoneType.mono(h.ink,
+                                                                                    size: 14, weight: FontWeight.w600)),
                                                                             TextSpan(
                                                                                 text:
                                                                                     ' ${L10n.current.following.toLowerCase()}',
@@ -549,18 +533,16 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
                                                                       child: Row(
                                                                         crossAxisAlignment: CrossAxisAlignment.center,
                                                                         children: [
-                                                                          Icon(Icons.person,
+                                                                          HalftoneIcon(Icons.person,
                                                                               size: 12,
-                                                                              color: theme.brightness == Brightness.dark
-                                                                                  ? Colors.white
-                                                                                  : Colors.black),
+                                                                              color: h.mute),
                                                                           const SizedBox(width: 4),
                                                                           Text.rich(TextSpan(children: [
                                                                             TextSpan(
                                                                                 text: numberFormat.format(
                                                                                     widget.profile.user.followersCount),
-                                                                                style: metadataTextStyle.copyWith(
-                                                                                    fontWeight: FontWeight.w500)),
+                                                                                style: HalftoneType.mono(h.ink,
+                                                                                    size: 14, weight: FontWeight.w600)),
                                                                             TextSpan(
                                                                                 text:
                                                                                     ' ${L10n.current.followers.toLowerCase()}',
@@ -586,19 +568,19 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
                           child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                             FollowButton(
                               user: UserSubscription.fromUser(user),
-                              color: theme.colorScheme.primary,
+                              color: h.ink,
                             ),
                             IconButton(
-                              icon: Icon(Icons.search, semanticLabel: L10n.of(context).search),
-                              color: theme.colorScheme.primary,
+                              icon: HalftoneIcon(Icons.search, semanticLabel: L10n.of(context).search),
+                              color: h.ink,
                               onPressed: () => Navigator.pushNamed(context, routeSearch,
                                   arguments: SearchArguments(SearchTab.latest,
                                       focusInputOnOpen: true, query: 'from:@${(user.screenName!)} ')),
                             ),
                             IconButton(
-                              icon: Icon(
+                              icon: HalftoneIcon(
                                 Icons.share,
-                                color: theme.colorScheme.primary,
+                                color: h.ink,
                                 semanticLabel: L10n.of(context).share,
                               ),
                               onPressed: () =>
@@ -609,14 +591,17 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
                         Container(
                           alignment: Alignment.topLeft,
                           margin: EdgeInsets.fromLTRB(16, profileImageTop, 16, 16),
-                          child: CircleAvatar(
-                            radius: 50,
-                            backgroundColor: Colors.white,
+                          // `.av.xl`: a square avatar framed by a 5px page-coloured ring
+                          child: Container(
+                            width: 100,
+                            height: 100,
+                            color: h.bg,
+                            alignment: Alignment.center,
                             child: Semantics(
                               button: true,
                               label: L10n.of(context).profile_picture,
                               child: GestureDetector(
-                                child: UserAvatar(uri: user.profileImageUrlHttps, size: 96),
+                                child: HPressScale(child: UserAvatar(uri: user.profileImageUrlHttps, size: 90)),
                                 onTap: () {
                                   Navigator.push(
                                     context,
@@ -683,7 +668,7 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
           ? null
           : FloatingActionButton(
               onPressed: _scrollToTop,
-              child: Icon(Icons.arrow_upward, semanticLabel: L10n.of(context).scroll_to_top),
+              child: HalftoneIcon(Icons.arrow_upward, semanticLabel: L10n.of(context).scroll_to_top),
             ),
     );
   }

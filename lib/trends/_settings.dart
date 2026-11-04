@@ -56,7 +56,7 @@ class _TrendsSettingsState extends State<TrendsSettings> {
             return ListTile(
                 title: Text(item.name!),
                 subtitle: subtitle,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(64)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                 selectedTileColor: Theme.of(context).primaryColor,
                 selected: place.woeid == item.woeid,
                 onTap: () async {

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:quax/generated/l10n.dart';
 
 /// Opens the filters of a search, with the number of filters set in a badge.
@@ -19,7 +20,7 @@ class SearchFiltersButton extends StatelessWidget {
         backgroundColor: colors.primary,
         textColor: colors.onPrimary,
         label: ExcludeSemantics(child: Text('$count')),
-        child: const Icon(Icons.tune),
+        child: const HalftoneIcon(Icons.tune),
       ),
     );
   }

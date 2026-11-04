@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/settings.dart';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -161,26 +163,31 @@ Future<bool> importBackup(BuildContext context) async {
   return true;
 }
 
+/// The rows of the data group: import, which replaces the current settings, in red, then export.
+List<Widget> settingsDataTiles(BuildContext context) => [
+      HalftoneSettingsTile(
+        glyph: HSettingIcons.import,
+        destructive: true,
+        title: Text(L10n.of(context).import),
+        subtitle: Text(L10n.of(context).import_data_from_another_device),
+        chevron: true,
+        onTap: () => importBackup(context),
+      ),
+      HalftoneSettingsTile(
+        glyph: HSettingIcons.export,
+        title: Text(L10n.of(context).export),
+        subtitle: Text(L10n.of(context).export_your_data),
+        chevron: true,
+        onTap: () => Navigator.pushNamed(context, routeSettingsExport),
+      ),
+    ];
+
 class SettingsDataFragment extends StatelessWidget {
   static final log = Logger('SettingsDataFragment');
 
   const SettingsDataFragment({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Column(children: [
-      PrefLabel(
-        leading: const Icon(Icons.import_export),
-        title: Text(L10n.of(context).import),
-        subtitle: Text(L10n.of(context).import_data_from_another_device),
-        onTap: () => importBackup(context),
-      ),
-      PrefLabel(
-        leading: const Icon(Icons.save),
-        title: Text(L10n.of(context).export),
-        subtitle: Text(L10n.of(context).export_your_data),
-        onTap: () => Navigator.pushNamed(context, routeSettingsExport),
-      ),
-    ]);
-  }
+  Widget build(BuildContext context) => HalftoneSettingsGroup(
+      number: 1, rule: false, title: L10n.of(context).data, children: settingsDataTiles(context));
 }

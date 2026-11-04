@@ -1,4 +1,5 @@
 import 'package:extended_image/extended_image.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
@@ -106,7 +107,7 @@ class _ShareButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final link = '${shareBaseUrlOf(PrefService.of(context))}/i/communities/$communityId';
     return IconButton(
-      icon: Icon(Icons.share, color: Theme.of(context).colorScheme.primary, semanticLabel: L10n.of(context).share),
+      icon: HalftoneIcon(Icons.share, color: Theme.of(context).colorScheme.primary, semanticLabel: L10n.of(context).share),
       onPressed: () => SharePlus.instance.share(ShareParams(text: link)),
     );
   }

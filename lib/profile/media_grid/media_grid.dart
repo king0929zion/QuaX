@@ -193,7 +193,7 @@ class _MediaGridTileState extends State<_MediaGridTile> {
     return AspectRatio(
       aspectRatio: item.aspectRatio,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         child: body,
       ),
     );

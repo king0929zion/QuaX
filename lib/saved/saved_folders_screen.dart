@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:quax/halftone/icons.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_triple/flutter_triple.dart';
@@ -51,7 +52,7 @@ class _SavedFoldersScreenState extends State<SavedFoldersScreen> {
   Widget _dragHandle(int index) {
     return ReorderableDragStartListener(
       index: index,
-      child: const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Icon(Icons.drag_handle)),
+      child: const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: HalftoneIcon(Icons.drag_handle)),
     );
   }
 
@@ -77,7 +78,7 @@ class _SavedFoldersScreenState extends State<SavedFoldersScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            icon: const Icon(Icons.delete_outline),
+            icon: const HalftoneIcon(Icons.delete_outline),
             tooltip: L10n.of(context).delete,
             onPressed: () => _confirmDelete(folder),
           ),
@@ -101,7 +102,7 @@ class _SavedFoldersScreenState extends State<SavedFoldersScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            icon: Icon(visible ? Icons.visibility : Icons.visibility_off),
+            icon: HalftoneIcon(visible ? Icons.visibility : Icons.visibility_off),
             tooltip: visible ? L10n.of(context).hide : L10n.of(context).show,
             onPressed: () async {
               await prefs.set(prefKey, !visible);
@@ -121,7 +122,7 @@ class _SavedFoldersScreenState extends State<SavedFoldersScreen> {
         title: Text(L10n.of(context).manage_folders),
         actions: [
           IconButton(
-            icon: const Icon(Icons.create_new_folder_outlined),
+            icon: const HalftoneIcon(Icons.create_new_folder_outlined),
             tooltip: L10n.of(context).create_new_folder,
             onPressed: () => showCreateFolderDialog(context, _folderModel),
           ),

@@ -1,10 +1,12 @@
 import 'dart:math';
+import 'package:quax/halftone/icons.dart';
 
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/halftone/tokens.dart';
 import 'package:quax/onboarding/_page.dart';
 import 'package:quax/settings/_theme.dart';
 
@@ -17,9 +19,9 @@ class ThemePicker extends StatelessWidget {
     return SegmentedButton<String>(
       showSelectedIcon: false,
       segments: [
-        ButtonSegment(value: 'system', icon: const Icon(Icons.brightness_auto), label: Text(l10n.system)),
-        ButtonSegment(value: 'light', icon: const Icon(Icons.light_mode), label: Text(l10n.light)),
-        ButtonSegment(value: 'dark', icon: const Icon(Icons.dark_mode), label: Text(l10n.dark)),
+        ButtonSegment(value: 'system', icon: const HalftoneIcon(Icons.brightness_auto), label: Text(l10n.system)),
+        ButtonSegment(value: 'light', icon: const HalftoneIcon(Icons.light_mode), label: Text(l10n.light)),
+        ButtonSegment(value: 'dark', icon: const HalftoneIcon(Icons.dark_mode), label: Text(l10n.dark)),
       ],
       selected: {prefs.get<String>(optionThemeMode) ?? 'system'},
       onSelectionChanged: (selected) => prefs.set(optionThemeMode, selected.first),
@@ -48,7 +50,7 @@ class ThemePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final prefs = PrefService.of(context);
-    final label = Theme.of(context).textTheme.titleSmall;
+    final label = HalftoneType.label(Halftone.of(context).mute, size: 11);
     final gap = OnboardingPage.isShort(context) ? 8.0 : 12.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -68,7 +70,7 @@ class ThemePicker extends StatelessWidget {
               ? const SizedBox(width: double.infinity)
               : const Padding(
                   padding: EdgeInsets.only(top: 8),
-                  child: ListTileTheme(contentPadding: EdgeInsets.zero, child: TrueBlackPref()),
+                  child: TrueBlackPref(compact: true),
                 ),
         ),
       ],
@@ -121,16 +123,16 @@ class _Swatch extends StatelessWidget {
       selected: selected,
       label: label,
       child: InkWell(
-        customBorder: const CircleBorder(),
+        customBorder: const RoundedRectangleBorder(),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           decoration: BoxDecoration(
             color: fill,
-            shape: BoxShape.circle,
-            border: Border.all(color: selected ? colors.primary : Colors.transparent, width: 3),
+            shape: BoxShape.rectangle,
+            border: Border.all(color: selected ? Halftone.of(context).ink : Halftone.of(context).line, width: selected ? 3 : 1),
           ),
-          child: symbol == null ? null : Icon(symbol, color: onFill),
+          child: symbol == null ? null : HalftoneIcon(symbol, color: onFill),
         ),
       ),
     );

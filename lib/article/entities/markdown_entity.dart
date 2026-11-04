@@ -30,7 +30,7 @@ class MarkdownEntity extends EntityValue {
     final colorScheme = Theme.of(context).colorScheme;
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(8.0),
+      borderRadius: BorderRadius.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -54,7 +54,7 @@ class MarkdownEntity extends EntityValue {
                       onTap: () => Clipboard.setData(ClipboardData(text: code)),
                       child: const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
-                        child: Icon(Icons.copy, size: 16),
+                        child: HalftoneIcon(Icons.copy, size: 16),
                       ),
                     ),
                   ),

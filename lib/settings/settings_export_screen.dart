@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:quax/halftone/icons.dart';
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -113,7 +114,7 @@ class _SettingsExportScreenState extends State<SettingsExportScreen> {
       floatingActionButton: noExportOptionSelected()
           ? null
           : FloatingActionButton(
-              child: Icon(Icons.save, semanticLabel: L10n.of(context).export),
+              child: HalftoneIcon(Icons.save, semanticLabel: L10n.of(context).export),
               onPressed: () async {
                 var groupModel = context.read<GroupsModel>();
                 var savedTweetFolderModel = context.read<SavedTweetFolderModel>();

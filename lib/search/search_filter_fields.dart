@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/ui/locale_fallback.dart';
@@ -165,16 +166,16 @@ class FilterDateField extends StatelessWidget {
     final date = value;
     return InkWell(
       onTap: () => _pick(context),
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.zero,
       child: InputDecorator(
         isEmpty: date == null,
         decoration: InputDecoration(
           labelText: label,
           border: const OutlineInputBorder(),
           suffixIcon: date == null
-              ? const Icon(Icons.calendar_today)
+              ? const HalftoneIcon(Icons.calendar_today)
               : IconButton(
-                  icon: Icon(Icons.clear, semanticLabel: L10n.of(context).clear), onPressed: () => onChanged(null)),
+                  icon: HalftoneIcon(Icons.clear, semanticLabel: L10n.of(context).clear), onPressed: () => onChanged(null)),
         ),
         child: date == null ? null : Text(DateFormat.yMd(formattingLocale()).format(date)),
       ),

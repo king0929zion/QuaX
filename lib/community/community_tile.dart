@@ -1,4 +1,5 @@
 import 'package:extended_image/extended_image.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/community/community.dart';
@@ -19,10 +20,10 @@ class CommunityTile extends StatelessWidget {
 
     return ListTile(
       leading: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.zero,
         child: SizedBox.square(
           dimension: 48,
-          child: banner == null ? const Icon(Icons.groups) : ExtendedImage.network(banner, fit: BoxFit.cover),
+          child: banner == null ? const HalftoneIcon(Icons.groups) : ExtendedImage.network(banner, fit: BoxFit.cover),
         ),
       ),
       title: Text(community.name),

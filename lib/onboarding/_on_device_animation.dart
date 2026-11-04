@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:quax/halftone/icons.dart';
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
@@ -59,7 +60,7 @@ class _OnDeviceAnimationState extends State<OnDeviceAnimation> with SingleTicker
       right: 0,
       child: Opacity(
         opacity: _interval(start, start + 0.1).value,
-        child: Icon(_data[index], size: 30, color: color),
+        child: HalftoneIcon(_data[index], size: 30, color: color),
       ),
     );
   }
@@ -75,7 +76,7 @@ class _OnDeviceAnimationState extends State<OnDeviceAnimation> with SingleTicker
           child: CircleAvatar(
             radius: 26,
             backgroundColor: colors.primaryContainer,
-            child: Icon(Icons.lock, size: 28, color: colors.onPrimaryContainer),
+            child: HalftoneIcon(Icons.lock, size: 28, color: colors.onPrimaryContainer),
           ),
         ),
       ),

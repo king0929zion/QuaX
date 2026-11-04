@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:quax/halftone/icons.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_iconpicker/Models/configuration.dart';
@@ -48,7 +49,7 @@ class _SubscriptionGroupsState extends State<SubscriptionGroups> {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(deserializeIconData(icon), size: 24),
+            HalftoneIcon(deserializeIconData(icon), size: 24),
             Text(title,
                 textAlign: TextAlign.center,
                 maxLines: 2,
@@ -224,7 +225,7 @@ class _SubscriptionGroupEditDialogState extends State<SubscriptionGroupEditDialo
                     ),
                   ),
                   IconButton(
-                    icon: Icon(Icons.palette, color: color, semanticLabel: L10n.of(context).pick_a_color),
+                    icon: HalftoneIcon(Icons.palette, color: color, semanticLabel: L10n.of(context).pick_a_color),
                     onPressed: () {
                       showDialog(
                           context: context,
@@ -263,7 +264,7 @@ class _SubscriptionGroupEditDialogState extends State<SubscriptionGroupEditDialo
                     },
                   ),
                   IconButton(
-                    icon: Icon(deserializeIconData(icon), semanticLabel: L10n.of(context).pick_an_icon),
+                    icon: HalftoneIcon(deserializeIconData(icon), semanticLabel: L10n.of(context).pick_an_icon),
                     onPressed: () async {
                       var selectedIcon = await showIconPicker(
                         context,
@@ -291,7 +292,7 @@ class _SubscriptionGroupEditDialogState extends State<SubscriptionGroupEditDialo
                     textStyle: Theme.of(context).textTheme.bodySmall,
                     visualDensity: VisualDensity.compact,
                   ),
-                  icon: const Icon(Icons.checklist, size: 18),
+                  icon: const HalftoneIcon(Icons.checklist, size: 18),
                   label: Text(L10n.of(context).toggle_all),
                   onPressed: () {
                     setState(() {
@@ -315,7 +316,7 @@ class _SubscriptionGroupEditDialogState extends State<SubscriptionGroupEditDialo
                         subscription is SearchSubscription ? L10n.current.search_term : '@${subscription.screenName}';
 
                     var icon = subscription is SearchSubscription
-                        ? const SizedBox(width: 48, child: Icon(Icons.search))
+                        ? const SizedBox(width: 48, child: HalftoneIcon(Icons.search))
                         : UserAvatar(uri: subscription.profileImageUrlHttps);
 
                     return CheckboxListTile(

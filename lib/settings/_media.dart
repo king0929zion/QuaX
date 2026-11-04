@@ -1,5 +1,8 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/widgets.dart';
+import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/settings.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:pref/pref.dart';
@@ -12,105 +15,117 @@ class SettingsMediaFragment extends StatelessWidget {
   Widget build(BuildContext context) {
     var prefs = PrefService.of(context);
 
-    List<DropdownMenuItem<String>> qualityItems() => [
-          DropdownMenuItem(value: 'thumb', child: Text(L10n.of(context).quality_low)),
-          DropdownMenuItem(value: 'small', child: Text(L10n.of(context).quality_medium)),
-          DropdownMenuItem(value: 'medium', child: Text(L10n.of(context).quality_high)),
-          DropdownMenuItem(value: 'large', child: Text(L10n.of(context).quality_maximum)),
+    final l10n = L10n.of(context);
+    List<HalftoneChoice<String>> qualityChoices() => [
+          HalftoneChoice('thumb', l10n.quality_low),
+          HalftoneChoice('small', l10n.quality_medium),
+          HalftoneChoice('medium', l10n.quality_high),
+          HalftoneChoice('large', l10n.quality_maximum),
         ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(L10n.current.media)),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: ListView(children: [
-          LabeledPref(
-            child: PrefSwitch(
-              pref: optionMediaDisableAutoload,
-              title: Text(L10n.of(context).load_media_manually),
-              subtitle: Text(L10n.of(context).load_media_manually_description),
+      appBar: HalftoneAppBar(title: L10n.current.media),
+      body: ListView(padding: EdgeInsets.only(bottom: 24 + MediaQuery.of(context).padding.bottom), children: [
+        HalftoneSettingsGroup(
+          number: 1,
+          rule: false,
+          title: halftoneSettingsLabel(context, HalftoneSettingsLabel.display),
+          children: [
+            LabeledPref(
+              child: HalftonePrefSwitch(
+                glyph: HSettingIcons.manualMedia,
+                pref: optionMediaDisableAutoload,
+                title: Text(l10n.load_media_manually),
+                subtitle: Text(l10n.load_media_manually_description),
+              ),
             ),
-          ),
-          PrefDropdown(
-              fullWidth: false,
-              title: Text(L10n.of(context).image_quality),
-              subtitle: Text(L10n.of(context).save_bandwidth_using_smaller_images),
-              pref: optionImageQuality,
-              items: qualityItems()),
-          PrefDropdown(
-              fullWidth: false,
-              title: Text(L10n.of(context).video_quality),
-              subtitle: Text(L10n.of(context).video_quality_description),
-              pref: optionMediaVideoQuality,
-              items: qualityItems()),
-          PrefDropdown(
-              fullWidth: false,
-              title: Text(L10n.of(context).media_grid_columns),
-              subtitle: Text(L10n.of(context).media_grid_columns_description),
-              pref: optionMediaGridColumns,
-              items: [
-                for (var count in [1, 2, 3, 4, 5])
-                  DropdownMenuItem(
-                    value: count,
-                    child: Text('$count'),
-                  ),
-              ]),
-          LabeledPref(
-            child: PrefSwitch(
-              pref: optionMediaDefaultMute,
-              title: Text(L10n.of(context).mute_videos),
-              subtitle: Text(L10n.of(context).mute_video_description),
+            HalftonePrefChoice<String>(
+                glyph: HSettingIcons.imageQuality,
+                title: l10n.image_quality,
+                subtitle: l10n.save_bandwidth_using_smaller_images,
+                pref: optionImageQuality,
+                choices: qualityChoices()),
+            HalftonePrefChoice<int>(
+                glyph: HSettingIcons.gridColumns,
+                title: l10n.media_grid_columns,
+                subtitle: l10n.media_grid_columns_description,
+                pref: optionMediaGridColumns,
+                choices: [for (var count in [1, 2, 3, 4, 5]) HalftoneChoice(count, '$count')]),
+          ],
+        ),
+        HalftoneSettingsGroup(
+          number: 2,
+          title: halftoneSettingsLabel(context, HalftoneSettingsLabel.video),
+          children: [
+            HalftonePrefChoice<String>(
+                glyph: HSettingIcons.videoQuality,
+                title: l10n.video_quality,
+                subtitle: l10n.video_quality_description,
+                pref: optionMediaVideoQuality,
+                choices: qualityChoices()),
+            HalftonePrefChoice<int>(
+                glyph: HSettingIcons.prefetch,
+                title: l10n.video_prefetch,
+                subtitle: l10n.video_prefetch_description,
+                pref: optionMediaVideoPrefetchSeconds,
+                choices: [
+                  HalftoneChoice(0, l10n.video_prefetch_unlimited),
+                  for (var seconds in [1, 5, 15, 30, 60]) HalftoneChoice(seconds, l10n.video_prefetch_seconds(seconds)),
+                ]),
+          ],
+        ),
+        HalftoneSettingsGroup(
+          number: 3,
+          title: halftoneSettingsLabel(context, HalftoneSettingsLabel.playback),
+          children: [
+            LabeledPref(
+              child: HalftonePrefSwitch(
+                glyph: HSettingIcons.mute,
+                pref: optionMediaDefaultMute,
+                title: Text(l10n.mute_videos),
+                subtitle: Text(l10n.mute_video_description),
+              ),
             ),
-          ),
-          LabeledPref(
-            child: PrefSwitch(
-              pref: optionMediaDefaultLoop,
-              title: Text(L10n.of(context).loop_videos),
-              subtitle: Text(L10n.of(context).loop_videos_description),
+            LabeledPref(
+              child: HalftonePrefSwitch(
+                glyph: HSettingIcons.loop,
+                pref: optionMediaDefaultLoop,
+                title: Text(l10n.loop_videos),
+                subtitle: Text(l10n.loop_videos_description),
+              ),
             ),
-          ),
-          LabeledPref(
-            child: PrefSwitch(
-              pref: optionMediaDefaultAutoPlay,
-              title: Text(L10n.of(context).autoplay_videos),
-              subtitle: Text(L10n.of(context).autoplay_videos_description),
+            LabeledPref(
+              child: HalftonePrefSwitch(
+                glyph: HSettingIcons.autoplay,
+                pref: optionMediaDefaultAutoPlay,
+                title: Text(l10n.autoplay_videos),
+                subtitle: Text(l10n.autoplay_videos_description),
+              ),
             ),
-          ),
-          PrefDropdown(
-              fullWidth: false,
-              title: Text(L10n.of(context).video_prefetch),
-              subtitle: Text(L10n.of(context).video_prefetch_description),
-              pref: optionMediaVideoPrefetchSeconds,
-              items: [
-                DropdownMenuItem(
-                  value: 0,
-                  child: Text(L10n.of(context).video_prefetch_unlimited),
-                ),
-                for (var seconds in [1, 5, 15, 30, 60])
-                  DropdownMenuItem(
-                    value: seconds,
-                    child: Text(L10n.of(context).video_prefetch_seconds(seconds)),
-                  ),
-              ]),
-          LabeledPref(
-            child: PrefSwitch(
-              pref: optionMediaBackgroundPlayback,
-              title: Text(L10n.of(context).allow_background_play),
-              subtitle: Text(L10n.of(context).allow_background_play_description),
+            LabeledPref(
+              child: HalftonePrefSwitch(
+                glyph: HSettingIcons.background,
+                pref: optionMediaBackgroundPlayback,
+                title: Text(l10n.allow_background_play),
+                subtitle: Text(l10n.allow_background_play_description),
+              ),
             ),
-          ),
-          LabeledPref(
-            child: PrefSwitch(
-              pref: optionMediaAllowBackgroundPlayOtherApps,
-              title: Text(L10n.of(context).allow_background_play_other_apps),
-              subtitle: Text(L10n.of(context).allow_background_play_other_apps_description),
+            LabeledPref(
+              child: HalftonePrefSwitch(
+                glyph: HSettingIcons.otherApps,
+                pref: optionMediaAllowBackgroundPlayOtherApps,
+                title: Text(l10n.allow_background_play_other_apps),
+                subtitle: Text(l10n.allow_background_play_other_apps_description),
+              ),
             ),
-          ),
-          DownloadTypeSetting(
-            prefs: prefs,
-          ),
-        ]),
-      ),
+          ],
+        ),
+        HalftoneSettingsGroup(
+          number: 4,
+          title: L10n.current.download,
+          children: [DownloadTypeSetting(prefs: prefs)],
+        ),
+      ]),
     );
   }
 }
@@ -130,23 +145,25 @@ class DownloadTypeSettingState extends State<DownloadTypeSetting> {
     var downloadPath = widget.prefs.get<String>(optionDownloadPath) ?? '';
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PrefDropdown(
+        HalftonePrefChoice<String>(
+          glyph: HSettingIcons.download,
           onChange: (value) {
             setState(() {});
           },
-          fullWidth: false,
-          title: Text(L10n.current.download_handling),
-          subtitle: Text(L10n.current.download_handling_description),
+          title: L10n.current.download_handling,
+          subtitle: L10n.current.download_handling_description,
           pref: optionDownloadType,
-          items: [
-            DropdownMenuItem(value: optionDownloadTypeAsk, child: Text(L10n.current.download_handling_type_ask)),
-            DropdownMenuItem(
-                value: optionDownloadTypeDirectory, child: Text(L10n.current.download_handling_type_directory)),
+          choices: [
+            HalftoneChoice(optionDownloadTypeAsk, L10n.current.download_handling_type_ask),
+            HalftoneChoice(optionDownloadTypeDirectory, L10n.current.download_handling_type_directory),
           ],
         ),
-        if (widget.prefs.get(optionDownloadType) == optionDownloadTypeDirectory)
-          PrefButton(
+        if (widget.prefs.get(optionDownloadType) == optionDownloadTypeDirectory) ...[
+          const HalftoneSettingsDivider(),
+          HalftoneSettingsTile(
+            glyph: HSettingIcons.folder,
             onTap: () async {
               String? directoryPath = await FilePicker.getDirectoryPath();
 
@@ -162,8 +179,10 @@ class DownloadTypeSettingState extends State<DownloadTypeSetting> {
             subtitle: Text(
               downloadPath.isEmpty ? L10n.current.not_set : downloadPath,
             ),
-            child: Text(L10n.current.choose),
-          )
+            value: Text(L10n.current.choose),
+            chevron: true,
+          ),
+        ],
       ],
     );
   }

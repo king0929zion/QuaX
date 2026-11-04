@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:quax/halftone/icons.dart';
 import 'dart:math';
 import 'dart:ui' as ui;
 
@@ -639,7 +640,7 @@ class _TweetVideoState extends State<TweetVideo> with WidgetsBindingObserver {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.error_outline, color: Colors.white, size: 48),
+                      const HalftoneIcon(Icons.error_outline, color: Colors.white, size: 48),
                       const SizedBox(height: 12),
                       Text(L10n.of(context).failed_to_load_video),
                       const SizedBox(height: 12),

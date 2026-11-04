@@ -1,4 +1,5 @@
 import 'package:flutter_triple/flutter_triple.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/onboarding/_import_progress.dart';
@@ -32,7 +33,11 @@ class SubscriptionsStep extends StatelessWidget {
     void next() => model.goTo(OnboardingStep.community);
     return triple.state is ImportFinished
         ? FilledButton(onPressed: next, child: Text(l10n.next))
-        : FilledButton.tonal(onPressed: importRunning(triple) ? null : next, child: Text(l10n.skip));
+        : Builder(
+            builder: (context) => FilledButton.tonal(
+                style: OnboardingPage.secondaryStyle(context),
+                onPressed: importRunning(triple) ? null : next,
+                child: Text(l10n.skip)));
   }
 
   @override
@@ -44,7 +49,7 @@ class SubscriptionsStep extends StatelessWidget {
         return OnboardingPage(
           model: model,
           busy: importRunning(triple),
-          icon: const Icon(Icons.group_add),
+          icon: const HalftoneIcon(Icons.group_add),
           title: l10n.import_subscriptions,
           text: l10n.onboarding_import_text,
           content: importProgress(context, triple, importModel) ?? _choices(l10n, screenName),

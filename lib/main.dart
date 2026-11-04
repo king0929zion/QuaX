@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
-import 'package:dynamic_color/dynamic_color.dart';
+import 'package:quax/halftone/theme.dart';
+import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_portal/flutter_portal.dart';
@@ -204,6 +206,8 @@ Future<void> main() async {
 
   WidgetsFlutterBinding.ensureInitialized();
   registerMathFontLicense();
+  registerHalftoneFontLicenses();
+  registerLucideLicense();
 
   setTimeagoLocales();
 
@@ -450,7 +454,8 @@ class _FritterAppState extends State<FritterApp> {
         break;
     }
 
-    final systemOverlayStyle = SystemUiOverlayStyle.dark.copyWith(systemNavigationBarColor: Colors.transparent);
+    final systemOverlayStyle = SystemUiOverlayStyle.dark
+        .copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: Colors.transparent);
     SystemChrome.setSystemUIOverlayStyle(systemOverlayStyle);
     final systemScaleFactor = MediaQuery.textScalerOf(context).scale(1.0);
 
@@ -458,48 +463,21 @@ class _FritterAppState extends State<FritterApp> {
         data: MediaQuery.of(context).copyWith(
           textScaler: TextScaler.linear(_textScaleFactor * systemScaleFactor),
         ),
-        child: DynamicColorBuilder(builder: (lightDynamic, darkDynamic) {
+        child: Builder(builder: (context) {
+          // Halftone replaces the dynamic Material You palette: the theme colour
+          // preference now only swaps the single accent.
+          final accent = _themeColor == 'accent' ? null : themeColors[_themeColor];
           return Portal(
               child: MaterialApp(
                   navigatorKey: _navigatorKey,
                   localizationsDelegates: appLocalizationsDelegates,
                   supportedLocales: L10n.delegate.supportedLocales,
                   locale: _locale,
-                  title: 'QuaX',
-                  theme: ThemeData(
-                    colorScheme: _themeColor == 'accent'
-                        ? lightDynamic
-                        : ColorScheme.fromSeed(
-                            seedColor: themeColors[_themeColor]!
-                                .harmonizeWith(lightDynamic?.primary ?? Colors.transparent),
-                            brightness: Brightness.light),
-                    pageTransitionsTheme: _disableAnimations == true ? _noAnimationPageTransitionsTheme : null,
-                    fontFamilyFallback: appFontFamilyFallback,
-                    useMaterial3: true,
-                  ),
-                  darkTheme: ThemeData(
-                    colorScheme: (_trueBlack == true
-                        ? (_themeColor == 'accent'
-                                ? darkDynamic
-                                : ColorScheme.fromSeed(
-                                    seedColor: themeColors[_themeColor]!
-                                        .harmonizeWith(darkDynamic?.primary ?? Colors.transparent),
-                                    brightness: Brightness.dark))
-                            ?.copyWith(surface: Colors.black)
-                        : (_themeColor == 'accent'
-                            ? darkDynamic
-                            : ColorScheme.fromSeed(
-                                seedColor: themeColors[_themeColor]!
-                                    .harmonizeWith(darkDynamic?.primary ?? Colors.transparent),
-                                brightness: Brightness.dark))),
-                    navigationBarTheme:
-                        (_trueBlack == true ? NavigationBarThemeData(backgroundColor: Colors.black) : null),
-                    scaffoldBackgroundColor: (_trueBlack == true ? Colors.black : null),
-                    appBarTheme: (_trueBlack == true ? AppBarThemeData(backgroundColor: Colors.black) : null),
-                    pageTransitionsTheme: _disableAnimations == true ? _noAnimationPageTransitionsTheme : null,
-                    fontFamilyFallback: appFontFamilyFallback,
-                    useMaterial3: true,
-                  ),
+                  title: 'QuaX Halftone',
+                  theme: buildHalftoneTheme(Brightness.light,
+                      accentOverride: accent, disableAnimations: _disableAnimations),
+                  darkTheme: buildHalftoneTheme(Brightness.dark,
+                      accentOverride: accent, trueBlack: _trueBlack, disableAnimations: _disableAnimations),
                   themeMode: themeMode,
                   initialRoute: '/',
                   routes: {
@@ -543,11 +521,15 @@ class _FritterAppState extends State<FritterApp> {
                           prefix: (l10n) => l10n.something_broke_in_fritter,
                         );
 
+                    HalftoneLinks.color = Halftone.of(context).accent;
                     // ignore: deprecated_member_use
                     return MaterialUiCompatibilityBridge(
-                      child: SecureContentScope(
-                        enabled: _isSecure,
-                        child: child ?? Container(),
+                      child: HalftoneMotion(
+                        disabled: _disableAnimations,
+                        child: SecureContentScope(
+                          enabled: _isSecure,
+                          child: child ?? Container(),
+                        ),
                       ),
                     );
                   },
@@ -595,7 +577,7 @@ class _DefaultPageState extends State<DefaultPage> {
           context: context,
           builder: (BuildContext context) {
             return AlertDialog(
-              icon: Icon(Icons.error),
+              icon: HalftoneIcon(Icons.error),
               title: Text(L10n.of(context).unable_to_open_link),
               content: Text(L10n.of(context).unable_to_open_link_details),
               actions: [
@@ -690,27 +672,5 @@ class _DefaultPageState extends State<DefaultPage> {
   void dispose() {
     _sub?.cancel();
     super.dispose();
-  }
-}
-
-const _noAnimationPageTransitionsTheme = PageTransitionsTheme(
-  builders: {
-    TargetPlatform.android: NoAnimationPageTransitionsBuilder(),
-  },
-);
-
-class NoAnimationPageTransitionsBuilder extends PageTransitionsBuilder {
-  const NoAnimationPageTransitionsBuilder();
-
-  @override
-  Widget buildTransitions<T>(
-    PageRoute<T> route,
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
-    // No animation, simply return the child
-    return child;
   }
 }

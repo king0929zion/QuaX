@@ -1,7 +1,6 @@
 import 'dart:ui' as ui;
 import 'dart:io' show Platform;
 import 'package:auto_direction/auto_direction.dart';
-import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +8,8 @@ import 'package:quax/client/client.dart';
 import 'package:quax/community/community_screen.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/widgets.dart';
 import 'package:quax/import_data_model.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/saved/folder_picker.dart';
@@ -44,6 +45,9 @@ import 'package:share_plus/share_plus.dart';
 const footerButtonStyle = ButtonStyle(
   overlayColor: WidgetStatePropertyAll(Colors.transparent),
   splashFactory: NoSplash.splashFactory,
+  // Tighter than the 12px of the theme so the default action row fits a phone's width
+  padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
+  minimumSize: WidgetStatePropertyAll(Size(40, 44)),
 );
 
 class TweetTile extends StatefulWidget {
@@ -60,6 +64,10 @@ class TweetTile extends StatefulWidget {
   final bool threadConnectBottom;
 
   final bool tweetOpened;
+
+  /// Draws the tile as the opened tweet of a detail page (`.dt`): larger text,
+  /// the stamp and stats rows, the spread action row.
+  final bool detail;
   final bool addSeparator;
   final bool isBirdwatchQuote;
   final int initialMediaIndex;
@@ -72,6 +80,7 @@ class TweetTile extends StatefulWidget {
       this.isPinned = false,
       this.isThread = false,
       this.tweetOpened = false,
+      this.detail = false,
       this.addSeparator = true,
       this.isQuotedTweet = false,
       this.isBirdwatchQuote = false,
@@ -106,6 +115,8 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
   final GlobalKey _globalKey = GlobalKey(); // needed for "share tweet as image"
 
   late int _mediaIndex = widget.initialMediaIndex;
+
+  bool get _detail => widget.detail && !widget.isQuotedTweet;
 
   @override
   void initState() {
@@ -211,13 +222,13 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
 
   IconButton _createFooterIconButton(IconData icon, String label, [Color? color, double? fill, Function()? onPressed]) {
     return IconButton(
-      icon: Icon(
+      icon: HalftoneIcon(
         icon,
         fill: fill,
         semanticLabel: label,
       ),
-      color: color ?? Theme.of(context).colorScheme.primary,
-      iconSize: 20,
+      color: color ?? Halftone.of(context).mute,
+      iconSize: _detail ? 22 : 20,
       onPressed: onPressed,
       style: footerButtonStyle,
     );
@@ -249,10 +260,11 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
   }
 
   TextButton _createFooterTextButton(IconData icon, String name, String label, [Color? color, Function()? onPressed]) {
+    // `.act`: 44px target, glyph + tabular mono count that rolls when it changes
     return TextButton.icon(
-      icon: Icon(icon, size: 20, color: color, semanticLabel: name),
+      icon: HalftoneIcon(icon, size: _detail ? 22 : 20, color: color, semanticLabel: name),
       onPressed: onPressed,
-      label: Text(label, style: TextStyle(color: color, fontSize: 14)),
+      label: HRoll(label, style: HalftoneType.mono(color ?? Halftone.of(context).mute, size: 12, weight: FontWeight.w500)),
       style: footerButtonStyle,
     );
   }
@@ -265,18 +277,18 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
       case TranslationStatus.translating:
         return const Padding(
           padding: EdgeInsets.symmetric(horizontal: 24),
-          child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator()),
+          child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
         );
       case TranslationStatus.translationFailed:
         return _createFooterIconButton(
             Icons.translate,
             L10n.of(context).translate,
-            Colors.red.harmonizeWith(Theme.of(context).colorScheme.primary),
+            Halftone.of(context).accent,
             null,
             () async => onClickTranslate(context, locale));
       case TranslationStatus.translated:
         return _createFooterIconButton(Icons.translate, L10n.of(context).show_original,
-            Theme.of(context).colorScheme.primary, null, () async => onClickShowOriginal());
+            Halftone.of(context).ink, 1, () async => onClickShowOriginal());
     }
   }
 
@@ -285,13 +297,43 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
     final menuActions = config.disabled.where(data.fitsMenu).toList();
     final actions = config.enabled.where(data.isAvailable).where((a) => a != TweetAction.more || menuActions.isNotEmpty);
 
+    final buttons = actions.map((a) => _buildFooterAction(a, data, menuActions)).toList();
+    if (_detail && !data.isArticle) {
+      // `.dact`: the detail page spreads the actions across a hairline-bounded row
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Halftone.of(context).line))),
+        child: LayoutBuilder(builder: (context, c) {
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: c.maxWidth),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: buttons),
+            ),
+          );
+        }),
+      );
+    }
+    // `.acts{margin:2px 0 0 -10px}`: the first glyph sits on the text axis
     return Container(
-      alignment: Alignment.center,
-      margin: data.isArticle ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 8),
-      child: Scrollbar(
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(children: actions.map((a) => _buildFooterAction(a, data, menuActions)).toList()),
+      alignment: Alignment.centerLeft,
+      margin: EdgeInsets.only(top: 2, left: data.isArticle ? 0 : 0),
+      // Actions that run past the edge fade out instead of being cut mid-glyph; the row still scrolls
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) => LinearGradient(
+          colors: const [Colors.white, Colors.white, Colors.transparent],
+          stops: [0, bounds.width <= 28 ? 0 : (bounds.width - 28) / bounds.width, 1],
+        ).createShader(bounds),
+        child: ClipRect(
+          child: Transform.translate(
+            offset: const Offset(-10, 0),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              child: Row(children: buttons),
+            ),
+          ),
         ),
       ),
     );
@@ -304,7 +346,8 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
 
     return switch (action) {
       TweetAction.reply || TweetAction.retweet || TweetAction.views =>
-        _createFooterTextButton(icon, label, data.count(action) ?? '', color, _actionCallback(action, data)),
+        _createFooterTextButton(
+            icon, label, _detail ? '' : data.count(action) ?? '', color, _actionCallback(action, data)),
       TweetAction.like => _buildLikeButton(data),
       TweetAction.bookmark => _buildBookmarkButton(data.tweet),
       TweetAction.translate => _buildTranslateButton(data.locale),
@@ -366,7 +409,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
       return LikeButton(
         isLiked: isLiked,
         label: data.count(TweetAction.like) ?? '',
-        color: isLiked ? Theme.of(context).colorScheme.primary : buttonsColor(context),
+        color: isLiked ? Halftone.of(context).accent : buttonsColor(context),
         onPressed: () => _toggleLike(data.tweet),
       );
     });
@@ -394,7 +437,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
       var isSaved = model.isSaved(tweet.idStr!);
       var button = isSaved
           ? _createFooterIconButton(Icons.bookmark, L10n.of(context).remove_from_saved,
-              Theme.of(context).colorScheme.primary, 1, () => _toggleSave(tweet))
+              Halftone.of(context).ink, 1, () => _toggleSave(tweet))
           : _createFooterIconButton(
               Icons.bookmark_border, L10n.of(context).save, buttonsColor(context), 0, () => _toggleSave(tweet));
 
@@ -438,17 +481,20 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
   void _showShareSheet(_FooterData data) {
     createSheetButton(title, icon, onTap) => ListTile(
           onTap: onTap,
-          leading: Icon(icon),
+          leading: HalftoneIcon(icon),
           title: Text(title),
+          shape: Border(bottom: BorderSide(color: Halftone.of(context).line)),
         );
 
     showModalBottomSheet(
         context: context,
+        sheetAnimationStyle: AnimationStyle(duration: HalftoneDurations.sheet, curve: kHalftoneEase),
         builder: (context) {
           return SafeArea(
               child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              HalftoneSheetHeader(title: L10n.of(context).share),
               if (!data.isArticle)
                 createSheetButton(
                   L10n.of(context).share_tweet_content,
@@ -480,12 +526,6 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
                   Navigator.pop(context);
                 }
               }),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Divider(
-                  thickness: 1.0,
-                ),
-              ),
               createSheetButton(
                 L10n.of(context).cancel,
                 Icons.close,
@@ -496,17 +536,8 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
         });
   }
 
-  Color? buttonsColor(BuildContext c) {
-    if (Theme.of(c).textTheme.bodyMedium == null || Theme.of(c).textTheme.bodyMedium!.color == null) return null;
-    final hsl = HSLColor.fromColor(Theme.of(c).textTheme.bodyMedium!.color!);
-    const lightnessFactorDark = 0.5;
-    const lightnessFactorLight = 4.0;
-    final adjustedLightness =
-        (hsl.lightness * (hsl.lightness > 0.5 ? lightnessFactorDark : lightnessFactorLight)).clamp(0.0, 1.0);
-    final adjustedSaturation = (hsl.saturation * 0.2).clamp(0.0, 1.0);
-    final newHsl = hsl.withLightness(adjustedLightness).withSaturation(adjustedSaturation);
-    return newHsl.toColor();
-  }
+  /// `.act` colour: the Halftone mute.
+  Color? buttonsColor(BuildContext c) => Halftone.of(c).mute;
 
   Widget _buildUnavailableQuote(TweetWithCard tweet) {
     final permalink = Uri.tryParse(tweet.quotedStatusPermalink?.expanded ?? '');
@@ -556,18 +587,22 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
 
     Widget media = Container();
     if (tweet.extendedEntities?.media != null && tweet.extendedEntities!.media!.isNotEmpty) {
-      media = TweetMedia(
+      // `.media`: a soft plane with an inset hairline, 10px under the text
+      media = Container(
+        margin: const EdgeInsets.only(top: 10),
+        foregroundDecoration: BoxDecoration(border: Border.all(color: Halftone.of(context).line)),
+        color: Halftone.of(context).soft,
+        child: TweetMedia(
         sensitive: tweet.possiblySensitive,
         media: tweet.extendedEntities!.media!,
         username: tweet.user!.screenName!,
         initialMediaIndex: widget.initialMediaIndex,
         tweetId: tweet.idStr,
         onPageChanged: (index) => _mediaIndex = index,
-      );
+      ));
     }
 
     Widget retweetBanner = Container();
-    Widget retweetSidebar = Container();
     if (this.tweet.retweetedStatusWithCard != null) {
       retweetBanner = _TweetTileLeading(
         icon: Icons.repeat,
@@ -581,7 +616,6 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
         ],
       );
 
-      retweetSidebar = Container(color: theme.secondaryHeaderColor, width: 4);
     }
 
     Widget replyToTile = Container();
@@ -615,35 +649,34 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
     }
 
     if (isBirdwatchQuote) {
-      return Card(
+      // `.xcard`: an ink rule on top and an accent mono label
+      return DecoratedBox(
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: Halftone.of(context).ink))),
           child: Container(
             // Fill the width so both RTL and LTR text are displayed correctly
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+              padding: const EdgeInsets.fromLTRB(0, 10, 0, 2),
               child: Column(
                   children: [
                     Container(
                       alignment: Alignment.centerLeft,
-                      padding: const EdgeInsets.only(bottom: 0, left: 24, right: 16, top: 0),
                       child: RichText(
                         text: TextSpan(children: [
                           WidgetSpan(
-                              child: Icon(Icons.group_rounded, size: 16, color: Theme
-                                  .of(context)
-                                  .hintColor),
+                              child: HalftoneIcon(Icons.group_rounded, size: 13, color: Halftone.of(context).accent),
                               alignment: PlaceholderAlignment.middle
                           ),
-                          const WidgetSpan(child: SizedBox(width: 16)),
+                          const WidgetSpan(child: SizedBox(width: 6)),
                           TextSpan(
                             text: L10n
                                 .of(context)
                                 .community_notes_header,
-                            style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).textTheme.titleSmall?.color),
+                            style: HalftoneType.label(Halftone.of(context).accent, tracking: .08),
                           )
                         ]),
                       ),
                     ),
-                    SizedBox(height: 8),
+                    SizedBox(height: 6),
                     AutoDirection(
                         text: tweetText,
                         child: SelectableText.rich(
@@ -668,7 +701,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
     var birdwatchQuoted = Container();
     if (tweet.birdwatchQuotedStatus != null) {
       birdwatchQuoted = Container(
-        margin: const EdgeInsets.all(8),
+        margin: const EdgeInsets.only(top: 10),
         child: TweetTile(
           clickable: false,
           tweet: tweet.birdwatchQuotedStatus!,
@@ -692,10 +725,8 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
             )
           : _buildUnavailableQuote(tweet);
       quotedTweet = Container(
-        decoration: BoxDecoration(
-        border: Border.all(color: theme.colorScheme.surfaceBright.withAlpha(180)),
-        borderRadius: BorderRadius.circular(8)),
-        margin: const EdgeInsets.all(8),
+        decoration: BoxDecoration(border: Border.all(color: Halftone.of(context).line)),
+        margin: const EdgeInsets.only(top: 10),
         child: quotedContent,
       );
     }
@@ -704,18 +735,23 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
     Widget content = Container();
 
     if (tweet.displayTextRange![1] != 0 && _hasVisibleText()) {
+      // `.tx`: 15px/1.55 (20px/1.5 on the detail page)
       content = Container(
           // Fill the width so both RTL and LTR text are displayed correctly
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+          padding: EdgeInsets.only(top: _detail ? 14 : 3, bottom: 2),
           child: AutoDirection(
             text: tweetText,
-            child: ExpandableTweetText(
+            child: DefaultTextStyle.merge(
+             style: _detail
+                 ? HalftoneType.body(Halftone.of(context).ink, size: 20, height: 1.5).copyWith(letterSpacing: -.1)
+                 : HalftoneType.body(Halftone.of(context).ink, size: isQuotedTweet ? 14 : 15, height: 1.55),
+             child: ExpandableTweetText(
               textSpans: displayRichText(_displayParts),
               onTap: () => !widget.tweetOpened ? onClickOpenTweet(tweet) : null,
               maxLines: PrefService.of(context).get(alwaysShowFullTweetContents) ? null : 8,
             ),
-          ));
+          )));
     }
 
     var localeStr = PrefService.of(context).get<String>(optionLocale);
@@ -747,6 +783,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
         expand: widget.tweetOpened,
         onTap: () => onClickOpenTweet(tweet),
         bottomBar: widget.tweetOpened ? footerBar : null,
+        padding: const EdgeInsets.only(top: 14),
       );
     }
 
@@ -755,12 +792,11 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
       createdAt = tweet.createdAt;
     }
 
+    // `.av`: square and flat; 36px in lists, 44px on the detail page
+    final avatarSize = _detail ? 44.0 : (isQuotedTweet ? 20.0 : 36.0);
     final avatar = hideAuthorInformation
-        ? const Icon(Icons.account_circle, size: 48)
-        : ClipRRect(
-            borderRadius: BorderRadius.circular(64),
-            child: UserAvatar(uri: tweet.user!.profileImageUrlHttps),
-          );
+        ? SizedBox.square(dimension: avatarSize, child: ColoredBox(color: Halftone.of(context).soft))
+        : UserAvatar(uri: tweet.user!.profileImageUrlHttps, size: avatarSize);
 
     void onTapProfile() {
       // If the tweet is by the currently-viewed profile, don't allow clicks as it doesn't make sense
@@ -771,22 +807,41 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
           arguments: ProfileScreenArguments(tweet.user!.idStr, tweet.user!.screenName, null));
     }
 
-    final titleRow = Row(children: [
-      // Username
-      if (!hideAuthorInformation)
+    final h = Halftone.of(context);
+    final timestamp = createdAt == null
+        ? null
+        : DefaultTextStyle(
+            style: HalftoneType.mono(h.mute, size: 11.5),
+            maxLines: 1,
+            child: Timestamp(timestamp: createdAt, absoluteTimestamp: prefs.get(optionUseAbsoluteTimestamp)));
+
+    // `.who`: name in display 700, handle muted, time in mono pushed to the end
+    final titleRow = Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+      if (!hideAuthorInformation) ...[
         Flexible(
-          child: Row(
-            children: [
-              Flexible(
-                  child: Text(tweet.user!.name!,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w500))),
-              if (tweet.user!.verified ?? false) const SizedBox(width: 4),
-              if (tweet.user!.verified ?? false)
-                Icon(Icons.verified, size: 18, color: Theme.of(context).colorScheme.primary)
-            ],
-          ),
+          flex: 3,
+          child: Text(tweet.user!.name!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: HalftoneType.title(h.ink, size: _detail ? 16 : 14.5)),
         ),
+        if (tweet.user!.verified ?? false) ...[
+          const SizedBox(width: 4),
+          HalftoneIcon(Icons.verified, size: 14, color: h.accent),
+        ],
+        if (!_detail) ...[
+          const SizedBox(width: 8),
+          Flexible(
+            flex: 2,
+            child: Text('@${tweet.user!.screenName!}',
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: HalftoneType.body(h.mute, size: 12.5, height: 1.2)),
+          ),
+        ],
+      ],
+      if (!_detail) ...[
+        const Spacer(),
+        if (timestamp != null) Padding(padding: const EdgeInsets.only(left: 8), child: timestamp),
+      ],
     ]);
 
     final subtitleRow = Row(
@@ -794,23 +849,24 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
       children: [
         // Twitter name
         if (!hideAuthorInformation) ...[
-          Flexible(child: Text('@${tweet.user!.screenName!}', overflow: TextOverflow.ellipsis)),
+          Flexible(
+              child: Text('@${tweet.user!.screenName!}',
+                  overflow: TextOverflow.ellipsis, style: HalftoneType.mono(h.mute, size: 12))),
           const SizedBox(width: 4),
         ],
-        if (createdAt != null)
-          DefaultTextStyle(
-              style: theme.textTheme.bodySmall!,
-              child:
-                  Timestamp(timestamp: createdAt, absoluteTimestamp: prefs.get(optionUseAbsoluteTimestamp)))
+        ?timestamp,
       ],
     );
 
-    final headerTile = ListTile(
-      onTap: onTapProfile,
-      title: titleRow,
-      subtitle: subtitleRow,
-      // Profile picture
-      leading: avatar,
+    final headerTile = Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTapProfile,
+        child: _detail
+            ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [titleRow, subtitleRow])
+            : titleRow,
+      ),
     );
 
     final pinnedBadge = isPinned
@@ -833,6 +889,8 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
       TweetCard(tweet: tweet, card: tweet.card),
       birdwatchQuoted,
       article,
+      if (_detail && tweet.article == null)
+        _DetailStats(tweet: tweet, numberFormat: numberFormat, absolute: createdAt),
       footerBar,
     ];
 
@@ -853,18 +911,9 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
                   _buildThreadBody(
                       theme,
                       avatar,
-                      InkWell(
-                        onTap: onTapProfile,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              DefaultTextStyle.merge(style: theme.textTheme.bodyLarge, child: titleRow),
-                              DefaultTextStyle.merge(style: theme.textTheme.bodyMedium, child: subtitleRow),
-                            ],
-                          ),
-                        ),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 12, right: 16, top: 14, bottom: 0),
+                        child: headerTile,
                       ),
                       bodyChildren,
                       indentBody: widget.threadConnectBottom,
@@ -873,49 +922,72 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
               )));
     }
 
+    // `.tw`: a 36px avatar column and the text column on one hard left axis,
+    // a hairline below, `rise` on entrance, `--press` while held.
+    final row = Container(
+      decoration: BoxDecoration(
+        color: tweetCardColor(context),
+        border: addSeparator && !isQuotedTweet ? Border(bottom: BorderSide(color: h.line)) : null,
+      ),
+      padding: isQuotedTweet
+          ? const EdgeInsets.fromLTRB(12, 10, 12, 4)
+          : EdgeInsets.fromLTRB(16, _detail ? 14 : 14, 16, _detail ? 0 : 4),
+      child: Container(
+        decoration: this.tweet.retweetedStatusWithCard != null
+            ? BoxDecoration(border: Border(left: BorderSide(color: h.accent, width: 2)))
+            : null,
+        padding: EdgeInsets.only(left: this.tweet.retweetedStatusWithCard != null ? 10 : 0),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              retweetBanner,
+              replyToTile,
+              ?pinnedBadge,
+              ?communityBadge,
+              ?threadBadge,
+              if (_detail) ...[
+                // `.dt .row`: 44px avatar beside name and handle
+                Row(children: [
+                  HPressScale(onTap: onTapProfile, semanticLabel: L10n.of(context).profile_picture, child: avatar),
+                  const SizedBox(width: 12),
+                  Expanded(child: headerTile),
+                ]),
+                ...bodyChildren,
+              ] else
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  HPressScale(onTap: onTapProfile, semanticLabel: L10n.of(context).profile_picture, child: avatar),
+                  SizedBox(width: isQuotedTweet ? 8 : 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [headerTile, ...bodyChildren],
+                    ),
+                  ),
+                ]),
+            ],
+          ),
+      ),
+    );
+
     return Consumer<ImportDataModel>(
         builder: (context, model, child) => RepaintBoundary(
             key: _globalKey,
-            child: Column(children: [
-              Card(
-                color: tweetCardColor(context),
-                child: Row(
-                  children: [
-                    retweetSidebar,
-                    Expanded(
-                        child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        retweetBanner,
-                        replyToTile,
-                        ?pinnedBadge,
-                        ?communityBadge,
-                        ?threadBadge,
-                        headerTile,
-                        ...bodyChildren,
-                      ],
-                    ))
-                  ],
-                ),
-              ),
-              Divider(
-                height: 0,
-                thickness: 1,
-                color: addSeparator ? theme.colorScheme.surfaceBright.withAlpha(150) : Colors.transparent,
-              ),
-            ])));
+            child: isQuotedTweet || _detail
+                ? row
+                : HRise(id: 'tweet-${this.tweet.idStr}', child: row)));
   }
 
   Widget _buildThreadBody(ThemeData theme, Widget avatar, Widget header, List<Widget> bodyChildren,
       {required bool indentBody, required VoidCallback onTapProfile}) {
+    // Thread rail: the 36px avatar column of `.tw` joined by a 2px line
     const railLeft = 16.0;
-    const topGap = 10.0;
-    const avatarSize = 48.0;
+    const topGap = 14.0;
+    const avatarSize = 36.0;
     const lineWidth = 2.0;
     const lineX = railLeft + avatarSize / 2 - lineWidth / 2;
     const avatarCenterY = topGap + avatarSize / 2;
-    const bodyIndent = railLeft + avatarSize;
-    final lineColor = theme.colorScheme.outlineVariant;
+    const bodyIndent = railLeft + avatarSize + 12;
+    final lineColor = Halftone.of(context).line;
     Widget lineSeg() => Container(width: lineWidth, color: lineColor);
 
     return Stack(
@@ -949,12 +1021,10 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
                 Expanded(child: header),
               ],
             ),
-            if (indentBody)
-              Padding(
-                padding: const EdgeInsets.only(left: bodyIndent),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: bodyChildren),
-              ),
-            if (!indentBody) ...bodyChildren,
+            Padding(
+              padding: EdgeInsets.only(left: indentBody ? bodyIndent : 16, right: 16, bottom: 4),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: bodyChildren),
+            ),
           ],
         ),
       ],
@@ -962,17 +1032,15 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
   }
 }
 
+/// Tweets sit directly on the page plane in Halftone; the "true black tweet
+/// cards" preference still paints them pure black.
 Color? tweetCardColor(BuildContext context) {
   final theme = Theme.of(context);
   final prefs = PrefService.of(context, listen: false);
   final trueBlack = theme.brightness == Brightness.dark &&
       prefs.get(optionThemeTrueBlack) &&
       prefs.get(optionThemeTrueBlackTweetCards);
-  return trueBlack
-      ? Colors.black
-      : ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: theme.colorScheme.primary, brightness: theme.brightness),
-        ).cardColor;
+  return trueBlack ? Colors.black : null;
 }
 
 class TweetHasNoContentException {
@@ -999,7 +1067,7 @@ class _SubscriberPreviewNotice extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
       child: Row(children: [
-        Icon(Icons.lock_outline, size: 14, color: style?.color),
+        HalftoneIcon(Icons.lock_outline, size: 14, color: style?.color),
         const SizedBox(width: 8),
         Flexible(child: Text(L10n.of(context).subscribers_only_post(screenName), style: style)),
       ]),
@@ -1007,6 +1075,8 @@ class _SubscriberPreviewNotice extends StatelessWidget {
   }
 }
 
+/// Context line above a tweet (repost, reply, pinned, community, thread):
+/// a small glyph and a muted line on the text axis of `.tw`.
 class _TweetTileLeading extends StatelessWidget {
   final Function()? onTap;
   final IconData icon;
@@ -1016,25 +1086,67 @@ class _TweetTileLeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(top: 16),
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.only(bottom: 0, left: 52, right: 16, top: 0),
-          child: RichText(
-            text: TextSpan(children: [
-              WidgetSpan(
-                  child: Icon(icon, size: 12, color: Theme.of(context).hintColor),
-                  alignment: PlaceholderAlignment.middle),
-              const WidgetSpan(child: SizedBox(width: 16)),
-              ...children
-            ]),
-          ),
+    final h = Halftone.of(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.only(bottom: 6, left: 24, right: 0, top: 0),
+        child: RichText(
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          text: TextSpan(style: HalftoneType.body(h.mute, size: 12, height: 1.3, weight: FontWeight.w500), children: [
+            WidgetSpan(child: HalftoneIcon(icon, size: 13, color: h.mute), alignment: PlaceholderAlignment.middle),
+            const WidgetSpan(child: SizedBox(width: 8)),
+            ...children
+          ]),
         ),
       ),
     );
+  }
+}
+
+/// `.stamp` + `.stats` on the detail page: the absolute time in mono, then the
+/// counts as large display numerals over muted labels, between hairlines.
+class _DetailStats extends StatelessWidget {
+  final TweetWithCard tweet;
+  final NumberFormat numberFormat;
+  final DateTime? absolute;
+
+  const _DetailStats({required this.tweet, required this.numberFormat, required this.absolute});
+
+  @override
+  Widget build(BuildContext context) {
+    final h = Halftone.of(context);
+    final l10n = L10n.of(context);
+    final stats = <(int?, String)>[
+      (tweet.replyCount, l10n.replies),
+      ((tweet.retweetCount ?? 0) + (tweet.quoteCount ?? 0), l10n.reposts),
+      (tweet.favoriteCount, l10n.favorites),
+      (tweet.viewCount, l10n.views),
+    ].where((e) => e.$1 != null).toList();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (absolute != null)
+        Container(
+          margin: const EdgeInsets.only(top: 14),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: h.line))),
+          child: Text(absoluteDateFormat.format(absolute!.toLocal()), style: HalftoneType.mono(h.mute, size: 11.5)),
+        ),
+      Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: h.line), bottom: BorderSide(color: h.line))),
+        child: Wrap(spacing: 22, runSpacing: 8, children: [
+          for (final (value, label) in stats)
+            Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              HRoll(numberFormat.format(value),
+                  style: HalftoneType.title(h.ink, size: 20, weight: FontWeight.w800, tracking: -.02).copyWith(height: 1.1)),
+              Text(label, style: HalftoneType.body(h.mute, size: 12, height: 1.3)),
+            ]),
+        ]),
+      ),
+    ]);
   }
 }
 

@@ -1,8 +1,10 @@
 import 'package:dart_twitter_api/twitter_api.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/halftone/widgets.dart';
 import 'package:quax/search/search.dart';
 import 'package:quax/trends/trends_model.dart';
 import 'package:quax/ui/errors.dart';
@@ -64,9 +66,18 @@ class _TrendsListState extends State<TrendsList> {
               itemBuilder: (context, index) {
                 var trend = trends[index];
 
-                return ListTile(
-                    dense: true,
-                    leading: Text('${++index}'),
+                // `.row2`: accent mono rank, display title, muted volume, chevron, hairline
+                final rank = ++index;
+                return HRise(
+                  index: rank - 1,
+                  id: 'trend-${trend.name}-$rank',
+                  step: const Duration(milliseconds: 45),
+                  duration: const Duration(milliseconds: 500),
+                  child: ListTile(
+                    minLeadingWidth: 28,
+                    shape: Border(bottom: BorderSide(color: Halftone.of(context).line)),
+                    leading: SizedBox(width: 28, child: HalftoneRank(rank)),
+                    trailing: HalftoneIcon(Icons.chevron_right, size: 20, color: Halftone.of(context).mute),
                     title: Text(trend.name!),
                     subtitle: trend.tweetVolume == null
                         ? null
@@ -78,7 +89,8 @@ class _TrendsListState extends State<TrendsList> {
                           ),
                     onTap: () => Navigator.pushNamed(context, routeSearch,
                         arguments: SearchArguments(SearchTab.top,
-                            focusInputOnOpen: false, query: Uri.decodeQueryComponent(trend.query!))));
+                            focusInputOnOpen: false, query: Uri.decodeQueryComponent(trend.query!)))),
+                );
               },
             ));
       },

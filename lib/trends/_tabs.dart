@@ -2,6 +2,7 @@ import 'package:dart_twitter_api/api/trends/data/trend_location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/halftone/tokens.dart';
 import 'package:quax/trends/trends_model.dart';
 import 'package:provider/provider.dart';
 
@@ -71,10 +72,12 @@ class _TrendsTabBarState extends State<TrendsTabBar> with TickerProviderStateMix
           controller: _tabController,
           isScrollable: true,
           tabAlignment: TabAlignment.start,
+          // The first label on the 16px left axis, a hairline under the row
+          padding: const EdgeInsets.only(left: 6),
           onTap: (index) async {
             await model.change(state.locations[index]);
           },
-          dividerColor: Theme.of(context).colorScheme.surfaceBright.withAlpha(150),
+          dividerColor: Halftone.of(context).line,
           tabs: _tabs,
         );
       },

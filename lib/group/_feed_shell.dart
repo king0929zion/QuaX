@@ -1,4 +1,10 @@
+import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
+import 'package:flutter_triple/flutter_triple.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/database/entities.dart';
+import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/widgets.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:quax/constants.dart';
@@ -15,6 +21,18 @@ class GroupFeedShell extends StatefulWidget {
   final WidgetBuilder bodyBuilder;
   final List<Widget> Function(BuildContext) actionsBuilder;
 
+  /// Halftone large title. When null, the group's own name is shown.
+  final String? title;
+
+  /// `.meta` line under the large title.
+  final Widget? meta;
+
+  /// Sticky `.ftabs` under the title.
+  final PreferredSizeWidget? tabs;
+
+  /// Leading bar button (the drawer button on Home, back on pushed routes).
+  final Widget? leading;
+
   const GroupFeedShell({
     super.key,
     required this.scrollController,
@@ -22,6 +40,10 @@ class GroupFeedShell extends StatefulWidget {
     required this.titleBuilder,
     required this.bodyBuilder,
     required this.actionsBuilder,
+    this.title,
+    this.meta,
+    this.tabs,
+    this.leading,
   });
 
   @override
@@ -91,18 +113,27 @@ class _GroupFeedShellState extends State<GroupFeedShell> with AutomaticKeepAlive
       builder: (context, child) {
         return Provider<FeedRefreshController>.value(
           value: _feedRefreshController,
-          child: NestedScrollView(
+          child: ExtendedNestedScrollView(
             controller: widget.scrollController,
-            floatHeaderSlivers: true,
+            onlyOneScrollInBody: true,
+            pinnedHeaderSliverHeightBuilder: () =>
+                HalftoneLargeTitleSliver.pinnedHeight(context, withTabs: widget.tabs != null),
             headerSliverBuilder: (context, innerBoxIsScrolled) {
+              Widget header(String title, int? count) => HalftoneLargeTitleSliver(
+                    title: title,
+                    leading: widget.leading ?? _defaultLeading(context),
+                    meta: widget.meta ?? _defaultMeta(context, count),
+                    actions: widget.actionsBuilder(context),
+                    bottom: widget.tabs,
+                  );
               return [
-                SliverAppBar(
-                  backgroundColor: Theme.of(context).colorScheme.surface,
-                  pinned: false,
-                  snap: true,
-                  floating: true,
-                  title: widget.titleBuilder(context),
-                  actions: widget.actionsBuilder(context),
+                ScopedBuilder<GroupModel, SubscriptionGroupGet>(
+                  store: _groupModel,
+                  onLoading: (_) => header(widget.title ?? '', null),
+                  onError: (_, _) => header(widget.title ?? '', null),
+                  onState: (_, group) => header(
+                      widget.title ?? (group.name.isEmpty ? L10n.of(context).feed : group.name),
+                      group.id.isEmpty ? null : group.feedSubscriptions.length),
                 ),
               ];
             },
@@ -113,6 +144,52 @@ class _GroupFeedShellState extends State<GroupFeedShell> with AutomaticKeepAlive
           ),
         );
       },
+    );
+  }
+}
+
+Widget? _defaultLeading(BuildContext context) {
+  final route = ModalRoute.of(context);
+  if (route != null && route.canPop) {
+    return IconButton(
+      icon: const HIcon(HIcons.back, size: 22),
+      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+      onPressed: () => Navigator.maybePop(context),
+    );
+  }
+  final scaffold = Scaffold.maybeOf(context);
+  if (scaffold != null && scaffold.hasDrawer) {
+    return HalftoneDrawerButton(onPressed: scaffold.openDrawer);
+  }
+  return null;
+}
+
+Widget _defaultMeta(BuildContext context, int? count) {
+  final date = DateFormat.MMMEd(Localizations.localeOf(context).toLanguageTag()).format(DateTime.now());
+  return HalftoneMeta(
+    accent: count?.toString(),
+    text: count == null ? date : '${L10n.of(context).subscriptions} · $date',
+  );
+}
+
+/// The square account plane of the prototype's bar, here opening the drawer.
+class HalftoneDrawerButton extends StatelessWidget {
+  final VoidCallback onPressed;
+
+  const HalftoneDrawerButton({super.key, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 44,
+      height: 44,
+      child: Center(
+        child: HPressScale(
+          onTap: onPressed,
+          semanticLabel: MaterialLocalizations.of(context).openAppDrawerTooltip,
+          child: const HalftoneInitialAvatar(text: 'Q', size: 30, accent: true),
+        ),
+      ),
     );
   }
 }
@@ -132,11 +209,11 @@ List<Widget> defaultGroupActions(
   return [
     if (showMore)
       IconButton(
-          icon: Icon(Icons.more_vert, semanticLabel: L10n.of(context).more_options),
+          icon: HalftoneIcon(Icons.more_vert, size: 22, semanticLabel: L10n.of(context).more_options),
           onPressed: () => showFeedSettings(context, model)),
     if (scrollToTopController != null)
       IconButton(
-          icon: Icon(Icons.arrow_upward, semanticLabel: L10n.of(context).scroll_to_top),
+          icon: HIcon(HIcons.arrowUp, size: 22, semanticLabel: L10n.of(context).scroll_to_top),
           onPressed: () async {
             final disableAnimations = PrefService.of(context).get(optionDisableAnimations) == true;
             await scrollToTopController.animateTo(0,
@@ -145,10 +222,10 @@ List<Widget> defaultGroupActions(
           }),
     if (showRefresh)
       IconButton(
-          icon: Icon(Icons.refresh, semanticLabel: L10n.of(context).refresh),
+          icon: HIcon(HIcons.refresh, size: 22, semanticLabel: L10n.of(context).refresh),
           onPressed: onRefresh ?? () async => await context.read<FeedRefreshController>().refresh()),
     IconButton(
-        icon: Icon(Icons.settings, semanticLabel: L10n.of(context).settings),
+        icon: HIcon(HIcons.settings, size: 22, semanticLabel: L10n.of(context).settings),
         onPressed: () => Navigator.pushNamed(context, routeSettings)),
     ...extra,
   ];

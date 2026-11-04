@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/settings.dart';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -7,7 +9,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/utils/urls.dart';
-import 'package:pref/pref.dart';
 
 class SettingsAboutFragment extends StatelessWidget {
   final String appVersion;
@@ -64,48 +65,56 @@ class SettingsAboutFragment extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Column(children: [
-      InkWell(
-          onLongPress: () => _appInfo(context),
-          child: PrefLabel(
-            leading: const Icon(Icons.info),
-            title: Text(L10n.of(context).version),
-            subtitle: Text(appVersion),
-            onTap: () async {
-              await Clipboard.setData(ClipboardData(text: appVersion));
+  Widget build(BuildContext context) => HalftoneSettingsGroup(
+      number: 1,
+      rule: false,
+      title: L10n.of(context).app_info,
+      children: settingsAboutTiles(context, appVersion));
+}
 
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text(L10n.of(context).copied_version_to_clipboard),
-                ));
-              }
-            },
-          )),
-      PrefLabel(
-        leading: const Icon(Icons.favorite),
+/// The rows of the about group. A long press on the version shows the app info.
+List<Widget> settingsAboutTiles(BuildContext context, String appVersion) => [
+      HalftoneSettingsTile(
+        glyph: HSettingIcons.version,
+        title: Text(L10n.of(context).version),
+        value: Text(appVersion),
+        onLongPress: () => SettingsAboutFragment(appVersion: appVersion)._appInfo(context),
+        onTap: () async {
+          await Clipboard.setData(ClipboardData(text: appVersion));
+
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(L10n.of(context).copied_version_to_clipboard),
+            ));
+          }
+        },
+      ),
+      HalftoneSettingsTile(
+        glyph: HSettingIcons.contribute,
         title: Text(L10n.of(context).contribute),
         subtitle: Text(L10n.of(context).help_make_fritter_even_better),
+        chevron: true,
         onTap: () => openUri(context, 'https://github.com/teskann/quax'),
       ),
-      PrefLabel(
-        leading: const Icon(Icons.bug_report),
+      HalftoneSettingsTile(
+        glyph: HSettingIcons.bug,
         title: Text(L10n.of(context).report_a_bug),
-        subtitle: Text(
-          L10n.of(context).let_the_developers_know_if_something_is_broken,
-        ),
+        subtitle: Text(L10n.of(context).let_the_developers_know_if_something_is_broken),
+        chevron: true,
         onTap: () => openUri(context, 'https://github.com/teskann/quax/issues'),
       ),
-      PrefLabel(
-        leading: const Icon(Icons.forum),
+      HalftoneSettingsTile(
+        glyph: HSettingIcons.discord,
         title: Text(L10n.of(context).join_our_discord),
         subtitle: Text(L10n.of(context).chat_with_the_community),
+        chevron: true,
         onTap: () => openUri(context, discordInviteUrl),
       ),
-      PrefLabel(
-        leading: const Icon(Icons.copyright),
+      HalftoneSettingsTile(
+        glyph: HSettingIcons.licenses,
         title: Text(L10n.of(context).licenses),
         subtitle: Text(L10n.of(context).all_the_great_software_used_by_fritter),
+        chevron: true,
         onTap: () => showLicensePage(
             context: context,
             applicationName: L10n.of(context).fritter,
@@ -113,16 +122,11 @@ class SettingsAboutFragment extends StatelessWidget {
             applicationLegalese: L10n.of(context).released_under_the_mit_license,
             applicationIcon: Container(
               margin: const EdgeInsets.all(12),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(48.0),
-                child: Image.asset(
-                  'assets/icon.png',
-                  height: 48.0,
-                  width: 48.0,
-                ),
+              child: Image.asset(
+                'assets/icon.png',
+                height: 48.0,
+                width: 48.0,
               ),
             )),
       ),
-    ]);
-  }
-}
+    ];

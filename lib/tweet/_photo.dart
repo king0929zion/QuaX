@@ -35,7 +35,8 @@ class _TweetPhotoState extends State<TweetPhoto> with SingleTickerProviderStateM
       slidePageBackgroundHandler: (offset, pageSize) => defaultSlidePageBackgroundHandler(
         offset: offset,
         pageSize: pageSize,
-        color: Theme.of(context).scaffoldBackgroundColor,
+        // The fullscreen viewer is always the dark media stage, in both themes
+        color: widget.pullToClose ? const Color(0xFF0F0F0E) : Theme.of(context).scaffoldBackgroundColor,
         pageGestureAxis: SlideAxis.vertical,
       ),
       child: ExtendedImage.network(

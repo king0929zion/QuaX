@@ -1,5 +1,6 @@
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/widgets.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
@@ -36,7 +37,7 @@ class _CommunityMembersScreenState extends State<CommunityMembersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(L10n.of(context).community_members_of(widget.communityName))),
+      appBar: HalftoneAppBar(title: L10n.of(context).community_members_of(widget.communityName)),
       body: PagingListener<int, UserWithExtra>(
         controller: _members.pagingController,
         builder: (context, state, fetchNextPage) => PagedListView<int, UserWithExtra>(

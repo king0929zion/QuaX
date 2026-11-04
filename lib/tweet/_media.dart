@@ -6,6 +6,8 @@ import 'package:extended_image/extended_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/tokens.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/tweet/_card_frame.dart';
 import 'package:quax/tweet/_photo.dart';
@@ -319,11 +321,27 @@ class _TweetMediaViewState extends State<TweetMediaView> {
       }
     }
 
+    // Media stage: always the dark Halftone plane, a mono "01 / 04" counter in the bar
+    const stage = Color(0xFF0F0F0E);
+    const ink = Color(0xFFF3F1EE);
+    final index = widget.media.indexOf(_media);
     return Scaffold(
+      backgroundColor: stage,
       appBar: AppBar(
+        backgroundColor: stage,
+        foregroundColor: ink,
+        iconTheme: const IconThemeData(color: ink),
+        actionsIconTheme: const IconThemeData(color: ink),
+        shape: const Border(bottom: BorderSide(color: Color(0xFF2A2927))),
+        centerTitle: true,
+        title: widget.media.length > 1
+            ? Text(
+                '${(index + 1).toString().padLeft(2, '0')} / ${widget.media.length.toString().padLeft(2, '0')}',
+                style: HalftoneType.mono(ink, size: 13, weight: FontWeight.w500))
+            : null,
         actions: [
           AsyncButtonBuilder(
-            child: const Icon(Icons.download),
+            child: const HalftoneIcon(Icons.download, color: ink),
             builder: (context, child, callback, buttonState) {
               return IconButton(onPressed: callback, icon: Semantics(label: L10n.of(context).download, child: child));
             },
@@ -341,7 +359,7 @@ class _TweetMediaViewState extends State<TweetMediaView> {
 
               SharePlus.instance.share(ShareParams(files: [XFile.fromData(fileBytes, mimeType: 'image/jpeg')]));
             },
-            child: const Icon(Icons.share),
+            child: const HalftoneIcon(Icons.share, color: ink),
           ),
         ],
       ),

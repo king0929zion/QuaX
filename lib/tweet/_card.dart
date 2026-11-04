@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:quax/halftone/icons.dart';
 import 'dart:math';
 
 import 'package:dart_twitter_api/twitter_api.dart';
@@ -91,7 +92,7 @@ class TweetCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         child: Stack(children: [
           Positioned.fill(
             child: LinearProgressIndicator(
@@ -108,11 +109,11 @@ class TweetCard extends StatelessWidget {
             child: Row(children: [
               if (leading != null) ...[
                 SizedBox.square(
-                    dimension: 48, child: ClipRRect(borderRadius: BorderRadius.circular(8), child: leading)),
+                    dimension: 48, child: ClipRRect(borderRadius: BorderRadius.zero, child: leading)),
                 const SizedBox(width: 12),
               ],
               if (isLeading) ...[
-                Icon(Icons.check_circle, size: 18, color: colorScheme.onPrimaryContainer),
+                HalftoneIcon(Icons.check_circle, size: 18, color: colorScheme.onPrimaryContainer),
                 const SizedBox(width: 8),
               ],
               Expanded(child: Text(label, style: textStyle)),

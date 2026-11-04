@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:quax/halftone/icons.dart';
 import 'dart:io';
 
 import 'package:async_button_builder/async_button_builder.dart';
@@ -167,7 +168,7 @@ class InlineErrorWidget extends FritterErrorWidget {
         children: [
           Container(
             margin: const EdgeInsets.only(right: 8),
-            child: Icon(Icons.error_outline, color: Colors.red.harmonizeWith(Theme.of(context).colorScheme.primary)),
+            child: HalftoneIcon(Icons.error_outline, color: Colors.red.harmonizeWith(Theme.of(context).colorScheme.primary)),
           ),
           Text('$error', textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor)),
         ],
@@ -431,7 +432,7 @@ class StatusCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(icon, size: 32, color: level.iconColor(colors)),
+      HalftoneIcon(icon, size: 32, color: level.iconColor(colors)),
       const SizedBox(width: 12),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/profile/profile.dart';
@@ -27,7 +28,7 @@ class GrokAvatar extends StatelessWidget {
             ? CircleAvatar(
                 radius: _size / 2,
                 backgroundColor: colors.tertiaryContainer,
-                child: Icon(Icons.auto_awesome, size: 18, color: colors.onTertiaryContainer),
+                child: HalftoneIcon(Icons.auto_awesome, size: 18, color: colors.onTertiaryContainer),
               )
             : UserAvatar(uri: imageUrl, size: _size),
       ),

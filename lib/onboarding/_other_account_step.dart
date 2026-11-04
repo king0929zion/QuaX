@@ -1,4 +1,5 @@
 import 'package:flutter_triple/flutter_triple.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/onboarding/_import_progress.dart';
@@ -58,7 +59,7 @@ class _OtherAccountStepState extends State<OtherAccountStep> {
         return OnboardingPage(
           model: widget.model,
           busy: importRunning(triple),
-          icon: const Icon(Icons.person_search),
+          icon: const HalftoneIcon(Icons.person_search),
           title: l10n.onboarding_import_from_another_account,
           text: l10n.import_subscriptions_intro,
           content: [

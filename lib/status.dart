@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
+import 'package:quax/generated/l10n.dart';
+import 'package:quax/halftone/widgets.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/tweet/_media.dart';
 import 'package:quax/tweet/conversation.dart';
@@ -192,7 +194,7 @@ class _StatusScreenState extends State<_StatusScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      appBar: HalftoneAppBar(title: L10n.of(context).tweets),
       body: ChangeNotifierProvider<TweetContextState>(
         create: (context) => TweetContextState(PrefService.of(context, listen: false).get(optionTweetsHideSensitive)),
         child: _showingPreview ? _buildPreview(context) : _buildConversation(context),
@@ -212,6 +214,7 @@ class _StatusScreenState extends State<_StatusScreen> {
           username: null,
           isPinned: false,
           tweetOpened: widget.tweetOpened,
+          detail: true,
           initialMediaIndex: widget.initialMediaIndex,
         ),
         const Padding(
@@ -247,6 +250,7 @@ class _StatusScreenState extends State<_StatusScreen> {
                       username: null,
                       isPinned: chain.isPinned,
                       tweetOpened: widget.tweetOpened,
+                      detail: chain.id == widget.id,
                       initialMediaIndex: chain.id == widget.id ? widget.initialMediaIndex : 0),
             );
           },

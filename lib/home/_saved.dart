@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:dynamic_color/dynamic_color.dart';
+import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_triple/flutter_triple.dart';
@@ -9,6 +9,8 @@ import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/widgets.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/saved/folder_picker.dart';
 import 'package:quax/saved/liked_tweet_model.dart';
@@ -81,11 +83,15 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: Center(
-            child: Text(switch (_filter) {
-              savedTabAll => L10n.of(context).you_have_not_saved_any_tweets_yet,
-              savedTabFavorites => L10n.of(context).no_liked_posts_yet,
-              _ => L10n.of(context).folder_is_empty,
-            }),
+            // `.empty`
+            child: HalftoneEmpty(
+              title: L10n.of(context).saved,
+              message: switch (_filter) {
+                savedTabAll => L10n.of(context).you_have_not_saved_any_tweets_yet,
+                savedTabFavorites => L10n.of(context).no_liked_posts_yet,
+                _ => L10n.of(context).folder_is_empty,
+              },
+            ),
           ),
         ),
       ),
@@ -96,7 +102,7 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
     return ListView.builder(
       controller: widget.scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(top: 4),
+      padding: EdgeInsets.zero,
       itemCount: itemCount,
       itemBuilder: (context, index) => tileAt(index),
     );
@@ -133,55 +139,35 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
           return const SizedBox.shrink();
         }
 
-        var chips = <Widget>[];
+        var options = <(String, String)>[];
         for (var token in orderedSavedTabs(folders, storedOrder)) {
           if (token == savedTabAll) {
-            if (showAll) chips.add(_folderChip(label: L10n.of(context).all, value: savedTabAll));
+            if (showAll) options.add((savedTabAll, L10n.of(context).all));
           } else if (token == savedTabUnfiled) {
             // "Unfiled" only makes sense with folders — otherwise it duplicates "All".
             if (showUnfiled && folders.isNotEmpty) {
-              chips.add(_folderChip(label: L10n.of(context).unfiled, value: savedTabUnfiled));
+              options.add((savedTabUnfiled, L10n.of(context).unfiled));
             }
           } else if (token == savedTabFavorites) {
-            if (showFavorites) chips.add(_folderChip(label: L10n.of(context).favorites, value: savedTabFavorites));
+            if (showFavorites) options.add((savedTabFavorites, L10n.of(context).favorites));
           } else {
             var matches = folders.where((f) => f.id == token);
-            if (matches.isNotEmpty) chips.add(_folderChip(label: matches.first.name, value: token));
+            if (matches.isNotEmpty) options.add((token, matches.first.name));
           }
         }
 
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          child: Row(children: chips),
+        // `.ftabs` of the saved page: folders as text tabs with the sliding accent underline
+        return HalftoneTextTabs<String>(
+          options: options,
+          value: _filter,
+          onChanged: (value) => setState(() => _filter = value),
+          onLongPress: (value, label) {
+            if (value != savedTabAll && value != savedTabUnfiled && value != savedTabFavorites) {
+              _showFolderMenu(value, label);
+            }
+          },
         );
       },
-    );
-  }
-
-  Widget _folderChip({required String label, required String value}) {
-    var isFolder = value != savedTabAll && value != savedTabUnfiled;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: GestureDetector(
-        onLongPress: isFolder ? () => _showFolderMenu(value, label) : null,
-        child: Theme(
-          data: Theme.of(context).copyWith(
-            splashFactory: NoSplash.splashFactory,
-            splashColor: Colors.transparent,
-            highlightColor: Colors.transparent,
-          ),
-          child: ChoiceChip(
-            label: Text(label),
-            selected: _filter == value,
-            showCheckmark: false,
-            shape: const StadiumBorder(),
-            side: BorderSide.none,
-            onSelected: (_) => setState(() => _filter = value),
-          ),
-        ),
-      ),
     );
   }
 
@@ -200,15 +186,16 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
 
     await showModalBottomSheet(
       context: context,
-      showDragHandle: true,
+      sheetAnimationStyle: AnimationStyle(duration: HalftoneDurations.sheet, curve: kHalftoneEase),
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            HalftoneSheetHeader(title: label),
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              leading: const Icon(Icons.edit_outlined),
+              leading: const HalftoneIcon(Icons.edit_outlined),
               title: Text(L10n.of(sheetContext).rename),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -217,7 +204,7 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
             ),
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              leading: const Icon(Icons.delete_outline),
+              leading: const HalftoneIcon(Icons.delete_outline),
               title: Text(L10n.of(sheetContext).delete),
               onTap: () async {
                 Navigator.pop(sheetContext);
@@ -229,7 +216,7 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
             ),
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              leading: const Icon(Icons.folder_copy_outlined),
+              leading: const HalftoneIcon(Icons.folder_copy_outlined),
               title: Text(L10n.of(sheetContext).manage_folders),
               onTap: () async {
                 Navigator.pop(sheetContext);
@@ -300,32 +287,35 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
 
     var prefs = PrefService.of(context, listen: false);
 
-    return NestedScrollView(
+    final actions = [
+      IconButton(
+          icon: const HIcon(HIcons.folder, size: 22),
+          tooltip: L10n.current.manage_folders,
+          onPressed: () async {
+            await Navigator.pushNamed(context, routeSavedFolders);
+            if (mounted) {
+              setState(() {});
+            }
+          }),
+      IconButton(
+          icon: HIcon(HIcons.settings, size: 22, semanticLabel: L10n.current.settings),
+          onPressed: () async {
+            Navigator.pushNamed(context, routeSettings);
+          })
+    ];
+
+    return ExtendedNestedScrollView(
       controller: widget.scrollController,
+      onlyOneScrollInBody: true,
+      pinnedHeaderSliverHeightBuilder: () =>
+          widget.showTitle != false ? HalftoneLargeTitleSliver.pinnedHeight(context) : 0,
       headerSliverBuilder: (context, innerBoxIsScrolled) {
         return [
           if (widget.showTitle != false)
-            SliverAppBar(
-              pinned: false,
-              snap: true,
-              floating: true,
-              title: Text(L10n.current.saved),
-              actions: [
-                IconButton(
-                    icon: const Icon(Icons.folder_copy_outlined),
-                    tooltip: L10n.current.manage_folders,
-                    onPressed: () async {
-                      await Navigator.pushNamed(context, routeSavedFolders);
-                      if (mounted) {
-                        setState(() {});
-                      }
-                    }),
-                IconButton(
-                    icon: Icon(Icons.settings, semanticLabel: L10n.current.settings),
-                    onPressed: () async {
-                      Navigator.pushNamed(context, routeSettings);
-                    })
-              ],
+            HalftoneLargeTitleSliver(
+              title: L10n.current.saved,
+              meta: _SavedMeta(model: model),
+              actions: actions,
             )
         ];
       },
@@ -343,6 +333,23 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
           ],
         ),
       ),
+    );
+  }
+}
+
+/// `.meta` of the saved page: the number of saved posts in accent.
+class _SavedMeta extends StatelessWidget {
+  final SavedTweetModel model;
+
+  const _SavedMeta({required this.model});
+
+  @override
+  Widget build(BuildContext context) {
+    return ScopedBuilder<SavedTweetModel, List<SavedTweet>>(
+      store: model,
+      onState: (context, data) => HalftoneMeta(accent: '${data.length}', text: L10n.of(context).saved),
+      onLoading: (context) => HalftoneMeta(text: L10n.of(context).saved),
+      onError: (context, _) => HalftoneMeta(text: L10n.of(context).saved),
     );
   }
 }
@@ -381,8 +388,7 @@ class SavedTweetTooLarge extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ListTile(
-              leading:
-                  Icon(Icons.error_outline, color: Colors.red.harmonizeWith(Theme.of(context).colorScheme.primary)),
+              leading: HalftoneIcon(Icons.error_outline, color: Halftone.of(context).accent),
               title: Text(L10n.current.oops_something_went_wrong),
               subtitle: Text(L10n.current.saved_tweet_too_large),
             ),

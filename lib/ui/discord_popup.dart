@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/icons.dart';
 import 'package:pref/pref.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
@@ -43,7 +44,7 @@ class _DiscordInviteDialogState extends State<_DiscordInviteDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      icon: const Icon(Icons.forum),
+      icon: const HalftoneIcon(Icons.forum),
       title: Text(L10n.of(context).discord_popup_title),
       content: Column(
         mainAxisSize: MainAxisSize.min,
