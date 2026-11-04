@@ -1,4 +1,4 @@
 # QuaX Halftone: tool versions for remote (Limrun Gradle sandbox / mise) builds.
 [tools]
 java = "temurin-25"
-flutter = "3.47.8-stable"
+flutter = "3.47.9-stable"

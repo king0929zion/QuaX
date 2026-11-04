@@ -227,8 +227,8 @@ class _PlayButton extends StatelessWidget {
           child: ScaleTransition(scale: Tween(begin: 0.6, end: 1.0).animate(animation), child: child),
         ),
         child: loading
-            ? const SizedBox.square(
-                key: ValueKey('loading'),
+            ? SizedBox.square(
+                key: const ValueKey('loading'),
                 dimension: 36,
                 child: CircularProgressIndicator(strokeWidth: 2, color: h.bg),
               )

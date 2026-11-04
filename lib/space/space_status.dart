@@ -31,7 +31,7 @@ class SpaceStatusLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     final h = Halftone.of(context);
-    final style = HalftoneType.mono(color ?? h.mute, size: 11.5, tracking: .2);
+    final style = HalftoneType.mono(color ?? h.mute, size: 11.5);
     final (Widget? leading, String text) = switch (space.state) {
       SpaceState.live => (
         // Halftone: a square red block instead of a round dot

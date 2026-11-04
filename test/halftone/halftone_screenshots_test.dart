@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +17,10 @@ import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/home/_saved.dart';
 import 'package:quax/onboarding/_steps.dart';
+import 'package:quax/space/space.dart';
+import 'package:quax/space/space_card.dart';
+import 'package:quax/space/space_model.dart';
+import 'package:quax/space/space_screen.dart';
 import 'package:quax/onboarding/onboarding_model.dart';
 import 'package:quax/saved/liked_tweet_model.dart';
 import 'package:quax/saved/saved_tweet_folder_model.dart';
@@ -38,6 +43,9 @@ import 'package:quax/status.dart';
 import 'package:quax/tweet/conversation.dart';
 
 import '../fixture_client.dart';
+import '../community/pump_community.dart' show mockOfX;
+import '../space/recorded_spaces.dart';
+import '../tweet/pump_tweets.dart' show pumpUntilLoaded;
 import '../fixtures.dart';
 import 'shot_harness.dart';
 
@@ -412,6 +420,66 @@ void main() {
     await pumpShotApp(tester, LoginStep(model: model, logIn: () async => null, logOut: (_) async {}));
     await settleShot(tester);
     await saveShot(tester, '11_onboarding_login');
+  });
+
+  // The welcome step on a small phone (320x568 dp) and a common one (360x800 dp): the drawing above the caption,
+  // never over it
+  for (final (name, width, height) in [('small', 960.0, 1704.0), ('360dp', 1080.0, 2400.0)]) {
+    testWidgets('14 onboarding welcome $name', (tester) async {
+      ignoreImageErrors();
+      final model = OnboardingModel();
+      addTearDown(model.destroy);
+      await pumpShotApp(tester, WelcomeStep(model: model, importBackup: () async => false));
+      tester.view.physicalSize = ui.Size(width, height);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 5));
+      await settleShot(tester);
+      await saveShot(tester, '14_onboarding_welcome_$name');
+    });
+  }
+
+  testWidgets('15 space cards', (tester) async {
+    ignoreImageErrors();
+    Twitter.client = mockOfX();
+    addTearDown(SpaceModel.forgetKnownSpaces);
+    final spaces = [
+      for (final where in [isLive, hasPlayableRecording, hasNoRecording])
+        if (fixturesOf('AudioSpaceById').any((r) => (Space.fromGraphql(r.body) != null) && where(Space.fromGraphql(r.body)!)))
+          spaceOf(recordedSpace(where)),
+    ];
+    await pumpShotApp(
+        tester,
+        Scaffold(
+          appBar: const HalftoneAppBar(title: 'Spaces'),
+          body: ListView(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            children: [
+              for (final space in spaces) Padding(padding: const EdgeInsets.only(bottom: 16), child: SpaceCard(id: space.id)),
+            ],
+          ),
+        ));
+    await pumpUntilLoaded(tester);
+    await settleShot(tester);
+    await saveShot(tester, '15_space_cards');
+  });
+
+  testWidgets('16 space screen', (tester) async {
+    ignoreImageErrors();
+    Twitter.client = mockOfX();
+    addTearDown(SpaceModel.forgetKnownSpaces);
+    final space = spaceOf(recordedSpace(hasNoRecording));
+    await pumpShotApp(
+        tester,
+        Navigator(
+          onGenerateInitialRoutes: (_, _) => [
+            MaterialPageRoute(
+                settings: RouteSettings(name: routeSpace, arguments: SpaceScreenArguments(space.id)),
+                builder: (_) => const SpaceScreen()),
+          ],
+        ));
+    await pumpUntilLoaded(tester);
+    await settleShot(tester);
+    await saveShot(tester, '16_space_screen');
   });
 
   const generalPrefs = {

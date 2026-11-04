@@ -85,7 +85,7 @@ class _ReleaseSectionState extends State<_ReleaseSection> {
               child: Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(L10n.of(context).clickToShowMore,
-                    style: HalftoneType.mono(Halftone.of(context).accent, size: 12, weight: FontWeight.w600, tracking: .4)),
+                    style: HalftoneType.mono(Halftone.of(context).accent, size: 12, weight: FontWeight.w600, tracking: .02)),
               ),
             ),
         ],

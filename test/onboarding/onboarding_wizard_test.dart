@@ -122,7 +122,8 @@ void main() {
       final text = tester.getRect(find.text(caption));
       expect(text.top, greaterThanOrEqualTo(drawing.bottom), reason: 'The caption should start under the drawing on a $name');
       expect(text.overlaps(drawing), isFalse, reason: 'The drawing should never cover the caption on a $name');
-      await tester.ensureVisible(find.text('Get started'));
+      // On a small screen the choices are below the fold, not built until scrolled to
+      await tester.scrollUntilVisible(find.text('Get started'), 100, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
       expect(tester.getRect(find.text('Get started')).top, greaterThan(tester.getRect(find.text(caption)).bottom),
           reason: 'The choices should come after the caption on a $name');

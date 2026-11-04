@@ -103,7 +103,7 @@ class _SpaceCardContent extends StatelessWidget {
           Row(children: [
             HalftoneIcon(Icons.mic, size: 13, color: space.state == SpaceState.live ? h.accent : h.mute),
             const SizedBox(width: 6),
-            Text('SPACE', style: HalftoneType.mono(space.state == SpaceState.live ? h.accent : h.mute, size: 10.5, tracking: 1.2)),
+            Text('SPACE', style: HalftoneType.mono(space.state == SpaceState.live ? h.accent : h.mute, size: 10.5, tracking: .12)),
           ]),
           const SizedBox(height: 10),
           if (host != null) ...[_HostRow(host: host), const SizedBox(height: 10)],
@@ -111,7 +111,7 @@ class _SpaceCardContent extends StatelessWidget {
             space.title,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: HalftoneType.title(h.ink, size: 17, tracking: -.2).copyWith(height: 1.25),
+            style: HalftoneType.title(h.ink, size: 17, tracking: -.01).copyWith(height: 1.25),
           ),
           const SizedBox(height: 6),
           SpaceStatusLine(space: space, color: h.mute),
@@ -148,7 +148,7 @@ class _HostRow extends StatelessWidget {
           decoration: BoxDecoration(border: Border.all(color: h.ink)),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-            child: Text(L10n.of(context).space_host.toUpperCase(), style: HalftoneType.mono(h.ink, size: 9.5, tracking: .8)),
+            child: Text(L10n.of(context).space_host.toUpperCase(), style: HalftoneType.mono(h.ink, size: 9.5, tracking: .06)),
           ),
         ),
       ],
@@ -187,7 +187,7 @@ class SpaceListenButton extends StatelessWidget {
         ),
         onPressed: space.canPlay ? () => openSpace(context, space.id, autoplay: true) : null,
         icon: HalftoneIcon(icon, size: 16),
-        label: Text(label.toUpperCase(), style: HalftoneType.mono(live ? h.accentInk : (space.canPlay ? h.bg : h.mute), size: 12, weight: FontWeight.w600, tracking: 1)),
+        label: Text(label.toUpperCase(), style: HalftoneType.mono(live ? h.accentInk : (space.canPlay ? h.bg : h.mute), size: 12, weight: FontWeight.w600, tracking: .08)),
       ),
     );
   }

@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/halftone/icons.dart';
-import 'package:quax/halftone/tokens.dart';
 import 'package:quax/halftone/widgets.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/space/space.dart';
@@ -150,7 +149,7 @@ class _StateChip extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         HalftoneIcon(icon, size: 13, color: foreground),
         const SizedBox(width: 6),
-        Text(label.toUpperCase(), style: HalftoneType.mono(foreground, size: 11, weight: FontWeight.w600, tracking: 1)),
+        Text(label.toUpperCase(), style: HalftoneType.mono(foreground, size: 11, weight: FontWeight.w600, tracking: .08)),
       ]),
     ),
   );
