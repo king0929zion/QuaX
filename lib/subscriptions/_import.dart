@@ -180,7 +180,10 @@ class ImportUsernameField extends StatelessWidget {
         fillColor: colors.surfaceContainerHigh,
         border: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide.none),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        prefixIcon: const Padding(padding: EdgeInsetsDirectional.only(start: 12), child: HalftoneIcon(Icons.alternate_email)),
+        prefixIcon: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: Center(widthFactor: 1, heightFactor: 1, child: HalftoneIcon(Icons.alternate_email)),
+        ),
         hintText: L10n.of(context).username,
         counterText: '',
       ),

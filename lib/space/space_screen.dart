@@ -55,7 +55,7 @@ class SpaceScreen extends StatelessWidget {
               ),
             ),
             onState: (_, space) => Scaffold(
-              appBar: _SpaceAppBar(id: args.id),
+              appBar: _SpaceAppBar(id: args.id, space: space),
               body: _SpaceDetails(space: space, autoplay: args.autoplay),
             ),
           );
@@ -67,8 +67,9 @@ class SpaceScreen extends StatelessWidget {
 
 class _SpaceAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String id;
+  final Space? space;
 
-  const _SpaceAppBar({required this.id});
+  const _SpaceAppBar({required this.id, this.space});
 
   @override
   Size get preferredSize => const Size.fromHeight(kHalftoneBarHeight);
@@ -77,8 +78,10 @@ class _SpaceAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     final link = '${shareBaseUrlOf(PrefService.of(context))}/i/spaces/$id';
+    final space = this.space;
     return HalftoneAppBar(
       actions: [
+        if (space != null && space.canDownload) _DownloadButton(space: space),
         IconButton(
           icon: HalftoneIcon(Icons.open_in_browser, semanticLabel: l10n.open_in_browser),
           onPressed: () => openInDefaultBrowser('https://x.com/i/spaces/$id'),
@@ -89,6 +92,43 @@ class _SpaceAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ],
     );
+  }
+}
+
+class _DownloadButton extends StatelessWidget {
+  final Space space;
+
+  const _DownloadButton({required this.space});
+
+  @override
+  Widget build(BuildContext context) {
+    final model = SpaceDownloadModel.of(space);
+    return ScopedBuilder<SpaceDownloadModel, DownloadProgress>(
+      store: model,
+      onState: (context, progress) => !progress.isRunning
+          ? IconButton(
+              icon: HalftoneIcon(Icons.download, semanticLabel: L10n.of(context).download),
+              onPressed: () => _download(context, model),
+            )
+          : _DownloadProgress(fraction: progress.fraction),
+    );
+  }
+
+  Future<void> _download(BuildContext context, SpaceDownloadModel model) async {
+    // Read now. The page may be closed when the download ends.
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = L10n.of(context);
+    try {
+      if (await model.downloadAndSave(PrefService.of(context, listen: false))) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.successfully_saved_the_media)));
+      }
+    } on Object catch (error) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text('🙊 $error')));
+    }
   }
 }
 
@@ -136,8 +176,8 @@ class _StateChip extends StatelessWidget {
     return switch (space.state) {
       SpaceState.live => _chip(Icons.graphic_eq, l10n.space_live, h.accent, h.accentInk, null),
       SpaceState.scheduled => _chip(Icons.schedule, l10n.space_not_started, Colors.transparent, h.ink, h.ink),
-      // An ended space says so on its status line, under the title
-      SpaceState.ended => const SizedBox.shrink(),
+      // An ended space says so on its status line, under the title; the title keeps its distance from the bar
+      SpaceState.ended => const SizedBox(height: 16),
     };
   }
 
@@ -203,6 +243,49 @@ class _Participant extends StatelessWidget {
               style: HalftoneType.mono(h.mute, size: 10.5),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The download under way, in the place of the download button: a thin square-capped accent ring around the share
+/// done, in mono.
+class _DownloadProgress extends StatelessWidget {
+  final double? fraction;
+
+  const _DownloadProgress({required this.fraction});
+
+  @override
+  Widget build(BuildContext context) {
+    final h = Halftone.of(context);
+    final f = fraction;
+    return SizedBox.square(
+      dimension: 48,
+      child: Center(
+        child: SizedBox.square(
+          dimension: 30,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: CircularProgressIndicator(
+                  value: f,
+                  strokeWidth: 2,
+                  strokeCap: StrokeCap.butt,
+                  color: h.accent,
+                  backgroundColor: h.line,
+                  semanticsLabel: L10n.of(context).downloading_media,
+                  semanticsValue: f == null ? null : '${(f * 100).round()}%',
+                ),
+              ),
+              if (f != null)
+                ExcludeSemantics(
+                  child: Text('${(f * 100).floor()}',
+                      style: HalftoneType.mono(h.ink, size: 9.5, weight: FontWeight.w600)),
+                ),
+            ],
+          ),
         ),
       ),
     );

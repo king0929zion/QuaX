@@ -95,4 +95,58 @@ void main() {
           reason: 'No tweet was remembered yet, so the feeds should open on their newest tweet');
     });
   });
+
+  group('Version 31', () {
+    test('Should keep each group member as the account or the saved search it was', () async {
+      final database = await databaseAt(30);
+      await database.insert(tableSubscription, {'id': '42', 'screen_name': 'dev', 'name': 'Dev'});
+      await database.insert(tableSearchSubscription, {'id': 'flutter'});
+      for (final member in ['42', 'flutter', 'unfollowed']) {
+        await database.insert(tableSubscriptionGroupMember, {'group_id': 'group', 'profile_id': member});
+      }
+
+      await migrate(database, 30, 31);
+
+      final members = await database.query(tableSubscriptionGroupMember, orderBy: 'profile_id');
+      expect(members.map((m) => (m['profile_id'], m['kind'])), [('42', 'user'), ('flutter', 'search'), ('unfollowed', 'user')],
+          reason: 'A group must still show its accounts and saved searches after the update');
+    });
+
+    test('Should keep both members when a saved search has the id of an account', () async {
+      final database = await databaseAt(30);
+      await database.insert(tableSubscription, {'id': '42', 'screen_name': 'dev', 'name': 'Dev'});
+      await database.insert(tableSearchSubscription, {'id': '42'});
+      await database.insert(tableSubscriptionGroupMember, {'group_id': 'group', 'profile_id': '42'});
+
+      await migrate(database, 30, 31);
+
+      final kinds = (await database.query(tableSubscriptionGroupMember)).map((m) => m['kind']);
+      expect(kinds, unorderedEquals(['user', 'search']),
+          reason: 'Before the update, such a member stood for both, so the group should keep showing both');
+    });
+  });
+
+  group('Version 32', () {
+    test('Should store the followed communities', () async {
+      final database = await databaseAt(31);
+
+      await migrate(database, 31, 32);
+      await database.insert(tableCommunitySubscription, {'id': 'c1', 'name': 'Flutter'});
+
+      final rows = await database.query(tableCommunitySubscription);
+      expect(rows.single['created_at'], isNotNull, reason: 'The date a community is followed sorts the subscriptions');
+    });
+  });
+
+  group('Version 33', () {
+    test('Should store the followed lists', () async {
+      final database = await databaseAt(32);
+
+      await migrate(database, 32, 33);
+      await database.insert(tableListSubscription, {'id': 'l1', 'name': 'Flutter'});
+
+      final rows = await database.query(tableListSubscription);
+      expect(rows.single['created_at'], isNotNull, reason: 'The date a list is followed sorts the subscriptions');
+    });
+  });
 }

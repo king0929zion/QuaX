@@ -43,7 +43,7 @@ import 'package:quax/status.dart';
 import 'package:quax/tweet/conversation.dart';
 
 import '../fixture_client.dart';
-import '../community/pump_community.dart' show mockOfX;
+import '../pump_route.dart' show mockOfX;
 import '../space/recorded_spaces.dart';
 import '../tweet/pump_tweets.dart' show pumpUntilLoaded;
 import '../fixtures.dart';
@@ -132,6 +132,11 @@ Widget pushed(Widget screen, [Object? arguments]) => Navigator(
         MaterialPageRoute(builder: (_) => screen, settings: RouteSettings(arguments: arguments)),
       ],
     );
+
+/// The variables files of the recorded home timelines.
+List<String> _recordedHomeTimelines() =>
+    (Directory('test/fixtures/HomeTimeline').listSync().map((f) => f.uri.pathSegments.last.replaceAll('.json', '')).toList()
+      ..sort());
 
 /// Every tweet of the recorded home timelines, threads flattened.
 List<TweetWithCard> allHomeTweets(String vars) => Twitter.createTimelineChains(
@@ -366,7 +371,9 @@ void main() {
 
   testWidgets('08 media viewer', (tester) async {
     ignoreImageErrors();
-    final tweet = allHomeTweets('vars-2a4d9c').firstWhere((t) => t.idStr == '2114790847388823929');
+    // The first recorded post with several photos (the recordings change with each upstream refresh)
+    final tweet = _recordedHomeTimelines().expand(allHomeTweets).firstWhere(
+        (t) => (t.extendedEntities?.media ?? const []).where((m) => m.type == 'photo').length > 1);
     await pumpShotApp(
         tester,
         pushed(TweetMediaView(
@@ -398,7 +405,11 @@ void main() {
   testWidgets('10 article reader', (tester) async {
     ignoreImageErrors();
     Twitter.client = const _PendingClient();
-    final tweet = allHomeTweets('vars-447630').firstWhere((t) => t.article != null);
+    // The recorded article sits in a quoted post
+    final tweet = _recordedHomeTimelines()
+        .expand(allHomeTweets)
+        .expand((t) => [t, ?t.quotedStatusWithCard, ?t.retweetedStatusWithCard])
+        .firstWhere((t) => t.article != null);
     tweet.article =
         Article.fromGraphqlJson(sampleArticle(tweet.article!.title, tweet.article!.previewText), tweet.idStr!, 'x');
     await pumpShotApp(

@@ -15,7 +15,9 @@ import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/halftone/theme.dart';
 import 'package:quax/halftone/tokens.dart';
+import 'package:quax/ui/back_interceptors.dart';
 import 'package:quax/ui/locale_fallback.dart';
+import 'package:provider/provider.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 import '../tweet/pump_tweets.dart';
@@ -55,7 +57,10 @@ const shotLocale = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans');
 
 /// Pumps [screen] in a phone-sized view under the Halftone theme.
 Future<void> pumpShotApp(WidgetTester tester, Widget screen,
-    {Brightness brightness = Brightness.light, Map<String, dynamic> prefs = const {}, Locale locale = shotLocale}) async {
+    {Brightness brightness = Brightness.light,
+    Map<String, dynamic> prefs = const {},
+    Locale locale = shotLocale,
+    Widget Function(Widget app)? aboveApp}) async {
   VisibilityDetectorController.instance.updateInterval = Duration.zero;
   tester.view
     ..physicalSize = const Size(1080, 2340)
@@ -82,7 +87,7 @@ Future<void> pumpShotApp(WidgetTester tester, Widget screen,
       optionDisableAnimations: false,
       ...prefs,
     }),
-    child: withAppModels(RepaintBoundary(
+    child: Provider(create: (_) => BackInterceptors(), child: withAppModels((aboveApp ?? (app) => app)(RepaintBoundary(
       key: shotKey,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -97,7 +102,7 @@ Future<void> pumpShotApp(WidgetTester tester, Widget screen,
         },
         home: screen,
       ),
-    )),
+    )))),
   ));
 }
 

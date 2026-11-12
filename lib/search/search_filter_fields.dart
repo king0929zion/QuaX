@@ -48,7 +48,7 @@ class _FilterTextFieldState extends State<FilterTextField> {
     return TextField(
       controller: _controller,
       keyboardType: widget.keyboardType,
-      decoration: InputDecoration(labelText: widget.label, border: const OutlineInputBorder()),
+      decoration: InputDecoration(labelText: widget.label, border: const OutlineInputBorder(borderRadius: BorderRadius.zero)),
       onChanged: widget.onChanged,
     );
   }
@@ -107,7 +107,7 @@ class _AccountsFieldState extends State<AccountsField> {
         // An empty field shows its label in place of the hint, as a plain text field does
         final labelInside = widget.accounts.isEmpty && _controller.text.isEmpty && !_focusNode.hasFocus;
         return InputDecorator(
-          decoration: InputDecoration(labelText: widget.label, border: const OutlineInputBorder()),
+          decoration: InputDecoration(labelText: widget.label, border: const OutlineInputBorder(borderRadius: BorderRadius.zero)),
           isFocused: _focusNode.hasFocus,
           isEmpty: labelInside,
           child: Wrap(
@@ -171,9 +171,9 @@ class FilterDateField extends StatelessWidget {
         isEmpty: date == null,
         decoration: InputDecoration(
           labelText: label,
-          border: const OutlineInputBorder(),
+          border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
           suffixIcon: date == null
-              ? const HalftoneIcon(Icons.calendar_today)
+              ? const Center(widthFactor: 1, heightFactor: 1, child: HalftoneIcon(Icons.calendar_today))
               : IconButton(
                   icon: HalftoneIcon(Icons.clear, semanticLabel: L10n.of(context).clear), onPressed: () => onChanged(null)),
         ),

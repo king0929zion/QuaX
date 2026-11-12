@@ -12,8 +12,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   SettingsData full() => SettingsData(
         settings: {'theme.mode': 'dark'},
-        searchSubscriptions: [SearchSubscription(id: '#flutter', createdAt: DateTime(2026, 9, 4, 9))],
-        userSubscriptions: [
+        subscriptions: [
+          SearchSubscription(id: '#flutter', createdAt: DateTime(2026, 9, 4, 9)),
+          CommunitySubscription(id: 'c1', name: 'Flutter', bannerUrl: null, createdAt: DateTime(2026, 9, 4, 9)),
+          ListSubscription(id: 'l1', name: 'Dart', bannerUrl: null, createdAt: DateTime(2026, 9, 4, 9)),
           UserSubscription(
               id: '1',
               screenName: 'dogs',
@@ -32,7 +34,7 @@ void main() {
               numberOfMembers: 1,
               createdAt: DateTime(2026, 9, 4, 9))
         ],
-        subscriptionGroupMembers: [SubscriptionGroupMember(group: 'g1', profile: '1')],
+        subscriptionGroupMembers: [SubscriptionGroupMember(group: 'g1', profile: '1', kind: 'user')],
         tweets: [SavedTweet(id: 't1', user: 'dogs', content: '{}', folderId: 'f1')],
         savedTweetFolders: [
           SavedTweetFolder(id: 'f1', name: 'Reading', position: 2, createdAt: DateTime(2026, 9, 4, 9))
@@ -56,10 +58,17 @@ void main() {
       expect(restored.settings, {'theme.mode': 'dark'},
           reason: 'The settings go straight back into PrefService, so they should survive. '
               'Losing them resets every choice the user made');
-      expect(onlyRow(restored.searchSubscriptions, 'search subscription').id, '#flutter',
+      expect(onlyRow(restored.subscriptions?.whereType<SearchSubscription>().toList(), 'search subscription').id,
+          '#flutter',
           reason: 'Search subscriptions and user subscriptions are two different tables, and both '
               'should come back');
-      final subscription = onlyRow(restored.userSubscriptions, 'user subscription');
+      expect(
+          onlyRow(restored.subscriptions?.whereType<CommunitySubscription>().toList(), 'community subscription').name,
+          'Flutter',
+          reason: 'The followed communities should come back, with the name the subscriptions page shows');
+      expect(onlyRow(restored.subscriptions?.whereType<ListSubscription>().toList(), 'list subscription').name, 'Dart',
+          reason: 'The followed lists should come back, with the name the subscriptions page shows');
+      final subscription = onlyRow(restored.subscriptions?.whereType<UserSubscription>().toList(), 'user subscription');
       expect(subscription.screenName, 'dogs',
           reason: 'The feed searches with this name, so it should survive. Without it the account '
               'comes back with no tweets');
@@ -98,12 +107,31 @@ void main() {
               'user out');
     });
 
+    test('Should write the subscriptions under the names older versions read', () {
+      final exported = full().toJson();
+
+      expect(exported.keys, containsAll(['subscriptions', 'searchSubscriptions']),
+          reason: 'A backup made now should still bring the accounts and the searches into an older version');
+    });
+
     test('Should read a backup made by an older build with no accounts section', () {
       final old = full().toJson()..remove('accounts');
 
       expect(SettingsData.fromJson(jsonDecode(jsonEncode(old))).accounts, isNull,
           reason: 'Backups made before multi account support have no accounts key, and should '
               'still import instead of throwing');
+    });
+
+    test('Should keep the saved searches of the groups of a backup made before members had a kind', () {
+      final members = membersWithKinds([
+        SubscriptionGroupMember(group: 'g1', profile: '42', kind: ''),
+        SubscriptionGroupMember(group: 'g1', profile: 'flutter', kind: ''),
+      ], [
+        SearchSubscription(id: 'flutter', createdAt: DateTime(2026))
+      ]);
+
+      expect(members.map((m) => (m.profile, m.kind)), [('42', 'user'), ('flutter', 'search')],
+          reason: 'A member with the id of a saved search of the backup is that search, the others are accounts');
     });
 
     test('Should leave the group member count out of the backup', () {
@@ -131,7 +159,7 @@ void main() {
       final restored = SettingsData.fromJson(jsonDecode(jsonEncode(backup)));
 
       await prefs.fromMap(restored.settings!);
-      final home = HomeModel(prefs, GroupsModel(prefs)..update(restored.subscriptionGroups!));
+      final home = HomeModel(prefs, GroupsModel()..update(restored.subscriptionGroups!));
       await home.loadPages();
 
       expect(home.state.where((page) => page.selected).map((page) => page.id), ['group-g1', 'feed', 'saved'],

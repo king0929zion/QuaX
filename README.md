@@ -5,7 +5,7 @@
 
 ## 这是什么
 
-- **上游**：QuaX 4.21.1（`com.teskann.quax`；已合入 v4.21.0 的 Spaces 支持与 Grok 广告修复、v4.21.1 的 sign module 修复），作者与贡献者见下方原 README 与 `LICENSE`。本版本保留原 MIT `LICENSE` 文件与全部版权署名，未删改任何上游许可文本。
+- **上游**：QuaX 4.23.0（`com.teskann.quax`；已合入 v4.21.0 的 Spaces 支持与 Grok 广告修复、v4.21.1 的 sign module 修复、v4.22.0 的订阅页与分组编辑器重做及社区关注、v4.23.0 的 X 列表与 Spaces 录音下载），作者与贡献者见下方原 README 与 `LICENSE`。本版本保留原 MIT `LICENSE` 文件与全部版权署名，未删改任何上游许可文本。
 - **本版改动**：新增 `lib/halftone/`（设计令牌、主题、动效、组件、线性图标），并将主框架、时间线、推文行与详情、资料页、搜索/趋势、已保存、订阅、设置、媒体查看、Articles 阅读、登录/账号、首次引导等页面改为 Halftone 风格。测试（含 `test/halftone/` 截图测试）全部通过。
 - **独立安装**：applicationId 改为 `com.teskann.quax.halftone`，应用名 “QuaX Halftone”，可与原版 QuaX 并存；签名配置通过环境变量 `QUAX_KEYSTORE_PROPERTIES` 指向仓库外的 properties 文件（仓库内不含任何密钥库）。
 - **不含其他项目代码**：本仓库只包含 QuaX 上游代码与本次 Halftone 重绘代码，不包含 “To 收藏夹（ToFavorites）” 或任何其他项目的代码、资源与签名文件。
@@ -39,6 +39,15 @@
 ## Spaces（v4.21 合并）
 
 上游 v4.21.0 新增的 Spaces（语音空间）界面按 Halftone 改写：推文中的 Space 卡片为发丝线方框 + 顶部 2px 墨线（直播时为红色），mono 小标签 “SPACE”、方形头像、方形“主持人”框、直角收听按钮（直播红色 / 录音墨色 / 无录音灰色）；Space 页使用 `HalftoneAppBar`、Archivo 大标题 + 2px 墨线、mono 状态行（直播为红色方块而非圆点）、`HalftoneSection` 分组标题；播放器为直角墨色播放键、细轨道直角滑块、mono 时间与倍速。图标均映射到 Lucide（audio-lines、mic、mic-off、calendar-clock、undo-dot/redo-dot 等）。
+
+## 订阅页、分组编辑器、X 列表与 Spaces 下载（v4.22 / v4.23 合并）
+
+- 订阅页（v4.22.0 重做）：顶部为 Halftone 大标题 + mono 计数（“N 订阅”），右上角搜索 / 导入 / 设置为 Lucide 图标；“分组”“关注”两段以 2px 墨线 + 大写 mono 标签开头；分组网格为直角平面方块，带分组颜色的 3px 顶条、Lucide 图标与名称，“新建分组”为发丝框 + 红色加号；订阅行为发丝线分隔的平面行（方形头像、Archivo 名称、mono 账号/类型、方形分组标签）；类型筛选为 `HalftoneChip`（选中为墨色平面）；排序为 mono 当前值 + 红色箭头；多选时顶栏变为墨色平面 + 红色底线，选中行为按压色平面 + 左侧红色竖线、头像换成红色方块对勾。
+- 分组编辑器（v4.22.0 新增）：直角“颜色和图标”按钮（墨框 + 右下墨色小方块铅笔）、方形名称输入框、`HalftoneSection` 分组（“在分组中”/“其他订阅”）、直角复选框行；颜色与图标面板为 Halftone 底部面板（`HalftoneSheetHeader`），色块为方形（分组色底条 + 选中墨框），图标格为方形；完整图标选择器也改为直角墨框。分组颜色在 Halftone 中只作淡色平面 + 可读的深/浅色字形，不再走 Material You 取色。
+- 加入分组面板：Halftone 面板标题 + 大写 mono 摘要，方形分组色块，底部发丝线上“新建分组”（红色）与墨色“完成”。
+- X 列表（v4.23.0 新增）与社区：共用横幅页头——有图时为图片，无图时为 Halftone 横幅（墨色平面 + 红色圆 + 发丝线）；返回键在纸色方块上，横幅滚走后标题与发丝线出现；名称为 Archivo 26 + 2px 墨线，成员/关注者计数数字为 mono（可点时为红色），头像串为方形；搜索新增的“列表”页签与列表行为方形横幅缩略 + mono 计数。
+- Spaces 录音下载（v4.23.0 新增）：Space 页顶栏的 Lucide 下载键；下载中显示为 2px 红色方头圆环 + mono 百分比数字。
+- 新图标映射（生成脚本 gen.py，共 173 个字形）：arrow_downward→arrow-down、swap_vert→arrow-up-down、inbox_outlined→inbox、input→import、list_alt→list、playlist_add/remove→list-plus/list-minus、group_remove/person_remove_outlined→user-minus、visibility_off_outlined→eye-off，以及分组快捷图标 memory→cpu、sports_soccer→volleyball、photo_camera→camera、science→flask-conical、music_note→eighth-note、sports_esports→gamepad-2、restaurant→utensils。
 
 ## 构建
 

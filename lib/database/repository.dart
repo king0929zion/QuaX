@@ -17,6 +17,8 @@ const String tableSavedTweet = 'saved_tweet';
 const String tableSavedTweetFolder = 'saved_tweet_folder';
 const String tableLikedTweet = 'liked_tweet';
 const String tableSearchSubscription = 'search_subscription';
+const String tableCommunitySubscription = 'community_subscription';
+const String tableListSubscription = 'list_subscription';
 const String tableSearchSubscriptionGroupMember = 'search_subscription_group_member';
 const String tableSubscription = 'subscription';
 const String tableSubscriptionGroup = 'subscription_group';
@@ -26,7 +28,7 @@ const String tableAccounts = 'accounts';
 
 const String tableInstalledVersion = 'installed_version';
 
-const int databaseVersion = 30;
+const int databaseVersion = 33;
 
 class Repository {
   static final log = Logger('Repository');
@@ -291,6 +293,29 @@ class Repository {
         SqlMigration('DROP TABLE ${tableFeedGroupChunk}_old'),
         SqlMigration('DROP TABLE IF EXISTS $tableFeedGroupCursor'),
         SqlMigration('ALTER TABLE $tableSubscriptionGroup ADD COLUMN feed_position VARCHAR DEFAULT NULL'),
+      ],
+      31: [
+        // A group member is a kind of subscription and its id, as ids of different kinds may be equal
+        SqlMigration('ALTER TABLE $tableSubscriptionGroupMember RENAME TO ${tableSubscriptionGroupMember}_old'),
+        SqlMigration(
+            'CREATE TABLE $tableSubscriptionGroupMember (group_id VARCHAR, profile_id VARCHAR, kind VARCHAR NOT NULL DEFAULT \'user\', CONSTRAINT pk_$tableSubscriptionGroupMember PRIMARY KEY (group_id, kind, profile_id))'),
+        SqlMigration(
+            "INSERT INTO $tableSubscriptionGroupMember (group_id, profile_id, kind) SELECT group_id, profile_id, 'user' FROM ${tableSubscriptionGroupMember}_old WHERE profile_id IN (SELECT id FROM $tableSubscription) OR profile_id NOT IN (SELECT id FROM $tableSearchSubscription)"),
+        SqlMigration(
+            "INSERT INTO $tableSubscriptionGroupMember (group_id, profile_id, kind) SELECT group_id, profile_id, 'search' FROM ${tableSubscriptionGroupMember}_old WHERE profile_id IN (SELECT id FROM $tableSearchSubscription)"),
+        SqlMigration('DROP TABLE ${tableSubscriptionGroupMember}_old'),
+        // Search members have always been stored with the others: this table stayed empty
+        SqlMigration('DROP TABLE IF EXISTS $tableSearchSubscriptionGroupMember'),
+      ],
+      32: [
+        SqlMigration(
+            'CREATE TABLE $tableCommunitySubscription (id VARCHAR PRIMARY KEY, name VARCHAR NOT NULL, banner_url VARCHAR, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)',
+            reverseSql: 'DROP TABLE $tableCommunitySubscription'),
+      ],
+      33: [
+        SqlMigration(
+            'CREATE TABLE $tableListSubscription (id VARCHAR PRIMARY KEY, name VARCHAR NOT NULL, banner_url VARCHAR, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)',
+            reverseSql: 'DROP TABLE $tableListSubscription'),
       ],
     });
   }

@@ -6,6 +6,7 @@ import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:quax/group/feed_scroll_controller.dart';
 import 'package:quax/constants.dart';
+import 'package:quax/ui/back_interceptors.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/group/group_screen.dart';
 import 'package:quax/halftone/icons.dart';
@@ -32,7 +33,7 @@ class NavigationPage {
 
 final List<NavigationPage> defaultHomePages = [
   NavigationPage('feed', (c) => L10n.of(c).home, const HIcon(HIcons.home), const HIcon(HIcons.home, strokeWidth: 2.1)),
-  NavigationPage('subscriptions', (c) => L10n.of(c).subscriptions, const HIcon(HIcons.people),
+  NavigationPage(subscriptionsPageId, (c) => L10n.of(c).subscriptions, const HIcon(HIcons.people),
       const HIcon(HIcons.people, strokeWidth: 2.1)),
   NavigationPage('trending', (c) => L10n.of(c).search, const HIcon(HIcons.search),
       const HIcon(HIcons.search, strokeWidth: 2.1)),
@@ -122,7 +123,7 @@ class _HomeScreenState extends State<_HomeScreen> {
                     id: '-1',
                     name: L10n.current.feed,
                   );
-                case 'subscriptions':
+                case subscriptionsPageId:
                   return SubscriptionsScreen(
                     scrollController: scrollControllers[index]!,
                   );
@@ -177,9 +178,14 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
   @override
   void initState() {
     super.initState();
-    _currentPage = widget.initialPage;
+    _showPage(widget.initialPage);
     _pageController = PageController(initialPage: widget.initialPage);
     _fitControllersToPages();
+  }
+
+  void _showPage(int index) {
+    _currentPage = index;
+    context.read<BackInterceptors>().shownPage = widget.pages[index].id;
   }
 
   void _fitControllersToPages() {
@@ -227,9 +233,7 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
       _fade.forward(from: 0);
     }
     // A PageView that just got more pages reports a wrong page after the jump
-    setState(() {
-      _currentPage = index;
-    });
+    setState(() => _showPage(index));
   }
 
   Widget _drawer(BuildContext context) {
@@ -281,9 +285,7 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
           child: PageView(
             controller: _pageController,
             onPageChanged: (page) {
-              setState(() {
-                _currentPage = page;
-              });
+              setState(() => _showPage(page));
             },
             children: widget.builder(_scrollControllers, _focusNodes),
           ),

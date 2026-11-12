@@ -9,10 +9,11 @@ import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/halftone/tokens.dart';
-import 'package:quax/group/group_model.dart';
+import 'package:quax/subscriptions/add_to_groups_sheet.dart';
+import 'package:quax/subscriptions/subscription_display.dart';
+import 'package:quax/subscriptions/subscription_kind.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/subscriptions/users_model.dart';
-import 'package:multi_select_flutter/multi_select_flutter.dart';
 import 'package:provider/provider.dart';
 
 Widget _createUserAvatar(String? uri, double size) {
@@ -98,7 +99,7 @@ class UserTile extends StatelessWidget {
       ),
       subtitle: Text('@${user.screenName}',
           maxLines: 1, overflow: TextOverflow.ellipsis, style: HalftoneType.mono(h.mute, size: 11.5)),
-      trailing: FollowButton(user: user),
+      trailing: FollowButton(subscription: user),
       onTap: () {
         Navigator.pushNamed(context, routeProfile, arguments: ProfileScreenArguments(user.id, user.screenName, null));
       },
@@ -106,57 +107,11 @@ class UserTile extends StatelessWidget {
   }
 }
 
-class FollowButtonSelectGroupDialog extends StatefulWidget {
-  final Subscription user;
-  final bool followed;
-  final List<String> groupsForUser;
-
-  const FollowButtonSelectGroupDialog(
-      {super.key, required this.user, required this.followed, required this.groupsForUser});
-
-  @override
-  State<FollowButtonSelectGroupDialog> createState() => _FollowButtonSelectGroupDialogState();
-}
-
-class _FollowButtonSelectGroupDialogState extends State<FollowButtonSelectGroupDialog> {
-  @override
-  Widget build(BuildContext context) {
-    var groupModel = context.read<GroupsModel>();
-    var subscriptionsModel = context.read<SubscriptionsModel>();
-
-    var color = Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black54;
-
-    return MultiSelectDialog(
-      title: Text(L10n.of(context).select),
-      searchHint: L10n.of(context).search,
-      confirmText: Text(L10n.of(context).ok),
-      cancelText: Text(L10n.of(context).cancel),
-      searchIcon: HalftoneIcon(Icons.search, color: color),
-      closeSearchIcon: HalftoneIcon(Icons.close, color: color),
-      itemsTextStyle: Theme.of(context).textTheme.bodyLarge,
-      selectedColor: Theme.of(context).colorScheme.secondary,
-      unselectedColor: color,
-      selectedItemsTextStyle: Theme.of(context).textTheme.bodyLarge,
-      items: groupModel.state.map((e) => MultiSelectItem(e.id, e.name)).toList(),
-      initialValue: widget.groupsForUser,
-      onConfirm: (List<String> memberships) async {
-        // If we're not currently following the user, follow them first
-        if (widget.followed == false) {
-          await subscriptionsModel.toggleSubscribe(widget.user, widget.followed);
-        }
-
-        // Then add them to all the selected groups
-        await groupModel.saveUserGroupMembership(widget.user.id, memberships);
-      },
-    );
-  }
-}
-
 class FollowButton extends StatelessWidget {
-  final Subscription user;
+  final Subscription subscription;
   final Color? color;
 
-  const FollowButton({super.key, required this.user, this.color});
+  const FollowButton({super.key, required this.subscription, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -165,13 +120,18 @@ class FollowButton extends StatelessWidget {
     return ScopedBuilder<SubscriptionsModel, List<Subscription>>(
       store: model,
       onState: (_, state) {
-        var followed = state.any((element) => element.id == user.id);
-        var inFeed = followed ? state.any((element) => element.id == user.id && element.inFeed) : false;
+        var ref = SubscriptionRef.of(subscription);
+        var kind = ref.kind;
+        var followed = state.where((element) => SubscriptionRef.of(element) == ref).firstOrNull;
+        var inFeed = followed?.inFeed ?? false;
+        var hidden = followed != null && kind.canHideFromMainFeed && !inFeed;
 
-        var icon = followed
-            ? (inFeed ? HalftoneIcon(Icons.person_remove, color: color) : HalftoneIcon(Icons.visibility_off, color: color))
-            : HalftoneIcon(Icons.person_add, color: Halftone.of(context).accent);
-        var text = followed ? L10n.of(context).unsubscribe : L10n.of(context).subscribe;
+        var icon = followed == null
+            ? HalftoneIcon(kind.followIcon, color: color ?? Halftone.of(context).accent)
+            : (hidden
+                ? HalftoneIcon(Icons.visibility_off, color: color)
+                : HalftoneIcon(kind.unfollowIcon, color: color));
+        var text = followed != null ? L10n.of(context).unsubscribe : L10n.of(context).subscribe;
 
         return PopupMenuButton<String>(
           icon: icon,
@@ -179,9 +139,9 @@ class FollowButton extends StatelessWidget {
             PopupMenuItem(value: 'toggle_subscribe', child: Text(text)),
             PopupMenuItem(
               value: 'add_to_group',
-              child: Text(L10n.of(context).add_to_group),
+              child: Text(L10n.of(context).add_to_groups),
             ),
-            if (followed)
+            if (followed != null && kind.canHideFromMainFeed)
               PopupMenuItem(
                 value: 'toggle_in_main_feed',
                 child: Text(inFeed ? L10n.of(context).hide_from_main_feed : L10n.of(context).show_in_main_feed),
@@ -190,23 +150,16 @@ class FollowButton extends StatelessWidget {
           onSelected: (value) async {
             switch (value) {
               case 'add_to_group':
-                var groups = await context.read<GroupsModel>().listGroupsForUser(user.id);
-                if (context.mounted) {
-                  showDialog(
-                      context: context,
-                      builder: (_) => FollowButtonSelectGroupDialog(
-                            user: user,
-                            followed: followed,
-                            groupsForUser: groups,
-                          ));
+                if (followed == null) {
+                  await model.subscribe(subscription);
                 }
-                break;
+                if (context.mounted) {
+                  await showGroupsSheet(context, [subscription], onDone: () {});
+                }
               case 'toggle_subscribe':
-                await model.toggleSubscribe(user, followed);
-                break;
+                await (followed != null ? model.unsubscribe([followed]) : model.subscribe(subscription));
               case 'toggle_in_main_feed':
-                await model.toggleInFeed(user, inFeed);
-                break;
+                await model.setShownInMainFeed([subscription], shown: !inFeed);
             }
           },
         );

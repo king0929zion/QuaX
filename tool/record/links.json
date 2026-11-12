@@ -430,6 +430,12 @@
       "unstable": true
     },
     {
+      "url": "https://x.com/i/communities/1472249315724771329",
+      "tab": 2,
+      "description": "Latest posts of a community, as a group feed loads them",
+      "unstable": true
+    },
+    {
       "url": "https://x.com/i/communities/1472249315724771329/members",
       "description": "Members of a community, over several pages",
       "unstable": true
@@ -452,6 +458,36 @@
     {
       "url": "https://x.com/search?q=x.com%2Fi%2Fspaces&src=typed_query",
       "description": "Posts sharing X Spaces, live, ended with or without a recording, and scheduled, each Space loaded with AudioSpaceById",
+      "unstable": true
+    },
+    {
+      "url": "https://x.com/search?q=flutter&src=typed_query&f=list",
+      "description": "Lists found by a search, over several pages",
+      "unstable": true
+    },
+    {
+      "url": "https://x.com/i/lists/1273859202318864390",
+      "description": "List page: header with banner, owner and counts, then its latest posts",
+      "unstable": true
+    },
+    {
+      "url": "https://x.com/i/lists/1273859202318864390/members",
+      "description": "Members of a list, over several pages",
+      "unstable": true
+    },
+    {
+      "url": "https://x.com/i/lists/1273859202318864390/followers",
+      "description": "Followers of a list, over several pages",
+      "unstable": true
+    },
+    {
+      "url": "https://x.com/search?q=list%3A1273859202318864390%20-filter%3Areplies%20-filter%3Aretweets&src=typed_query&f=live",
+      "description": "Latest posts of a list, without replies and reposts, as a group feed asks for a followed list",
+      "unstable": true
+    },
+    {
+      "url": "https://x.com/search?q=list%3A1273859202318864390%20include%3Anativeretweets&src=typed_query&f=live",
+      "description": "Latest posts of a list with replies and reposts, as a group feed asks for a followed list",
       "unstable": true
     }
   ],

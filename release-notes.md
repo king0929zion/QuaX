@@ -1,8 +1,12 @@
-## QuaX v4.21.1
+## QuaX v4.23.0
 
-What's new in QuaX v4.21.1:
-  - Mentions, hashtags and links take the theme color right after a restart or a theme change (fixed #335) <sup>[[view modified code]](https://github.com/teskann/quax/commit/038635b5bd55bcf0e0f33289d73040e126258678)</sup>
-  - Fixed "couldn't find the sign module importer" errors because of changes on X side. Implemented a more robust solution that should avoid recurring failures (Fixed #348) <sup>[[view modified code]](https://github.com/teskann/quax/commit/6bfe9d857f6323ddb075287c36b848247eb19f99)</sup>
+What's new in QuaX v4.23.0:
+  - Posts show their own time after a feed refresh (fixed #368) <sup>[[view modified code]](https://github.com/teskann/quax/commit/b48d4160a94c364f506e13a042b470c8ef6b42a1)</sup>
+  - Added support for X lists (fixed #360) <sup>[[view modified code]](https://github.com/teskann/quax/commit/2d5030315eb9dc36840155f8d66abef7cd76e2d5)</sup>
+  - Fixed some reposts shown as normal posts <sup>[[view modified code]](https://github.com/teskann/quax/commit/8863c71c82908573be865efebef8cbfbebd8ba64)</sup>
+  - You can now subscribe to a list (fixed #372) <sup>[[view modified code]](https://github.com/teskann/quax/commit/4a8604f75149bdd80fdee0fa580594a1594ae846)</sup>
+  - Long press on a link copies it (fixed #376) <sup>[[view modified code]](https://github.com/teskann/quax/commit/c02b451f96c5a3896533057314b91911763bf649)</sup>
+  - Recorded spaces can now be downloaded <sup>[[view modified code]](https://github.com/teskann/quax/commit/bb5d1f063f0aeedf266ef773a2d3f7d9fb98ede6)</sup>
 
 
 ---

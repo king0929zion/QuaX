@@ -13,6 +13,7 @@ import 'package:quax/client/client_regular_account.dart';
 import 'package:quax/client/client_unauthenticated.dart';
 import 'package:quax/client/rate_limit_tracker.dart';
 import 'package:quax/community/community.dart';
+import 'package:quax/lists/x_list.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
@@ -199,7 +200,7 @@ class Twitter {
     "longform_notetweets_consumption_enabled": true,
     "longform_notetweets_inline_media_enabled": false,
     "longform_notetweets_rich_text_read_enabled": true,
-    "post_ctas_fetch_enabled": false,
+    "post_ctas_fetch_enabled": true,
     "premium_content_api_read_enabled": false,
     "profile_label_improvements_pcf_label_in_post_enabled": true,
     "responsive_web_edit_tweet_api_enabled": true,
@@ -229,6 +230,7 @@ class Twitter {
     "tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled": true,
     "verified_phone_label_enabled": false,
     "view_counts_everywhere_api_enabled": true,
+    "x_elections_post_context_enabled": true,
   };
 
   static const Map<String, bool> _profileFeatures = {
@@ -324,7 +326,7 @@ class Twitter {
         userId,
         count,
         cursor: cursor,
-        queryId: 'nxiL6UwEf7B1K1JNGPx-Jw',
+        queryId: 'eDqlbOS46zda8jDT8dEQ_Q',
         operation: 'Following',
       );
 
@@ -333,7 +335,7 @@ class Twitter {
         userId,
         count,
         cursor: cursor,
-        queryId: 'KLLQR3852iPAj8J32VMdXQ',
+        queryId: 'Xe3y9_ndZ9-RtWz8zd_wpg',
         operation: 'Followers',
       );
 
@@ -486,15 +488,16 @@ class Twitter {
         // TODO: Use as the "next page" cursor
       }
 
-      final conversation = RegExp(r'^profile-(originals-)?conversation-').firstMatch(entryId);
+      // The threads of a profile, and those of a list: a post of a member with the posts around it
+      final conversation = RegExp(r'^(profile-(originals-)?|list-)conversation-').firstMatch(entryId);
       if (conversation != null) {
         List<TweetWithCard> tweets = [];
 
         // TODO: This is missing tombstone support
-        for (var item in entry['content']['items']) {
+        for (var item in _objects(entry['content']?['items'])) {
           var itemType = item['item']?['itemContent']?['itemType'];
           if (itemType == 'TimelineTweet') {
-            final result = item['item']['itemContent']['tweet_results']?['result'];
+            final result = item['item']?['itemContent']?['tweet_results']?['result'];
             if (result != null) {
               tweets.add(TweetWithCard.fromGraphqlJson(result));
             }
@@ -544,7 +547,7 @@ class Twitter {
     defaultParam["variables"] = json.encode(variables);
 
     var response = await _twitterApi.client.get(
-      Uri.https('x.com', '/i/api/graphql/gJoREC4Bspo4kJ0ax9C3sQ/TweetDetail', defaultParam),
+      Uri.https('x.com', '/i/api/graphql/dQDdKtt882nl-Km98FJGSQ/TweetDetail', defaultParam),
     );
 
     return parseTweetDetail(json.decode(response.body) as Map<String, dynamic>);
@@ -581,7 +584,7 @@ class Twitter {
 
   /// What the website sends for a typed search, tab by tab.
   static Uri _searchUri(String query, String product, int count, String? cursor) {
-    return Uri.https('x.com', '/i/api/graphql/f7SuGIm11eLbQs7c0K9X9w/SearchTimeline', {
+    return Uri.https('x.com', '/i/api/graphql/vLHjqbDv7TPFMBkIIO1nOA/SearchTimeline', {
       'variables': jsonEncode({
         "rawQuery": query,
         "count": count,
@@ -640,15 +643,15 @@ class Twitter {
     return Community.fromGraphql(jsonDecode(response.body) as Map<String, dynamic>) ?? (throw NotFoundException());
   }
 
-  /// The Top posts of a community, the tab the website opens on.
-  static Future<TweetStatus> getCommunityTweets(String id, {String? cursor}) async {
-    final uri = Uri.https('x.com', '/i/api/graphql/hCOraernAPut--lAHDdBtw/CommunityTweetsTimeline', {
+  static Future<TweetStatus> getCommunityTweets(String id,
+      {String? cursor, CommunityRanking ranking = CommunityRanking.top}) async {
+    final uri = Uri.https('x.com', '/i/api/graphql/bKYFeT4aNUQDMHx4gyXIoQ/CommunityTweetsTimeline', {
       'variables': jsonEncode({
         'communityId': id,
         'count': 20,
         'cursor': ?cursor,
         'displayLocation': 'Community',
-        'rankingMode': 'Relevance',
+        'rankingMode': ranking.rankingMode,
         'withCommunity': true,
       }),
       'features': jsonEncode(_timelineFeatures),
@@ -669,17 +672,18 @@ class Twitter {
     final slice = body['data']?['communityResults']?['result']?['members_slice'];
     final items = slice?['items_results'];
     return (
-      items: (items is List ? items : const [])
-          .map((item) => item is Map ? item['result'] : null)
-          .whereType<Map<String, dynamic>>()
-          // A member is opened from the handle and shown with the name
-          .where((user) => user['rest_id'] != null && user['core']?['screen_name'] != null)
-          .where((user) => user['core']?['name'] != null)
-          .map(UserWithExtra.fromNonLegacyJson)
-          .toList(growable: false),
+      items: _shownUsers((items is List ? items : const []).map((item) => item is Map ? item['result'] : null)),
       nextCursor: slice?['slice_info']?['next_cursor'] as String?,
     );
   }
+
+  /// Keeps the users that can be shown. A user needs a handle to be opened and a name to be shown.
+  static List<UserWithExtra> _shownUsers(Iterable<dynamic> results) => results
+      .whereType<Map<String, dynamic>>()
+      .where((user) => user['rest_id'] != null && user['core']?['screen_name'] != null)
+      .where((user) => user['core']?['name'] != null)
+      .map(UserWithExtra.fromNonLegacyJson)
+      .toList(growable: false);
 
   static Future<CursorPage<String, Community>> searchCommunities(String query, {String? cursor}) async {
     final uri = Uri.https('x.com', '/i/api/graphql/HKgnJbw10TZW41Na4ToaSw/CommunitiesSearchQuery', {
@@ -708,6 +712,117 @@ class Twitter {
     }
     return createUnconversationedChainsGraphql(timeline, 'tweet', [], true);
   }
+
+  static const Map<String, bool> _listFeatures = {
+    "profile_label_improvements_pcf_label_in_post_enabled": true,
+    "responsive_web_graphql_timeline_navigation_enabled": true,
+    "responsive_web_profile_redirect_enabled": true,
+    "rweb_tipjar_consumption_enabled": false,
+    "verified_phone_label_enabled": false,
+  };
+
+  static Future<XList> getList(String id) async {
+    final uri = Uri.https('x.com', '/i/api/graphql/T-YE5ZY0cd0UVtWu8AP04Q/ListByRestId', {
+      'variables': jsonEncode({'listId': id}),
+      'features': jsonEncode(_listFeatures),
+    });
+    final response = await _twitterApi.client.get(uri);
+    return XList.fromGraphql(jsonDecode(response.body) as Map<String, dynamic>) ?? (throw NotFoundException());
+  }
+
+  /// The latest posts of the members of a list.
+  static Future<TweetStatus> getListTweets(String id, {String? cursor}) async {
+    final response = await _twitterApi.client.get(_listTimelineUri('UMc_lPEeKz_WiKSY8ZT7yw/ListLatestTweetsTimeline', id, cursor));
+    return parseListTweets(jsonDecode(response.body) as Map<String, dynamic>);
+  }
+
+  static Future<CursorPage<String, UserWithExtra>> getListMembers(String id, {String? cursor}) async {
+    final response = await _twitterApi.client.get(_listTimelineUri('vgA6FHTOKJQ1rJ7iiHc0xw/ListMembers', id, cursor));
+    return parseListMembers(jsonDecode(response.body) as Map<String, dynamic>);
+  }
+
+  static Future<CursorPage<String, UserWithExtra>> getListFollowers(String id, {String? cursor}) async {
+    final response =
+        await _twitterApi.client.get(_listTimelineUri('QSCka9VX6mjOARoPtihe0Q/ListSubscribers', id, cursor));
+    return parseListFollowers(jsonDecode(response.body) as Map<String, dynamic>);
+  }
+
+  static Uri _listTimelineUri(String path, String id, String? cursor) =>
+      Uri.https('x.com', '/i/api/graphql/$path', {
+        'variables': jsonEncode({'listId': id, 'count': 20, 'cursor': ?cursor}),
+        'features': jsonEncode(_timelineFeatures),
+      });
+
+  static TweetStatus parseListTweets(Map<String, dynamic> body) {
+    final instructions = _objects(body['data']?['list']?['tweets_timeline']?['timeline']?['instructions']).toList();
+    final entries = _addedEntries(instructions);
+    return TweetStatus(
+      chains: createTweets(entries),
+      cursorBottom: _nextCursor(instructions),
+      cursorTop: null,
+    );
+  }
+
+  static CursorPage<String, UserWithExtra> parseListMembers(Map<String, dynamic> body) =>
+      _parseListUsers(body['data']?['list']?['members_timeline']);
+
+  static CursorPage<String, UserWithExtra> parseListFollowers(Map<String, dynamic> body) =>
+      _parseListUsers(body['data']?['list']?['subscribers_timeline']);
+
+  /// Reads a page of the members or of the followers of a list.
+  static CursorPage<String, UserWithExtra> _parseListUsers(dynamic timeline) {
+    final instructions = _objects(timeline?['timeline']?['instructions']).toList();
+    return (
+      items: _shownUsers(
+        _addedEntries(instructions).map((entry) => entry['content']?['itemContent']?['user_results']?['result']),
+      ),
+      nextCursor: _nextCursor(instructions),
+    );
+  }
+
+  static Future<CursorPage<String, XList>> searchLists(String query, {String? cursor}) async {
+    final response = await _twitterApi.client.get(_searchUri(query, 'Lists', 20, cursor));
+    return parseListsSearch(jsonDecode(response.body) as Map<String, dynamic>);
+  }
+
+  /// Reads the Lists tab of a search. The first page puts the lists in a module. The next pages add theirs to it.
+  static CursorPage<String, XList> parseListsSearch(Map<String, dynamic> body) {
+    final instructions =
+        _objects(body['data']?['search_by_raw_query']?['search_timeline']?['timeline']?['instructions']).toList();
+    return (
+      items: _moduleItems(instructions)
+          .map((item) => XList.fromResult(item['item']?['itemContent']?['list']))
+          .nonNulls
+          .toList(growable: false),
+      nextCursor: _nextCursor(instructions),
+    );
+  }
+
+  /// The items in the modules of a page, and the items the page adds to the modules of an earlier page.
+  static List<Map<String, dynamic>> _moduleItems(List<Map<String, dynamic>> instructions) => [
+    ..._addedEntries(instructions).expand((entry) => _objects(entry['content']?['items'])),
+    ...instructions
+        .where((instruction) => instruction['type'] == 'TimelineAddToModule')
+        .expand((instruction) => _objects(instruction['moduleItems'])),
+  ];
+
+  static List<Map<String, dynamic>> _addedEntries(dynamic instructions) => _objects(instructions)
+      .where((instruction) => instruction['type'] == 'TimelineAddEntries')
+      .expand((instruction) => _objects(instruction['entries']))
+      .toList();
+
+  /// The cursor of the next page, or null when the page is the last.
+  static String? _nextCursor(List<Map<String, dynamic>> instructions) =>
+      _endsAtBottom(instructions) ? null : _bottomCursor(_addedEntries(instructions));
+
+  /// Finds the Bottom cursor. Unlike getCursor, it does not fail when some entries have another shape.
+  static String? _bottomCursor(List<Map<String, dynamic>> entries) => entries
+      .map((entry) => entry['content'])
+      .whereType<Map<String, dynamic>>()
+      .firstWhereOrNull((content) => content['cursorType'] == 'Bottom')?['value'] as String?;
+
+  static Iterable<Map<String, dynamic>> _objects(dynamic list) =>
+      (list is List ? list : const []).whereType<Map<String, dynamic>>();
 
   static TweetStatus _createChainsFromGridModule(Map<String, dynamic> timeline) {
     var instructions = List.from(timeline['timeline']?['instructions'] ?? []);
@@ -819,7 +934,7 @@ class Twitter {
     };
 
     var response = await _twitterApi.client.get(
-      Uri.https('x.com', '/i/api/graphql/0toR0MxC06yY3Fc57GXBpA/HomeTimeline', defaultUserTweetsParam),
+      Uri.https('x.com', '/i/api/graphql/KmJCeZ__ef1fNos7tKN_fg/HomeTimeline', defaultUserTweetsParam),
     );
     var result = json.decode(response.body);
     //if this page is not first one on the profile page, dont add pinned tweet
@@ -852,13 +967,13 @@ class Twitter {
   /// The web's Media tab is split in two requests: videos (`media`) and photos.
   static ({String path, Map<String, Object> variables}) _userTimeline(String type, bool includeReplies) {
     return switch (type) {
-      "media" => (path: "/i/api/graphql/kt4pT9MO7MSCJdizksKJkA/UserVideoTimeline", variables: _mediaVariables),
-      "photos" => (path: "/i/api/graphql/kc23mh5ZZHOao1q8hzZ1LQ/UserPhotoTimeline", variables: _mediaVariables),
+      "media" => (path: "/i/api/graphql/1UmMb8X-BFHS98GG6DyRsQ/UserVideoTimeline", variables: _mediaVariables),
+      "photos" => (path: "/i/api/graphql/zk9sfrhiW8gNjQUP-hwung/UserPhotoTimeline", variables: _mediaVariables),
       _ when includeReplies => (
-          path: "/i/api/graphql/MbxTcSWPt8RWRFMwenOtyQ/UserTweetsAndReplies",
+          path: "/i/api/graphql/FmuxExUC21Xn_C2NwtX5sQ/UserTweetsAndReplies",
           variables: {..._postsVariables, "withCommunity": true},
         ),
-      _ => (path: "/i/api/graphql/GMxl7_rXoC4G0o-kiH0oLA/UserOriginalsTimeline", variables: _postsVariables),
+      _ => (path: "/i/api/graphql/ZFKu1DFS63hgrkLzR3Hsdw/UserOriginalsTimeline", variables: _postsVariables),
     };
   }
 
@@ -1209,7 +1324,8 @@ class Twitter {
     "content_disclosure_ai_generated_indicator_enabled": true,
     "responsive_web_grok_show_grok_translated_post": true,
     "responsive_web_grok_analysis_button_from_backend": true,
-    "post_ctas_fetch_enabled": false,
+    "post_ctas_fetch_enabled": true,
+    "x_elections_post_context_enabled": true,
     "rweb_cashtags_enabled": true,
     "freedom_of_speech_not_reach_fetch_enabled": true,
     "standardized_nudges_misinfo": true,
@@ -1225,7 +1341,7 @@ class Twitter {
   };
 
   static Future<Space> getSpace(String id) async {
-    final uri = Uri.https('x.com', '/i/api/graphql/Zi-Z2ucwAJGWcFmtsj4cvw/AudioSpaceById', {
+    final uri = Uri.https('x.com', '/i/api/graphql/zm3JmUpYWDXIUsf_33-ZrA/AudioSpaceById', {
       'variables': jsonEncode({'id': id, 'isMetatagsQuery': false, 'withReplays': true, 'withListeners': true}),
       'features': jsonEncode(_spaceFeatures),
     });
@@ -1346,8 +1462,11 @@ class TweetWithCard extends Tweet {
       result = _withPreviewAsLegacy(result['tweet']);
     } else if (result['tweet'] != null) {
       result = result['tweet']!;
-    } else if (result['legacy']?['retweeted_status_result']?['result'] != null) {
-      retweetedStatus = TweetWithCard.fromGraphqlJson(result['legacy']['retweeted_status_result']['result']!);
+    }
+    // X wraps some reposts too, so the reposted post is read after unwrapping
+    final reposted = result['legacy']?['retweeted_status_result']?['result'];
+    if (reposted is Map<String, dynamic>) {
+      retweetedStatus = TweetWithCard.fromGraphqlJson(reposted);
     }
 
     if (result['quoted_status_result'] != null && result['quoted_status_result']['result'] != null) {
@@ -1653,4 +1772,14 @@ class UnknownTimelineItemType with SyntheticException implements Exception {
   String toString() {
     return 'Unknown timeline item type: {type: $type, entryId: $entryId}';
   }
+}
+
+/// A tab of posts on a community page.
+enum CommunityRanking {
+  top('Relevance'),
+  latest('Recency');
+
+  const CommunityRanking(this.rankingMode);
+
+  final String rankingMode;
 }

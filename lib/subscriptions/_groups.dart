@@ -1,346 +1,213 @@
-import 'dart:convert';
-import 'package:quax/halftone/icons.dart';
-import 'package:dynamic_color/dynamic_color.dart';
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_iconpicker/Models/configuration.dart';
-import 'package:flutter_material_color_picker/flutter_material_color_picker.dart';
-import 'package:flutter_iconpicker/flutter_iconpicker.dart';
-import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
-import 'package:quax/group/group_model.dart';
 import 'package:quax/group/group_screen.dart';
-import 'package:quax/subscriptions/users_model.dart';
-import 'package:quax/user.dart';
-import 'package:provider/provider.dart';
+import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/widgets.dart';
+import 'package:quax/subscriptions/group_appearance.dart';
+import 'package:quax/subscriptions/group_editor.dart';
 
-Future openSubscriptionGroupDialog(BuildContext context, String? id, String name, String icon) {
-  return showDialog(
-      context: context,
-      builder: (context) {
-        return SubscriptionGroupEditDialog(id: id, name: name, icon: icon);
-      });
-}
+/// `.sec` of the groups: a 2px ink rule, the uppercase mono label, and the chevron that folds the grid.
+class GroupsHeader extends StatelessWidget {
+  final bool collapsed;
+  final VoidCallback onToggleCollapsed;
 
-class SubscriptionGroups extends StatefulWidget {
-  final ScrollController scrollController;
-
-  const SubscriptionGroups({super.key, required this.scrollController});
+  const GroupsHeader({super.key, required this.collapsed, required this.onToggleCollapsed});
 
   @override
-  State<SubscriptionGroups> createState() => _SubscriptionGroupsState();
-}
-
-class _SubscriptionGroupsState extends State<SubscriptionGroups> {
-  Widget _createGroupCard(
-      String id, String name, String icon, Color? color, int? numberOfMembers, void Function()? onLongPress) {
-    var title = numberOfMembers == null ? name : '$name ($numberOfMembers)';
-
-    return Card(
-      color: color?.harmonizeWith(Theme.of(context).colorScheme.primary),
-      child: InkWell(
-        onTap: () {
-          // Open page with the group's feed
-          Navigator.pushNamed(context, routeGroup, arguments: GroupScreenArguments(id: id, name: name));
-        },
-        onLongPress: onLongPress,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final h = Halftone.of(context);
+    return SectionRule(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+        child: Row(
           children: [
-            HalftoneIcon(deserializeIconData(icon), size: 24),
-            Text(title,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+            Expanded(child: SectionTitle(l10n.groups)),
+            IconButton(
+              onPressed: onToggleCollapsed,
+              tooltip: collapsed ? l10n.show_groups : l10n.hide_groups,
+              icon: AnimatedRotation(
+                turns: collapsed ? 0.5 : 0,
+                duration: Halftone.reduceMotion(context) ? Duration.zero : HalftoneDurations.color,
+                curve: kHalftoneEase,
+                child: HalftoneIcon(Icons.expand_less, size: 20, color: h.mute),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
+}
+
+/// The 2px ink rule that opens a section of the page (`.sec` with a rule).
+class SectionRule extends StatelessWidget {
+  final Widget child;
+
+  const SectionRule({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(border: Border(top: BorderSide(color: Halftone.of(context).ink, width: 2))),
+    child: child,
+  );
+}
+
+/// `.sec`: the uppercase mono label of a section. The text keeps its case for search and semantics; only its drawing
+/// is uppercase.
+class SectionTitle extends StatelessWidget {
+  final String title;
+
+  const SectionTitle(this.title, {super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ScopedBuilder<GroupsModel, List<SubscriptionGroup>>.transition(
-      store: context.read<GroupsModel>(),
-      // TODO: Error
-      onState: (_, state) {
-        return GridView.builder(
-          shrinkWrap: true,
-          controller: widget.scrollController,
-          padding: const EdgeInsets.only(top: 4),
-          gridDelegate:
-              const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 100, childAspectRatio: 20 / 15),
-          itemCount: state.length + 1,
-          itemBuilder: (context, index) {
-            var actualIndex = index;
-
-            if (actualIndex < state.length) {
-              var e = state[actualIndex];
-
-              return _createGroupCard(e.id, e.name, e.icon, e.color, e.numberOfMembers,
-                  () => openSubscriptionGroupDialog(context, e.id, e.name, e.icon));
-            }
-
-            return null;
-          },
-        );
-      },
+    final h = Halftone.of(context);
+    return Semantics(
+      header: true,
+      label: title,
+      excludeSemantics: true,
+      child: Text(title.toUpperCase(), style: HalftoneType.label(h.mute), maxLines: 1, overflow: TextOverflow.ellipsis),
     );
   }
 }
 
-class SubscriptionGroupEditDialog extends StatefulWidget {
-  final String? id;
-  final String name;
-  final String icon;
+class GroupsGrid extends StatelessWidget {
+  final List<SubscriptionGroup> groups;
 
-  const SubscriptionGroupEditDialog({super.key, required this.id, required this.name, required this.icon});
-
-  @override
-  State<SubscriptionGroupEditDialog> createState() => _SubscriptionGroupEditDialogState();
-}
-
-class _SubscriptionGroupEditDialogState extends State<SubscriptionGroupEditDialog> {
-  final GlobalKey<FormState> _formKey = GlobalKey();
-
-  SubscriptionGroupEdit? _group;
-
-  late String? id;
-  late String? name;
-  late String icon;
-  Color? color;
-  Set<String> members = <String>{};
-
-  @override
-  void initState() {
-    super.initState();
-
-    setState(() {
-      icon = widget.icon;
-    });
-
-    context.read<GroupsModel>().loadGroupEdit(widget.id).then((group) => setState(() {
-          _group = group;
-
-          id = group.id;
-          name = group.name;
-          icon = group.icon;
-          color = group.color;
-          members = group.members;
-        }));
-  }
-
-  void openDeleteSubscriptionGroupDialog(String id, String name) {
-    showDialog(
-        context: context,
-        builder: (context) {
-          return AlertDialog(
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(L10n.of(context).no),
-              ),
-              TextButton(
-                onPressed: () async {
-                  await context.read<GroupsModel>().deleteGroup(id);
-
-                  if (context.mounted) {
-                    Navigator.pop(context);
-                    Navigator.pop(context);
-                  }
-                },
-                child: Text(L10n.of(context).yes),
-              ),
-            ],
-            title: Text(L10n.of(context).are_you_sure),
-            content: Text(
-              L10n.of(context).are_you_sure_you_want_to_delete_the_subscription_group_name_of_group(name),
-            ),
-          );
-        });
-  }
+  const GroupsGrid({super.key, required this.groups});
 
   @override
   Widget build(BuildContext context) {
-    var subscriptionsModel = context.read<SubscriptionsModel>();
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 100,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+      ),
+      itemCount: groups.length + 1,
+      itemBuilder: (context, index) => index < groups.length ? GroupTile(group: groups[index]) : const _NewGroupTile(),
+    );
+  }
+}
 
-    var group = _group;
-    if (group == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
+/// Opens the feed of the group, or its editor on a long press.
+class GroupTile extends StatelessWidget {
+  final SubscriptionGroup group;
 
-    return AlertDialog(
-      actions: [
-        TextButton(
-          onPressed: id == null ? null : () => openDeleteSubscriptionGroupDialog(id!, name!),
-          child: Text(L10n.of(context).delete),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(L10n.of(context).cancel),
-        ),
-        TextButton(
-          onPressed: () async {
-            if (_formKey.currentState!.validate()) {
-              await context.read<GroupsModel>().saveGroup(id, name!, icon, color, members);
+  const GroupTile({super.key, required this.group});
 
-              if (context.mounted) {
-                Navigator.pop(context);
-              }
-            }
-          },
-          child: Text(L10n.of(context).ok),
+  @override
+  Widget build(BuildContext context) {
+    final tone = groupTone(context, group.color);
+    void edit() => openGroupEditor(context, id: group.id);
+    return Semantics(
+      customSemanticsActions: {CustomSemanticsAction(label: L10n.of(context).edit_group): edit},
+      child: _GroupGridTile(
+        icon: group.iconData,
+        label: group.name,
+        background: tone.background,
+        foreground: tone.foreground,
+        mark: group.color == null ? null : tone.foreground,
+        onTap: () => Navigator.pushNamed(
+          context,
+          routeGroup,
+          arguments: GroupScreenArguments(id: group.id, name: group.name),
         ),
-      ],
-      content: Form(
-        key: _formKey,
-        child: SizedBox(
-          width: double.maxFinite,
-          child: Column(
-            mainAxisSize: MainAxisSize.max,
+        onLongPress: edit,
+      ),
+    );
+  }
+}
+
+class _NewGroupTile extends StatelessWidget {
+  const _NewGroupTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final h = Halftone.of(context);
+    return _GroupGridTile(
+      icon: Icons.add,
+      label: L10n.of(context).new_group,
+      foreground: h.accent,
+      border: BorderSide(color: h.line),
+      onTap: () => openGroupEditor(context),
+    );
+  }
+}
+
+/// A square, flat tile: the group plane, a 3px bar of the group color on top, the Lucide icon and the name.
+class _GroupGridTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color? background;
+  final Color foreground;
+  final Color? mark;
+  final BorderSide border;
+  final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+
+  const _GroupGridTile({
+    required this.icon,
+    required this.label,
+    this.background,
+    required this.foreground,
+    this.mark,
+    this.border = BorderSide.none,
+    required this.onTap,
+    this.onLongPress,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final h = Halftone.of(context);
+    return Material(
+        color: background ?? Colors.transparent,
+        shape: Border.fromBorderSide(border),
+        clipBehavior: Clip.hardEdge,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          splashFactory: NoSplash.splashFactory,
+          highlightColor: h.press,
+          child: Stack(
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      initialValue: group.name,
-                      decoration: InputDecoration(
-                        border: const UnderlineInputBorder(),
-                        hintText: L10n.of(context).name,
+              if (mark != null) Positioned(left: 0, right: 0, top: 0, height: 3, child: ColoredBox(color: mark!)),
+              Padding(
+                padding: const EdgeInsets.all(6),
+                // With a large system font, the content shrinks so that the tile stays square
+                child: LayoutBuilder(
+                  builder: (context, box) => FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SizedBox(
+                      width: box.maxWidth,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          HalftoneIcon(icon, size: 22, color: foreground),
+                          const SizedBox(height: 6),
+                          Text(
+                            label,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: HalftoneType.body(foreground, size: 12, height: 1.2, weight: FontWeight.w600),
+                          ),
+                        ],
                       ),
-                      onChanged: (value) => setState(() {
-                        name = value;
-                      }),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return L10n.of(context).please_enter_a_name;
-                        }
-
-                        return null;
-                      },
                     ),
                   ),
-                  IconButton(
-                    icon: HalftoneIcon(Icons.palette, color: color, semanticLabel: L10n.of(context).pick_a_color),
-                    onPressed: () {
-                      showDialog(
-                          context: context,
-                          builder: (context) {
-                            var selectedColor = color;
-
-                            return AlertDialog(
-                              title: Text(L10n.of(context).pick_a_color),
-                              content: SingleChildScrollView(
-                                child: MaterialColorPicker(
-                                  selectedColor: color ?? Colors.grey,
-                                  onColorChange: (value) => setState(() {
-                                    selectedColor = value;
-                                  }),
-                                ),
-                              ),
-                              actions: <Widget>[
-                                TextButton(
-                                  child: Text(L10n.of(context).cancel),
-                                  onPressed: () {
-                                    Navigator.of(context).pop();
-                                  },
-                                ),
-                                TextButton(
-                                  child: Text(L10n.of(context).ok),
-                                  onPressed: () {
-                                    setState(() {
-                                      color = selectedColor;
-                                    });
-                                    Navigator.of(context).pop();
-                                  },
-                                ),
-                              ],
-                            );
-                          });
-                    },
-                  ),
-                  IconButton(
-                    icon: HalftoneIcon(deserializeIconData(icon), semanticLabel: L10n.of(context).pick_an_icon),
-                    onPressed: () async {
-                      var selectedIcon = await showIconPicker(
-                        context,
-                        configuration: SinglePickerConfiguration(
-                            iconPackModes: [IconPack.material],
-                            title: Text(L10n.of(context).pick_an_icon),
-                            closeChild: Text(L10n.of(context).close),
-                            searchHintText: L10n.of(context).search,
-                            noResultsText: L10n.of(context).no_results_for),
-                      );
-                      if (selectedIcon != null) {
-                        setState(() {
-                          icon = jsonEncode(serializeIcon(selectedIcon));
-                        });
-                      }
-                    },
-                  )
-                ],
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  style: TextButton.styleFrom(
-                    foregroundColor: Theme.of(context).textTheme.bodySmall?.color,
-                    textStyle: Theme.of(context).textTheme.bodySmall,
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  icon: const HalftoneIcon(Icons.checklist, size: 18),
-                  label: Text(L10n.of(context).toggle_all),
-                  onPressed: () {
-                    setState(() {
-                      if (members.isEmpty) {
-                        members = subscriptionsModel.state.map((e) => e.id).toSet();
-                      } else {
-                        members.clear();
-                      }
-                    });
-                  },
-                ),
-              ),
-              Expanded(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: subscriptionsModel.state.length,
-                  itemBuilder: (context, index) {
-                    var subscription = subscriptionsModel.state[index];
-
-                    var subtitle =
-                        subscription is SearchSubscription ? L10n.current.search_term : '@${subscription.screenName}';
-
-                    var icon = subscription is SearchSubscription
-                        ? const SizedBox(width: 48, child: HalftoneIcon(Icons.search))
-                        : UserAvatar(uri: subscription.profileImageUrlHttps);
-
-                    return CheckboxListTile(
-                      dense: true,
-                      secondary: icon,
-                      title: Text(subscription.name),
-                      subtitle: Text(subtitle),
-                      selected: members.contains(subscription.id),
-                      value: members.contains(subscription.id),
-                      onChanged: (v) => setState(() {
-                        if (v == null || v == false) {
-                          members.remove(subscription.id);
-                        } else {
-                          members.add(subscription.id);
-                        }
-                      }),
-                    );
-                  },
                 ),
               ),
             ],
           ),
         ),
-      ),
     );
   }
 }

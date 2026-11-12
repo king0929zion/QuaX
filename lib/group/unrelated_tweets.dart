@@ -1,8 +1,13 @@
 import 'package:quax/client/client.dart';
 import 'package:quax/database/entities.dart';
 
-bool feedContainsUnrelatedTweets(TweetStatus tweets, List<Subscription> subscriptions) {
-  if (subscriptions.any((subscription) => subscription is SearchSubscription)) {
+bool feedContainsUnrelatedTweets(TweetStatus tweets, List<SearchableSubscription> subscriptions) {
+  // A saved search brings tweets of any author
+  final followsOnlyAuthors = subscriptions.every((subscription) => switch (subscription) {
+        UserSubscription() => true,
+        SearchSubscription() => false,
+      });
+  if (!followsOnlyAuthors) {
     return false;
   }
   final ids = subscriptions.map((subscription) => subscription.id).toSet();
