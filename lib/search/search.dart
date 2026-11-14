@@ -1,3 +1,4 @@
+import 'package:quax/halftone/states.dart';
 import 'dart:async';
 import 'package:quax/halftone/icons.dart';
 
@@ -254,6 +255,7 @@ class _ResultsScreenState extends State<_ResultsScreen> with SingleTickerProvide
         firstPageErrorPrefix: (l10n) => l10n.unable_to_load_the_search_results,
         newPageErrorPrefix: (l10n) => l10n.unable_to_load_the_next_page_of_tweets,
         emptyMessage: L10n.of(context).no_results,
+        applyMuteFilter: false,
       );
 
   Widget _results(SearchTab tab) => switch (tab) {
@@ -335,7 +337,7 @@ class _UserSearchResultList extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScopedBuilder<SearchUsersModel, List<UserWithExtra>>.transition(
       store: store,
-      onLoading: (_) => const Center(child: CircularProgressIndicator()),
+      onLoading: (_) => HalftoneLoading.page(),
       onError: (_, error) => FullPageErrorWidget(
         error: error,
         stackTrace: null,

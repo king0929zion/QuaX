@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:quax/halftone/states.dart';
 import 'dart:math';
 
 import 'package:flutter_triple/flutter_triple.dart';
@@ -13,6 +15,12 @@ import 'package:quax/release_notes/release_notes_model.dart';
 import 'package:quax/release_notes/release_notes_card.dart';
 import 'package:quax/tweet/conversation.dart';
 import 'package:quax/tweet/top_item.dart';
+import 'package:pref/pref.dart';
+import 'package:quax/halftone/haptics.dart';
+import 'package:quax/halftone/widgets.dart';
+import 'package:quax/tweet/mute_filter.dart';
+import 'package:quax/tweet/muted_chain.dart';
+import 'package:quax/tweet/new_posts_pill.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:quax/utils/paging.dart';
 
@@ -117,6 +125,9 @@ class PaginatedTweetList extends StatefulWidget {
   final String? initialTopItem;
   final ValueChanged<String>? onTopItemChanged;
 
+  /// Folds the posts hidden by the local mute filter into one line. Off for search results, which the user asked for.
+  final bool applyMuteFilter;
+
   const PaginatedTweetList({
     super.key,
     required this.feed,
@@ -129,6 +140,7 @@ class PaginatedTweetList extends StatefulWidget {
     this.refreshOnOpen = false,
     this.initialTopItem,
     this.onTopItemChanged,
+    this.applyMuteFilter = true,
   });
 
   @override
@@ -146,6 +158,21 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
 
   /// Index of the tweet shown at the top when the feed opens.
   int _anchor = 0;
+
+  MuteFilter _mute = MuteFilter();
+
+  /// Muted chains the user chose to show anyway.
+  final Set<String> _revealed = {};
+
+  /// Posts a refresh put above the ones that were loaded, while the list is scrolled away from the top.
+  int _newPosts = 0;
+
+  /// Whether the list is far enough down, and going back up, for a way back to the top.
+  bool _offerBackToTop = false;
+  bool _awayFromTop = false;
+  double _lastPixels = 0;
+  double _upDistance = 0;
+  ScrollPosition? _position;
 
   PagingController<int, TweetChain> get _controller => widget.feed.controller;
 
@@ -173,6 +200,7 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _mute = widget.applyMuteFilter ? MuteFilter.fromPrefs(PrefService.of(context)) : MuteFilter();
     final scrollController = _readOrNull<FeedScrollController>();
     if (!identical(scrollController, _scrollController)) {
       _scrollController?.unregister(_moveAnchorToTop);
@@ -263,12 +291,66 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
     await _refreshKey.currentState?.show();
   }
 
-  Widget _buildChain(BuildContext context, TweetChain chain) => TweetConversation(
-        id: chain.id,
-        tweets: chain.tweets,
-        username: widget.username,
-        isPinned: chain.isPinned,
-      );
+  Widget _buildChain(BuildContext context, TweetChain chain) {
+    final muted = _revealed.contains(chain.id) ? null : _mute.matchChain(chain);
+    if (muted != null) {
+      return MutedChainRow(
+          key: ValueKey('muted-${chain.id}'),
+          reason: muted.reason,
+          onShow: () => setState(() => _revealed.add(chain.id)));
+    }
+    return TweetConversation(
+      id: chain.id,
+      tweets: chain.tweets,
+      username: widget.username,
+      isPinned: chain.isPinned,
+    );
+  }
+
+  bool _onScrollUpdate(ScrollUpdateNotification notification) {
+    if (notification.depth != 0) return false;
+    final metrics = notification.metrics;
+    _position ??= notification.context == null ? null : Scrollable.maybeOf(notification.context!)?.position;
+    final fromTop = metrics.pixels - metrics.minScrollExtent;
+    final delta = metrics.pixels - _lastPixels;
+    _lastPixels = metrics.pixels;
+    _upDistance = delta < 0 ? _upDistance - delta : 0;
+    final away = fromTop > 24;
+    // Back to the top is offered after going up a little, once more than two screens down
+    final offer = fromTop > metrics.viewportDimension * 2 && _upDistance > 48;
+    final keepOffer = _offerBackToTop && delta <= 0 && fromTop > metrics.viewportDimension;
+    final newPosts = away ? _newPosts : 0;
+    if (away != _awayFromTop || (offer || keepOffer) != _offerBackToTop || newPosts != _newPosts) {
+      setState(() {
+        _awayFromTop = away;
+        _offerBackToTop = offer || keepOffer;
+        _newPosts = newPosts;
+      });
+    }
+    return false;
+  }
+
+  Future<void> _backToTop() async {
+    final reduce = Halftone.reduceMotion(context);
+    unawaited(HalftoneHaptics.selection());
+    setState(() {
+      _newPosts = 0;
+      _offerBackToTop = false;
+    });
+    final controller = _scrollController;
+    if (controller != null && controller.hasClients) {
+      await controller.scrollToTop(animate: !reduce);
+      return;
+    }
+    await _moveAnchorToTop();
+    final position = _position;
+    if (position == null || !position.hasPixels) return;
+    if (reduce) {
+      position.jumpTo(position.minScrollExtent);
+    } else {
+      await position.animateTo(position.minScrollExtent, duration: HalftoneDurations.page * 2, curve: kHalftoneEase);
+    }
+  }
 
   /// Soft refresh used by the pull-to-refresh gesture. Runs the caller's
   /// [onRefresh] side effects, then reloads the first page while keeping the
@@ -302,6 +384,15 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
   }
 
   Future<void> _onRefreshTriggered() async {
+    if (!_pendingInitialLoad) unawaited(HalftoneHaptics.light());
+    final before = widget.feed.items.map((chain) => chain.id).toSet();
+    await _refreshFeed();
+    if (!mounted || before.isEmpty) return;
+    final fresh = widget.feed.items.takeWhile((chain) => !before.contains(chain.id)).length;
+    setState(() => _newPosts = _awayFromTop ? fresh : 0);
+  }
+
+  Future<void> _refreshFeed() async {
     if (_pendingInitialLoad) {
       _pendingInitialLoad = false;
       await widget.feed.softRefresh();
@@ -321,13 +412,27 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
   Widget build(BuildContext context) {
     final list = PagingListener<int, TweetChain>(
       controller: _controller,
-      builder: (context, state, fetchNextPage) => NotificationListener<ScrollEndNotification>(
-        onNotification: _onScrollEnd,
-        child: _scrollView(state, fetchNextPage),
+      builder: (context, state, fetchNextPage) => NotificationListener<ScrollUpdateNotification>(
+        onNotification: _onScrollUpdate,
+        child: NotificationListener<ScrollEndNotification>(
+          onNotification: _onScrollEnd,
+          child: _scrollView(state, fetchNextPage),
+        ),
       ),
     );
 
-    return _wrapWithRefresh(list);
+    final showPill = _awayFromTop && (_newPosts > 0 || _offerBackToTop);
+    return Stack(children: [
+      _wrapWithRefresh(list),
+      Positioned(
+        top: 12,
+        left: 0,
+        right: 0,
+        child: Center(
+          child: NewPostsPill(visible: showPill, count: _newPosts, onTap: _backToTop),
+        ),
+      ),
+    ]);
   }
 
   Widget _scrollView(PagingState<int, TweetChain> state, NextPageCallback fetchNextPage) {
@@ -363,7 +468,7 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
         addAutomaticKeepAlives: false,
         builderDelegate: PagedChildBuilderDelegate(
           itemBuilder: (context, chain, index) => _buildChain(context, chain),
-          firstPageProgressIndicatorBuilder: (context) => const Center(child: CircularProgressIndicator()),
+          firstPageProgressIndicatorBuilder: (context) => const HalftoneTweetSkeleton(),
           firstPageErrorIndicatorBuilder: (context) => FullPageErrorWidget(
             error: pagingErrorOf(state)?.error,
             stackTrace: pagingErrorOf(state)?.stackTrace,
@@ -376,7 +481,7 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
             prefix: widget.newPageErrorPrefix,
             onRetry: fetchNextPage,
           ),
-          noItemsFoundIndicatorBuilder: (context) => Center(child: Text(widget.emptyMessage)),
+          noItemsFoundIndicatorBuilder: (context) => Center(child: HalftoneEmpty(title: widget.emptyMessage)),
         ),
       );
 }

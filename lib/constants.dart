@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 const optionDisableAnimations = 'accessibility.disable_animations';
 const optionTextScaleFactor = 'accessibility.text_scale_factor';
+const optionHaptics = 'accessibility.haptics';
 
 const optionWizardCompleted = 'option.wizard_completed';
 
@@ -66,6 +67,8 @@ const optionThemeTrueBlack = 'theme.true_black';
 const optionThemeTrueBlackTweetCards = 'theme.true_black_tweet_cards';
 const optionShowNavigationLabels = 'theme.show_navigation_labels';
 const optionUseAbsoluteTimestamp = "option.absolute_timestamp";
+const optionThemeDarkFrom = 'theme.dark_from';
+const optionThemeDarkUntil = 'theme.dark_until';
 
 const themeColors = {
   'red': Colors.red,
@@ -79,6 +82,9 @@ const themeColors = {
 
 const optionTweetsHideSensitive = 'tweets.hide_sensitive';
 const optionTweetActions = 'tweets.actions';
+const optionTweetsLineHeight = 'tweets.line_height';
+const optionMutedWords = 'mute.words';
+const optionMutedAccounts = 'mute.accounts';
 
 const optionSavedShowAllTab = 'saved.show_all_tab';
 const optionSavedShowUnfiledTab = 'saved.show_unfiled_tab';

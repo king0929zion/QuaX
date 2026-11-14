@@ -1,3 +1,4 @@
+import 'package:quax/halftone/states.dart';
 import 'package:dart_twitter_api/twitter_api.dart';
 import 'package:quax/halftone/icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,7 +41,7 @@ class _TrendsListState extends State<TrendsList> {
           );
         },
       ),
-      onLoading: (context) => const Center(child: CircularProgressIndicator()),
+      onLoading: (context) => HalftoneLoading.page(),
       onState: (context, state) {
         if (state.isEmpty) {
           // TODO: Empty state

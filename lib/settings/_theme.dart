@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quax/halftone/widgets.dart';
 import 'package:quax/halftone/icons.dart';
 import 'package:quax/halftone/settings.dart';
+import 'package:quax/halftone/schedule.dart';
+import 'package:quax/halftone/strings.dart';
 import 'package:intl/intl.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
@@ -19,6 +21,7 @@ String themeColorName(String key) => key == 'accent' ? 'Accent' : toBeginningOfS
 String themeModeLabel(BuildContext context, String? mode) => switch (mode) {
       'light' => L10n.of(context).light,
       'dark' => L10n.of(context).dark,
+      'scheduled' => HalftoneStrings.of(context).scheduled,
       _ => L10n.of(context).system,
     };
 
@@ -29,10 +32,13 @@ class SettingsThemeFragment extends StatelessWidget {
   Widget build(BuildContext context) {
     final BasePrefService prefs = PrefService.of(context);
     final l10n = L10n.of(context);
+    final hs = HalftoneStrings.of(context);
 
     return Scaffold(
       appBar: HalftoneAppBar(title: L10n.current.theme),
-      body: ListView(padding: EdgeInsets.only(bottom: 24 + MediaQuery.of(context).padding.bottom), children: [
+      body: HalftonePrefValue<String>(
+        pref: optionThemeMode,
+        builder: (context, mode) => ListView(padding: EdgeInsets.only(bottom: 24 + MediaQuery.of(context).padding.bottom), children: [
         HalftoneSettingsGroup(
           number: 1,
           rule: false,
@@ -46,8 +52,24 @@ class SettingsThemeFragment extends StatelessWidget {
                 HalftoneChoice('system', l10n.system),
                 HalftoneChoice('light', l10n.light),
                 HalftoneChoice('dark', l10n.dark),
+                HalftoneChoice('scheduled', hs.scheduled),
               ],
             ),
+            if (mode == 'scheduled') ...[
+              HalftonePrefChoice<int>(
+                glyph: HSettingIcons.darkFrom,
+                title: hs.darkFrom,
+                subtitle: hs.darkScheduleHint,
+                pref: optionThemeDarkFrom,
+                choices: [for (var i = 0; i < 24; i++) HalftoneChoice(i, scheduleHourLabel(i))],
+              ),
+              HalftonePrefChoice<int>(
+                glyph: HSettingIcons.darkUntil,
+                title: hs.darkUntil,
+                pref: optionThemeDarkUntil,
+                choices: [for (var i = 0; i < 24; i++) HalftoneChoice(i, scheduleHourLabel(i))],
+              ),
+            ],
             HalftonePrefChoice<String>(
               glyph: HSettingIcons.theme,
               title: l10n.theme,
@@ -86,6 +108,7 @@ class SettingsThemeFragment extends StatelessWidget {
           ],
         ),
       ]),
+      ),
     );
   }
 }

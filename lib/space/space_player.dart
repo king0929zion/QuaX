@@ -1,3 +1,4 @@
+import 'package:quax/halftone/states.dart';
 import 'package:better_player_plus/better_player_plus.dart'
     hide VisibilityDetector, VisibilityDetectorController, VisibilityInfo;
 import 'package:flutter_triple/flutter_triple.dart';
@@ -31,7 +32,7 @@ class SpacePlayer extends StatelessWidget {
             padding: const EdgeInsets.only(top: 16),
             child: ScopedBuilder<SpaceStreamModel, String>(
               store: model,
-              onLoading: (_) => const SizedBox(height: 96, child: Center(child: CircularProgressIndicator())),
+              onLoading: (_) => const SizedBox(height: 96, child: Center(child: HalftoneLoading())),
               onError: (context, error) => _PlaybackError(error: error, onRetry: model.load),
               onState: (_, playlist) => _SpaceAudio(playlist: playlist, live: live, autoplay: autoplay),
             ),

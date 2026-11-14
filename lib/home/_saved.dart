@@ -1,3 +1,4 @@
+import 'package:quax/halftone/states.dart';
 import 'dart:convert';
 
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
@@ -241,7 +242,7 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
         prefix: (l10n) => l10n.unable_to_load_the_tweets,
         onRetry: () => model.listSavedTweets(),
       ),
-      onLoading: (_) => const Center(child: CircularProgressIndicator()),
+      onLoading: (_) => HalftoneLoading.page(),
       onState: (_, data) {
         var filtered = _applyFilter(data);
 
@@ -268,7 +269,7 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
         prefix: (l10n) => l10n.unable_to_load_the_tweets,
         onRetry: () => model.listLikedTweets(),
       ),
-      onLoading: (_) => const Center(child: CircularProgressIndicator()),
+      onLoading: (_) => HalftoneLoading.page(),
       onState: (_, data) => RefreshIndicator(
         onRefresh: _refresh,
         child: data.isEmpty

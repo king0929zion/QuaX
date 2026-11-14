@@ -1,3 +1,4 @@
+import 'package:quax/halftone/states.dart';
 import 'dart:convert';
 import 'package:quax/halftone/icons.dart';
 
@@ -130,7 +131,7 @@ class _SavedFoldersScreenState extends State<SavedFoldersScreen> {
       ),
       body: ScopedBuilder<SavedTweetFolderModel, List<SavedTweetFolder>>(
         store: _folderModel,
-        onLoading: (_) => const Center(child: CircularProgressIndicator()),
+        onLoading: (_) => HalftoneLoading.page(),
         onState: (context, folders) {
           var tokens = orderedSavedTabs(folders, PrefService.of(context, listen: false).get(optionSavedTabOrder));
 

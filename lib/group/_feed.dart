@@ -1,3 +1,4 @@
+import 'package:quax/halftone/states.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:quax/catcher/exceptions.dart';
@@ -149,7 +150,7 @@ class _SubscriptionGroupFeedState extends State<SubscriptionGroupFeed> {
       return const Scaffold(body: EmptyGroupFeed());
     }
     if (!_ready) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(body: HalftoneLoading.page());
     }
     final keepPosition = PrefService.of(context).get<bool>(optionKeepFeedOffset) ?? false;
 

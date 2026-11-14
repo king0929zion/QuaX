@@ -92,3 +92,26 @@
   - 本地重签：apksigner 34（~/jdk21 运行 jar）`--ks quax-halftone.jks`，密码经环境变量传入不落盘；Gradle 输出 .so 已 16K 对齐且未压缩，apksigner 保持对齐（已用脚本核对 15 个 .so 偏移 %16384==0）；zipalign 34（qemu-x86_64）`-c -p 4` 通过
 - 验证：flutter analyze 无问题；全量 flutter test 1137 个全过、0 失败、0 跳过（含 4 个引导页尺寸测试与 4 张新截图测试）；APK com.teskann.quax.halftone / versionName 4.21.1 / versionCode 400001059 / minSdk 24 / targetSdk 37 / arm64-v8a+armeabi-v7a+x86_64；证书 SHA-256 58:2A:78:7F:…:99:96 与 quax-halftone.jks 一致
 - 注意：旧 v4.20.1 APK 为 debug 签名，签名不同，设备上需先卸载旧 QuaX Halftone 再装新版（数据会清空，可先在设置里导出）
+
+## 第七轮（2026-11-12）
+- 合并上游 v4.23.0（含 v4.22.0），合并提交 067639d5，共 12 个冲突已解决。
+- 订阅页、分组编辑器、X 列表/社区、搜索列表页签、Spaces 录音下载均已改成 Halftone 样式。Lucide 图标增至 173 个。
+- 4.23.0 / 400001061，使用 quax-halftone.jks 签名。flutter analyze 无问题。全量测试 1344 个全部通过。
+
+## 第八轮（2026-11-15）实用功能 + 全局打磨，4.23.0+halftone.1 / 400001062
+- 审查范围：时间线（PaginatedTweetList / 分组 / 推荐）、推文详情、资料页、搜索、订阅、设置各子页、Spaces、引导页、媒体查看器与既有截图 01–26。主要问题：全应用 17 处 Material 圆形转圈（非 Halftone）；时间线首屏无骨架、空列表是裸 Text；EmojiErrorWidget（敏感账号/无推文等整页空态）仍是 Material ElevatedButton + 大号 emoji；行内错误长文本会横向溢出；StatusCard 标题仍用 Material 字体；ScaffoldErrorWidget 用原生 AppBar；全应用几乎没有触感反馈（只有收藏夹 2 处）；HalftoneSwitch 触控区 44×40 小于 48dp；媒体查看器无长按菜单；检查更新按完整 versionName 比较，加后缀会误报。深色 token 文字对比度均 ≥4.9:1（mute 7.2、accent 6.0），发丝线 1.3:1 为设计稿原值未改。
+- 新功能（纯客户端）：
+  - 静音过滤：lib/tweet/mute_filter.dart（关键词全文/转推/引用匹配、不区分大小写；@账号、x.com 链接自动归一）；设置 → 推文 → 静音过滤（lib/settings/_mute.dart）；PaginatedTweetList 中折叠为 MutedChainRow，点开显示；`applyMuteFilter: false` 用于搜索。pref：mute.words / mute.accounts（换行分隔字符串，可随设置导出）
+  - 新推文提示 + 回到顶部：lib/tweet/new_posts_pill.dart；刷新后统计插到旧首条之上的新会话数，离开顶部时显示“↑ N 条新推文”；离顶部 >2 屏且上滑 >48px 时显示“↑ 回到顶部”；点击优先用 FeedScrollController.scrollToTop，否则滚动到 minScrollExtent（兼容 center/anchor 布局）
+  - 媒体查看器长按菜单：保存 / 分享 / 复制图片链接 / 浏览器打开（Semantics 容器 + 标签，过无障碍测试）
+  - 深色模式定时：主题模式新增 scheduled；theme.dark_from / theme.dark_until（默认 22 / 7）；lib/halftone/schedule.dart；main.dart 按下一个切换整点设 Timer 重建
+  - 正文行距：tweets.line_height（compact −0.2 / standard / relaxed +0.25），lib/tweet/text_spacing.dart，作用于时间线与详情正文
+- UI 打磨：HalftoneLoading（lib/halftone/states.dart，2px 轨道红块，减少动画时静止，读屏“加载中”）替换 17 处转圈（保留视频、按钮内与 space_card/space_screen 顶栏的小转圈，后两者有既有测试约束）；HalftoneTweetSkeleton 首屏骨架；时间线空态 HalftoneEmpty；EmojiErrorWidget 重排（发丝方框符号、Archivo 标题、Outlined/Filled 直角按钮）；InlineErrorWidget 红色图标 + mono + Flexible 防溢出；StatusCard 2px 级别色顶线 + Archivo 标题；ScaffoldErrorWidget → HalftoneAppBar；HalftoneHaptics（lib/halftone/haptics.dart，pref accessibility.haptics，默认开）用于点赞、收藏、底栏切换、开关、单选、下拉刷新、长按菜单；HalftoneSwitch 触控区 48×48
+- 文案：lib/halftone/strings.dart（HalftoneStrings，zh/ja/en，其余回退英文），不改上游 ARB
+- Lucide：gen.py 备份 gen.py.bak-v4.23，新增 arrow-up-to-line、image-down、message-square-off、user-x、vibrate、moon-star、sunset、sunrise、unfold-vertical、loader（183 个字形）
+- 版本：pubspec 4.23.0+400001062；构建用 `--build-name=4.23.0+halftone.1 --build-number=400001062`（Flutter/AGP 接受）；main.dart `upstreamVersionOf()` 去掉 +后缀再与 GitHub tag 比较
+- 测试：新增 test/tweet/mute_filter_test.dart、test/halftone/schedule_test.dart、test/halftone/halftone_round8_test.dart（截图 27–35 带断言：增删关键词、链接归一、48dp 触控、新推文计数与回顶、长按菜单、定时小时行、骨架、空态方框宽度、读屏标签）；accessibility_labels_test 抓到长按图片缺标签，已修
+- 截图：27_mute_settings、28_feed_muted、29_new_posts_pill、30_media_long_press、31_theme_scheduled、32_feed_skeleton、33_empty_state_dark、34_accessibility、35_mute_settings_dark
+- 构建：InstaBox nb，脚本 /data/work/b8.sh（analyze + build）、/data/work/test8.sh（先杀 Gradle/Kotlin 守护进程再全量测试 + 截图）；APK 分 30MB 块拉回本地，md5 校验后用 /workspace/work/qx423/sign.sh 本地签名
+- 验证（最终）：flutter analyze “No issues found”；全量 flutter test 1371 个全部通过（第七轮 1344 + 本轮 27）；APK com.teskann.quax.halftone / versionName 4.23.0+halftone.1 / versionCode 400001062 / minSdk 24 / targetSdk 37 / arm64-v8a+armeabi-v7a+x86_64；证书 SHA-256 58:2A:78:7F:…:99:96；15 个 .so 未压缩且 16K 对齐；zipalign -c -p 4 通过。签名同第七轮，可直接覆盖升级 4.23.0。
+- 未做 / 留待下轮：时间线推文“更多”菜单里一键静音该作者（需改 TweetAction 枚举与操作栏自定义）；静音过滤暂不作用于推文详情页的回复和资料页时间线；横屏/平板专用布局未做；space_card、space_screen 顶栏与视频控件仍是小圆形转圈；深色发丝线保留设计稿原值（对比 1.3:1）。

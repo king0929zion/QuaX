@@ -1,3 +1,4 @@
+import 'package:quax/halftone/states.dart';
 import 'dart:convert';
 
 import 'package:dart_twitter_api/twitter_api.dart';
@@ -42,7 +43,7 @@ class _TrendsSettingsState extends State<TrendsSettings> {
           prefix: (l10n) => l10n.unable_to_find_the_available_trend_locations,
           onRetry: () => model.loadLocations(),
         ),
-        onLoading: (_) => const Center(child: CircularProgressIndicator()),
+        onLoading: (_) => HalftoneLoading.page(),
         onState: (_, state) {
           var place = UserTrendLocations.fromJson(jsonDecode(prefs.get(optionUserTrendsLocations))).active;
 

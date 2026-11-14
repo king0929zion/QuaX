@@ -1,3 +1,4 @@
+import 'package:quax/halftone/states.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/database/entities.dart';
@@ -64,13 +65,13 @@ class SubscriptionGroupScreenContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScopedBuilder<GroupModel, SubscriptionGroupGet>.transition(
       store: context.read<GroupModel>(),
-      onLoading: (_) => const Center(child: CircularProgressIndicator()),
+      onLoading: (_) => HalftoneLoading.page(),
       onError: (_, error) =>
           ScaffoldErrorWidget(error: error, stackTrace: null, prefix: (l10n) => l10n.unable_to_load_the_group),
       onState: (_, group) {
         // TODO: This is pretty gross. Figure out how to have a "no data" state
         if (group.id.isEmpty) {
-          return const Center(child: CircularProgressIndicator());
+          return HalftoneLoading.page();
         }
         return SubscriptionGroupFeed(
           group: group,

@@ -1,3 +1,4 @@
+import 'package:quax/halftone/states.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/halftone/icons.dart';
 import 'package:quax/halftone/settings.dart';
@@ -37,7 +38,7 @@ class SettingsHomeFragment extends StatelessWidget {
             onRetry: () async => await model.resetPages(),
             retryText: L10n.current.reset_home_pages,
           ),
-          onLoading: (_) => const Center(child: CircularProgressIndicator()),
+          onLoading: (_) => HalftoneLoading.page(),
           onState: (_, data) {
             return ReorderableListView.builder(
               header: HalftoneSettingsGroup(

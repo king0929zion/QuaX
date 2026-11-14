@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
+import 'package:quax/halftone/haptics.dart';
+import 'package:quax/halftone/schedule.dart';
 import 'package:quax/halftone/theme.dart';
 import 'package:quax/halftone/icons.dart';
 import 'package:quax/halftone/tokens.dart';
@@ -59,6 +61,9 @@ import 'package:timeago/timeago.dart' as timeago;
 import 'package:app_links/app_links.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+/// The QuaX release a Halftone build is made from: "4.23.0+halftone.1" → "4.23.0". Upstream tags have no build part.
+String upstreamVersionOf(String version) => version.split('+').first;
+
 Future<void> checkForUpdates(BuildContext context) async {
   Logger.root.info('Checking for updates');
 
@@ -74,7 +79,7 @@ Future<void> checkForUpdates(BuildContext context) async {
     final contentAsString = await utf8.decodeStream(response);
     final Map<dynamic, dynamic> map = json.decode(contentAsString);
     if (map["tag_name"] != null) {
-      if (map["tag_name"] != 'v${packageInfo.version}') {
+      if (map["tag_name"] != 'v${upstreamVersionOf(packageInfo.version)}') {
         if (!context.mounted) {
           return;
         }
@@ -247,6 +252,12 @@ Future<void> main() async {
     alwaysShowFullTweetContents: false,
     ...subscriptionPrefDefaults,
     optionThemeMode: 'system',
+    optionThemeDarkFrom: 22,
+    optionThemeDarkUntil: 7,
+    optionHaptics: true,
+    optionTweetsLineHeight: 'standard',
+    optionMutedWords: '',
+    optionMutedAccounts: '',
     optionThemeColor: 'accent',
     optionThemeTrueBlack: false,
     optionThemeTrueBlackTweetCards: false,
@@ -356,6 +367,25 @@ class _FritterAppState extends State<FritterApp> {
   bool _isSecure = false;
   double _textScaleFactor = 1.0;
   Locale? _locale;
+  int _darkFrom = 22;
+  int _darkUntil = 7;
+  Timer? _scheduleTimer;
+
+  /// With the scheduled theme, rebuilds at the next hour the theme changes.
+  void _armScheduleTimer() {
+    _scheduleTimer?.cancel();
+    if (_themeMode != 'scheduled') return;
+    final now = DateTime.now();
+    _scheduleTimer = Timer(nextScheduleChange(now, _darkFrom, _darkUntil).difference(now) + const Duration(seconds: 1), () {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _scheduleTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -392,6 +422,21 @@ class _FritterAppState extends State<FritterApp> {
       _checkUpdates = prefService.get(optionShouldCheckForUpdates);
       _isSecure = prefService.get(optionDisableScreenshots);
       _textScaleFactor = prefService.get(optionTextScaleFactor);
+      _darkFrom = prefService.get<int>(optionThemeDarkFrom) ?? 22;
+      _darkUntil = prefService.get<int>(optionThemeDarkUntil) ?? 7;
+      HalftoneHaptics.enabled = prefService.get<bool>(optionHaptics) ?? true;
+    });
+
+    prefService.addKeyListener(optionHaptics, () {
+      HalftoneHaptics.enabled = prefService.get<bool>(optionHaptics) ?? true;
+    });
+
+    prefService.addKeyListener(optionThemeDarkFrom, () {
+      setState(() => _darkFrom = prefService.get<int>(optionThemeDarkFrom) ?? 22);
+    });
+
+    prefService.addKeyListener(optionThemeDarkUntil, () {
+      setState(() => _darkUntil = prefService.get<int>(optionThemeDarkUntil) ?? 7);
     });
 
     prefService.addKeyListener(optionShouldCheckForUpdates, () {
@@ -449,11 +494,16 @@ class _FritterAppState extends State<FritterApp> {
       case 'system':
         themeMode = ThemeMode.system;
         break;
+      case 'scheduled':
+        themeMode = isDarkScheduled(DateTime.now(), _darkFrom, _darkUntil) ? ThemeMode.dark : ThemeMode.light;
+        break;
       default:
         log.warning('Unknown theme mode preference: $_themeMode');
         themeMode = ThemeMode.system;
         break;
     }
+
+    _armScheduleTimer();
 
     final systemOverlayStyle = SystemUiOverlayStyle.dark
         .copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: Colors.transparent);

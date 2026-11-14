@@ -3,6 +3,7 @@
 // red controls (switch, radio, slider) that drive the pref package's service.
 import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
+import 'package:quax/halftone/haptics.dart';
 import 'package:quax/halftone/icons.dart';
 import 'package:quax/halftone/widgets.dart';
 
@@ -239,8 +240,9 @@ class HalftoneSwitch extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onChanged == null ? null : () => onChanged!(!value),
+        // A 48×48 touch target around the 44×24 switch
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
           child: AnimatedContainer(
             duration: duration,
             curve: kHalftoneEase,
@@ -371,6 +373,7 @@ class _HalftonePrefSwitchState extends PrefSwitchState {
   HalftonePrefSwitch get _widget => widget as HalftonePrefSwitch;
 
   void _set(bool value) {
+    HalftoneHaptics.selection();
     PrefService.of(context, listen: false).set(widget.pref, widget.reversed ? !value : value);
     widget.onChange?.call(value);
   }
@@ -525,7 +528,10 @@ class HalftoneChoiceList<T> extends StatelessWidget {
           inMutuallyExclusiveGroup: true,
           checked: on,
           child: InkWell(
-            onTap: () => onSelected(choice),
+            onTap: () {
+              HalftoneHaptics.selection();
+              onSelected(choice);
+            },
             highlightColor: h.press,
             splashColor: Colors.transparent,
             child: Container(

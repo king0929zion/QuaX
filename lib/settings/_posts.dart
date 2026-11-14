@@ -5,6 +5,7 @@ import 'package:quax/halftone/settings.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:pref/pref.dart';
+import 'package:quax/settings/_mute.dart';
 import 'package:quax/settings/_tweet_actions.dart';
 import 'package:quax/tweet/tweet_actions.dart';
 import 'package:quax/ui/labeled_pref.dart';
@@ -57,6 +58,7 @@ class SettingsPostsFragment extends StatelessWidget {
           number: 2,
           title: halftoneSettingsLabel(context, HalftoneSettingsLabel.behaviour),
           children: [
+            const MuteFilterTile(),
             LabeledPref(
               child: HalftonePrefSwitch(
                 glyph: HSettingIcons.sensitive,

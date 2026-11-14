@@ -1,3 +1,4 @@
+import 'package:quax/halftone/states.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
@@ -43,7 +44,7 @@ class SpaceScreen extends StatelessWidget {
             store: model,
             onLoading: (_) => Scaffold(
               appBar: _SpaceAppBar(id: args.id),
-              body: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+              body: HalftoneLoading.page(),
             ),
             onError: (_, error) => Scaffold(
               appBar: _SpaceAppBar(id: args.id),

@@ -1,3 +1,4 @@
+import 'package:quax/halftone/states.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LoadingStack extends StatelessWidget {
@@ -22,7 +23,7 @@ class LoadingStack extends StatelessWidget {
             child: AnimatedOpacity(
               opacity: loading ? 1.0 : 0.0,
               duration: const Duration(milliseconds: 200),
-              child: const CircularProgressIndicator(),
+              child: const HalftoneLoading(),
             ),
           ),
         ),

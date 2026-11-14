@@ -1,3 +1,4 @@
+import 'package:quax/halftone/states.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
@@ -219,7 +220,7 @@ class _StatusScreenState extends State<_StatusScreen> {
         ),
         const Padding(
           padding: EdgeInsets.all(16),
-          child: Center(child: CircularProgressIndicator()),
+          child: Center(child: HalftoneLoading()),
         ),
       ],
     );

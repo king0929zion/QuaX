@@ -1,3 +1,4 @@
+import 'package:quax/halftone/states.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -72,7 +73,7 @@ class _GroupEditorScreenState extends State<GroupEditorScreen> {
       store: _model,
       onState: (_, state) {
         if (state == null) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator(strokeWidth: 2)));
+          return Scaffold(body: HalftoneLoading.page());
         }
         return PopScope(
           canPop: !state.hasUnsavedChanges || state.isClosing,

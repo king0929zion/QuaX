@@ -1,3 +1,4 @@
+import 'package:quax/halftone/states.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:material_ui/material_ui.dart';
@@ -104,7 +105,7 @@ class _ProfileScreen extends StatelessWidget {
             }
           },
         ),
-        onLoading: (_) => const Center(child: CircularProgressIndicator()),
+        onLoading: (_) => HalftoneLoading.page(),
         onState: (_, state) => ProfileScreenBody(profile: state, defaultTabIndex: tabIndex),
       ),
     );

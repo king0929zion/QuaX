@@ -18,6 +18,7 @@ abstract final class LucideGlyphs {
   static const lArrowRight = HalftoneGlyph(['M 5 12 h 14', 'm 12 5 7 7 -7 7']);
   static const lArrowUp = HalftoneGlyph(['m 5 12 7 -7 7 7', 'M 12 19 V 5']);
   static const lArrowUpDown = HalftoneGlyph(['m 21 16 -4 4 -4 -4', 'M 17 20 V 4', 'm 3 8 4 -4 4 4', 'M 7 4 v 16']);
+  static const lArrowUpToLine = HalftoneGlyph(['M 5 3 h 14', 'm 18 13 -6 -6 -6 6', 'M 12 7 v 14']);
   static const lAtSign = HalftoneGlyph(['M 16 8 v 5 a 3 3 0 0 0 6 0 v -1 a 10 10 0 1 0 -4 8'], circles: [(12, 12, 4)]);
   static const lAudioLines = HalftoneGlyph(['M 2 10 v 3', 'M 6 6 v 11', 'M 10 3 v 18', 'M 14 8 v 7', 'M 18 5 v 13', 'M 22 10 v 3']);
   static const lBadgeCheck = HalftoneGlyph(['M 3.85 8.62 a 4 4 0 0 1 4.78 -4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1 -4.77 4.78 4 4 0 0 1 -6.75 0 4 4 0 0 1 -4.78 -4.77 4 4 0 0 1 0 -6.76 Z', 'm 16 9 -5.5 5.5 L 8 12']);
@@ -84,6 +85,7 @@ abstract final class LucideGlyphs {
   static const lHourglass = HalftoneGlyph(['M 5 22 h 14', 'M 5 2 h 14', 'M 17 22 v -4.172 a 2 2 0 0 0 -.586 -1.414 L 12 12 l -4.414 4.414 A 2 2 0 0 0 7 17.828 V 22', 'M 7 2 v 4.172 a 2 2 0 0 0 .586 1.414 L 12 12 l 4.414 -4.414 A 2 2 0 0 0 17 6.172 V 2']);
   static const lHouse = HalftoneGlyph(['M 15 21 v -8 a 1 1 0 0 0 -1 -1 h -4 a 1 1 0 0 0 -1 1 v 8', 'M 3 10 a 2 2 0 0 1 .709 -1.528 l 7 -6 a 2 2 0 0 1 2.582 0 l 7 6 A 2 2 0 0 1 21 10 v 9 a 2 2 0 0 1 -2 2 H 5 a 2 2 0 0 1 -2 -2 z']);
   static const lImage = HalftoneGlyph(['M5 3h14A2 2 0 0 1 21 5v14A2 2 0 0 1 19 21h-14A2 2 0 0 1 3 19v-14A2 2 0 0 1 5 3z', 'm 21 15 -3.086 -3.086 a 2 2 0 0 0 -2.828 0 L 6 21'], circles: [(9, 9, 2)]);
+  static const lImageDown = HalftoneGlyph(['M 10.3 21 H 5 a 2 2 0 0 1 -2 -2 V 5 a 2 2 0 0 1 2 -2 h 14 a 2 2 0 0 1 2 2 v 10 l -3.1 -3.1 a 2 2 0 0 0 -2.814 .014 L 6 21', 'm 14 19 3 3 v -5.5', 'm 17 22 3 -3'], circles: [(9, 9, 2)]);
   static const lImageOff = HalftoneGlyph(['M2 2L22 22', 'M 10.41 10.41 a 2 2 0 1 1 -2.83 -2.83', 'M13.5 13.5L6 21', 'M18 12L21 15', 'M 3.59 3.59 A 1.99 1.99 0 0 0 3 5 v 14 a 2 2 0 0 0 2 2 h 14 c .55 0 1.052 -.22 1.41 -.59', 'M 21 15 V 5 a 2 2 0 0 0 -2 -2 H 9']);
   static const lImagePlay = HalftoneGlyph(['M 15 15.003 a 1 1 0 0 1 1.517 -.859 l 4.997 2.997 a 1 1 0 0 1 0 1.718 l -4.997 2.997 a 1 1 0 0 1 -1.517 -.86 z', 'M 21 12.17 V 5 a 2 2 0 0 0 -2 -2 H 5 a 2 2 0 0 0 -2 2 v 14 a 2 2 0 0 0 2 2 h 6', 'm 6 21 5 -5'], circles: [(9, 9, 2)]);
   static const lImages = HalftoneGlyph(['m 22 11 -1.296 -1.296 a 2.4 2.4 0 0 0 -3.408 0 L 11 16', 'M 4 8 a 2 2 0 0 0 -2 2 v 10 a 2 2 0 0 0 2 2 h 10 a 2 2 0 0 0 2 -2', 'M10 2h10A2 2 0 0 1 22 4v10A2 2 0 0 1 20 16h-10A2 2 0 0 1 8 14v-10A2 2 0 0 1 10 2z'], circles: [(13, 7, 1)]);
@@ -102,6 +104,7 @@ abstract final class LucideGlyphs {
   static const lListFilter = HalftoneGlyph(['M 2 5 h 20', 'M 6 12 h 12', 'M 9 19 h 6']);
   static const lListMinus = HalftoneGlyph(['M 16 5 H 3', 'M 11 12 H 3', 'M 16 19 H 3', 'M 21 12 h -6']);
   static const lListPlus = HalftoneGlyph(['M 16 5 H 3', 'M 11 12 H 3', 'M 16 19 H 3', 'M 18 9 v 6', 'M 21 12 h -6']);
+  static const lLoader = HalftoneGlyph(['M 12 2 v 4', 'm 16.2 7.8 2.9 -2.9', 'M 18 12 h 4', 'm 16.2 16.2 2.9 2.9', 'M 12 18 v 4', 'm 4.9 19.1 2.9 -2.9', 'M 2 12 h 4', 'm 4.9 4.9 2.9 2.9']);
   static const lLocateFixed = HalftoneGlyph(['M2 12L5 12', 'M19 12L22 12', 'M12 2L12 5', 'M12 19L12 22'], circles: [(12, 12, 7), (12, 12, 3)]);
   static const lLock = HalftoneGlyph(['M5 11h14A2 2 0 0 1 21 13v7A2 2 0 0 1 19 22h-14A2 2 0 0 1 3 20v-7A2 2 0 0 1 5 11z', 'M 7 11 V 7 a 5 5 0 0 1 10 0 v 4']);
   static const lLogIn = HalftoneGlyph(['m 10 17 5 -5 -5 -5', 'M 15 12 H 3', 'M 15 3 h 4 a 2 2 0 0 1 2 2 v 14 a 2 2 0 0 1 -2 2 h -4']);
@@ -111,11 +114,13 @@ abstract final class LucideGlyphs {
   static const lMaximize = HalftoneGlyph(['M 8 3 H 5 a 2 2 0 0 0 -2 2 v 3', 'M 21 8 V 5 a 2 2 0 0 0 -2 -2 h -3', 'M 3 16 v 3 a 2 2 0 0 0 2 2 h 3', 'M 16 21 h 3 a 2 2 0 0 0 2 -2 v -3']);
   static const lMenu = HalftoneGlyph(['M 4 5 h 16', 'M 4 12 h 16', 'M 4 19 h 16']);
   static const lMessageCircle = HalftoneGlyph(['M 2.992 16.342 a 2 2 0 0 1 .094 1.167 l -1.065 3.29 a 1 1 0 0 0 1.236 1.168 l 3.413 -.998 a 2 2 0 0 1 1.099 .092 10 10 0 1 0 -4.777 -4.719']);
+  static const lMessageSquareOff = HalftoneGlyph(['M 19 19 H 6.828 a 2 2 0 0 0 -1.414 .586 l -2.202 2.202 A .7 .7 0 0 1 2 21.286 V 5 a 2 2 0 0 1 1.184 -1.826', 'm 2 2 20 20', 'M 8.656 3 H 20 a 2 2 0 0 1 2 2 v 11.344']);
   static const lMessagesSquare = HalftoneGlyph(['M 16 10 a 2 2 0 0 1 -2 2 H 6.828 a 2 2 0 0 0 -1.414 .586 l -2.202 2.202 A .71 .71 0 0 1 2 14.286 V 4 a 2 2 0 0 1 2 -2 h 10 a 2 2 0 0 1 2 2 z', 'M 20 9 a 2 2 0 0 1 2 2 v 10.286 a .71 .71 0 0 1 -1.212 .502 l -2.202 -2.202 A 2 2 0 0 0 17.172 19 H 10 a 2 2 0 0 1 -2 -2 v -1']);
   static const lMic = HalftoneGlyph(['M 12 19 v 3', 'M 19 10 v 2 a 7 7 0 0 1 -14 0 v -2', 'M12 2h0A3 3 0 0 1 15 5v7A3 3 0 0 1 12 15h-0A3 3 0 0 1 9 12v-7A3 3 0 0 1 12 2z']);
   static const lMicOff = HalftoneGlyph(['M 12 19 v 3', 'M 15 9.34 V 5 a 3 3 0 0 0 -5.68 -1.33', 'M 16.95 16.95 A 7 7 0 0 1 5 12 v -2', 'M 18.89 13.23 A 7 7 0 0 0 19 12 v -2', 'm 2 2 20 20', 'M 9 9 v 3 a 3 3 0 0 0 5.12 2.12']);
   static const lMinimize = HalftoneGlyph(['M 8 3 v 3 a 2 2 0 0 1 -2 2 H 3', 'M 21 8 h -3 a 2 2 0 0 1 -2 -2 V 3', 'M 3 16 h 3 a 2 2 0 0 1 2 2 v 3', 'M 16 21 v -3 a 2 2 0 0 1 2 -2 h 3']);
   static const lMoon = HalftoneGlyph(['M 20.985 12.486 a 9 9 0 1 1 -9.473 -9.472 c .405 -.022 .617 .46 .402 .803 a 6 6 0 0 0 8.268 8.268 c .344 -.215 .825 -.004 .803 .401']);
+  static const lMoonStar = HalftoneGlyph(['M 18 5 h 4', 'M 20 3 v 4', 'M 20.985 12.486 a 9 9 0 1 1 -9.473 -9.472 c .405 -.022 .617 .46 .402 .803 a 6 6 0 0 0 8.268 8.268 c .344 -.215 .825 -.004 .803 .401']);
   static const lMoveLeft = HalftoneGlyph(['M 6 8 L 2 12 L 6 16', 'M 2 12 H 22']);
   static const lNewspaper = HalftoneGlyph(['M 15 18 h -5', 'M 18 14 h -8', 'M 4 22 h 16 a 2 2 0 0 0 2 -2 V 4 a 2 2 0 0 0 -2 -2 H 8 a 2 2 0 0 0 -2 2 v 16 a 2 2 0 0 1 -4 0 v -9 a 2 2 0 0 1 2 -2 h 2', 'M11 6h6A1 1 0 0 1 18 7v2A1 1 0 0 1 17 10h-6A1 1 0 0 1 10 9v-2A1 1 0 0 1 11 6z']);
   static const lPalette = HalftoneGlyph(['M 12 22 a 1 1 0 0 1 0 -20 10 9 0 0 1 10 9 5 5 0 0 1 -5 5 h -2.25 a 1.75 1.75 0 0 0 -1.4 2.8 l .3 .4 a 1.75 1.75 0 0 1 -1.4 2.8 z'], circles: [(13.5, 6.5, 0.5), (17.5, 10.5, 0.5), (6.5, 12.5, 0.5), (8.5, 7.5, 0.5)]);
@@ -152,6 +157,8 @@ abstract final class LucideGlyphs {
   static const lStar = HalftoneGlyph(['M 11.525 2.295 a .53 .53 0 0 1 .95 0 l 2.31 4.679 a 2.123 2.123 0 0 0 1.595 1.16 l 5.166 .756 a .53 .53 0 0 1 .294 .904 l -3.736 3.638 a 2.123 2.123 0 0 0 -.611 1.878 l .882 5.14 a .53 .53 0 0 1 -.771 .56 l -4.618 -2.428 a 2.122 2.122 0 0 0 -1.973 0 L 6.396 21.01 a .53 .53 0 0 1 -.77 -.56 l .881 -5.139 a 2.122 2.122 0 0 0 -.611 -1.879 L 2.16 9.795 a .53 .53 0 0 1 .294 -.906 l 5.165 -.755 a 2.122 2.122 0 0 0 1.597 -1.16 z']);
   static const lSun = HalftoneGlyph(['M 12 2 v 2', 'M 12 20 v 2', 'm 4.93 4.93 1.41 1.41', 'm 17.66 17.66 1.41 1.41', 'M 2 12 h 2', 'M 20 12 h 2', 'm 6.34 17.66 -1.41 1.41', 'm 19.07 4.93 -1.41 1.41'], circles: [(12, 12, 4)]);
   static const lSunMoon = HalftoneGlyph(['M 12 2 v 2', 'M 14.837 16.385 a 6 6 0 1 1 -7.223 -7.222 c .624 -.147 .97 .66 .715 1.248 a 4 4 0 0 0 5.26 5.259 c .589 -.255 1.396 .09 1.248 .715', 'M 16 12 a 4 4 0 0 0 -4 -4', 'm 19 5 -1.256 1.256', 'M 20 12 h 2']);
+  static const lSunrise = HalftoneGlyph(['M 12 2 v 8', 'm 4.93 10.93 1.41 1.41', 'M 2 18 h 2', 'M 20 18 h 2', 'm 19.07 10.93 -1.41 1.41', 'M 22 22 H 2', 'm 8 6 4 -4 4 4', 'M 16 18 a 4 4 0 0 0 -8 0']);
+  static const lSunset = HalftoneGlyph(['M 12 10 V 2', 'm 4.93 10.93 1.41 1.41', 'M 2 18 h 2', 'M 20 18 h 2', 'm 19.07 10.93 -1.41 1.41', 'M 22 22 H 2', 'm 16 6 -4 4 -4 -4', 'M 16 18 a 4 4 0 0 0 -8 0']);
   static const lTag = HalftoneGlyph(['M 12.586 2.586 A 2 2 0 0 0 11.172 2 H 4 a 2 2 0 0 0 -2 2 v 7.172 a 2 2 0 0 0 .586 1.414 l 8.704 8.704 a 2.426 2.426 0 0 0 3.42 0 l 6.58 -6.58 a 2.426 2.426 0 0 0 0 -3.42 z'], circles: [(7.5, 7.5, 0.5)]);
   static const lTimerOff = HalftoneGlyph(['M 10 2 h 4', 'M 4.6 11 a 8 8 0 0 0 1.7 8.7 8 8 0 0 0 8.7 1.7', 'M 7.4 7.4 a 8 8 0 0 1 10.3 1 8 8 0 0 1 .9 10.2', 'm 2 2 20 20', 'M 12 12 v -2']);
   static const lTrash = HalftoneGlyph(['M 10 11 v 6', 'M 14 11 v 6', 'M 19 6 v 14 a 2 2 0 0 1 -2 2 H 7 a 2 2 0 0 1 -2 -2 V 6', 'M 3 6 h 18', 'M 8 6 V 4 a 2 2 0 0 1 2 -2 h 4 a 2 2 0 0 1 2 2 v 2']);
@@ -160,14 +167,17 @@ abstract final class LucideGlyphs {
   static const lType = HalftoneGlyph(['M 12 4 v 16', 'M 4 7 V 5 a 1 1 0 0 1 1 -1 h 14 a 1 1 0 0 1 1 1 v 2', 'M 9 20 h 6']);
   static const lUndo2 = HalftoneGlyph(['M 9 14 4 9 l 5 -5', 'M 4 9 h 10.5 a 5.5 5.5 0 0 1 5.5 5.5 a 5.5 5.5 0 0 1 -5.5 5.5 H 11']);
   static const lUndoDot = HalftoneGlyph(['M 21 17 a 9 9 0 0 0 -15 -6.7 L 3 13', 'M 3 7 v 6 h 6'], circles: [(12, 17, 1)]);
+  static const lUnfoldVertical = HalftoneGlyph(['M 12 22 v -6', 'M 12 8 V 2', 'M 4 12 H 2', 'M 10 12 H 8', 'M 16 12 h -2', 'M 22 12 h -2', 'm 15 19 -3 3 -3 -3', 'm 15 5 -3 -3 -3 3']);
   static const lUpload = HalftoneGlyph(['M 12 3 v 12', 'm 17 8 -5 -5 -5 5', 'M 21 15 v 4 a 2 2 0 0 1 -2 2 H 5 a 2 2 0 0 1 -2 -2 v -4']);
   static const lUser = HalftoneGlyph(['M 19 21 v -2 a 4 4 0 0 0 -4 -4 H 9 a 4 4 0 0 0 -4 4 v 2'], circles: [(12, 7, 4)]);
   static const lUserCheck = HalftoneGlyph(['m 16 11 2 2 4 -4', 'M 16 21 v -2 a 4 4 0 0 0 -4 -4 H 6 a 4 4 0 0 0 -4 4 v 2'], circles: [(9, 7, 4)]);
   static const lUserMinus = HalftoneGlyph(['M 16 21 v -2 a 4 4 0 0 0 -4 -4 H 6 a 4 4 0 0 0 -4 4 v 2', 'M22 11L16 11'], circles: [(9, 7, 4)]);
   static const lUserPlus = HalftoneGlyph(['M 16 21 v -2 a 4 4 0 0 0 -4 -4 H 6 a 4 4 0 0 0 -4 4 v 2', 'M19 8L19 14', 'M22 11L16 11'], circles: [(9, 7, 4)]);
   static const lUserSearch = HalftoneGlyph(['M 10.3 15 H 7 a 4 4 0 0 0 -4 4 v 2', 'm 21 21 -1.9 -1.9'], circles: [(10, 7, 4), (17, 17, 3)]);
+  static const lUserX = HalftoneGlyph(['M 16 21 v -2 a 4 4 0 0 0 -4 -4 H 6 a 4 4 0 0 0 -4 4 v 2', 'M17 8L22 13', 'M22 8L17 13'], circles: [(9, 7, 4)]);
   static const lUsers = HalftoneGlyph(['M 16 21 v -2 a 4 4 0 0 0 -4 -4 H 6 a 4 4 0 0 0 -4 4 v 2', 'M 16 3.128 a 4 4 0 0 1 0 7.744', 'M 22 21 v -2 a 4 4 0 0 0 -3 -3.87'], circles: [(9, 7, 4)]);
   static const lUtensils = HalftoneGlyph(['M 3 2 v 7 c 0 1.1 .9 2 2 2 h 4 a 2 2 0 0 0 2 -2 V 2', 'M 7 2 v 20', 'M 21 15 V 2 a 5 5 0 0 0 -5 5 v 6 c 0 1.1 .9 2 2 2 h 3 Z m 0 0 v 7']);
+  static const lVibrate = HalftoneGlyph(['m 2 8 2 2 -2 2 2 2 -2 2', 'm 22 8 -2 2 2 2 -2 2 2 2', 'M9 5h6A1 1 0 0 1 16 6v12A1 1 0 0 1 15 19h-6A1 1 0 0 1 8 18v-12A1 1 0 0 1 9 5z']);
   static const lVideo = HalftoneGlyph(['m 16 13 5.223 3.482 a .5 .5 0 0 0 .777 -.416 V 7.87 a .5 .5 0 0 0 -.752 -.432 L 16 10.5', 'M4 6h10A2 2 0 0 1 16 8v8A2 2 0 0 1 14 18h-10A2 2 0 0 1 2 16v-8A2 2 0 0 1 4 6z']);
   static const lVolleyball = HalftoneGlyph(['M 11 7 a 16 16 20 0 1 10.98 4.362', 'M 12 12 a 13 13 0 0 1 -8.66 5', 'M 16.83 13.634 a 16 16 0 0 1 -9.267 7.328', 'M 20.66 17 A 13 13 0 0 0 12 12 a 13 13 0 0 1 0 -10', 'M 8.17 15.366 a 16 16 0 0 1 -1.713 -11.69'], circles: [(12, 12, 10)]);
   static const lVolume2 = HalftoneGlyph(['M 11 4.702 a .705 .705 0 0 0 -1.203 -.498 L 6.413 7.587 A 1.4 1.4 0 0 1 5.416 8 H 3 a 1 1 0 0 0 -1 1 v 6 a 1 1 0 0 0 1 1 h 2.416 a 1.4 1.4 0 0 1 .997 .413 l 3.383 3.384 A .705 .705 0 0 0 11 19.298 z', 'M 16 9 a 5 5 0 0 1 0 6', 'M 19.364 18.364 a 9 9 0 0 0 0 -12.728']);
@@ -381,6 +391,12 @@ final Map<IconData, HalftoneGlyph> _lucideForMaterial = {
   Icons.music_note: LucideGlyphs.lEighthNote,
   Icons.sports_esports: LucideGlyphs.lGamepad2,
   Icons.restaurant: LucideGlyphs.lUtensils,
+  Icons.vertical_align_top: LucideGlyphs.lArrowUpToLine,
+  Icons.save_alt: LucideGlyphs.lImageDown,
+  Icons.speaker_notes_off: LucideGlyphs.lMessageSquareOff,
+  Icons.person_off: LucideGlyphs.lUserX,
+  Icons.vibration: LucideGlyphs.lVibrate,
+  Icons.nightlight: LucideGlyphs.lMoonStar,
 };
 
 /// The named Halftone glyphs, now Lucide.
@@ -434,6 +450,10 @@ abstract final class HIcons {
   static const key = LucideGlyphs.lKeyRound;
   static const external = LucideGlyphs.lExternalLink;
   static const arrowRight = LucideGlyphs.lArrowRight;
+  static const toTop = LucideGlyphs.lArrowUpToLine;
+  static const saveImage = LucideGlyphs.lImageDown;
+  static const muted = LucideGlyphs.lMessageSquareOff;
+  static const loader = LucideGlyphs.lLoader;
 }
 
 /// The glyph of each settings row.
@@ -486,4 +506,11 @@ abstract final class HSettingIcons {
   static const bug = LucideGlyphs.lBug;
   static const discord = LucideGlyphs.lMessagesSquare;
   static const licenses = LucideGlyphs.lCopyright;
+  static const mutedWords = LucideGlyphs.lMessageSquareOff;
+  static const mutedAccounts = LucideGlyphs.lUserX;
+  static const darkSchedule = LucideGlyphs.lMoonStar;
+  static const darkFrom = LucideGlyphs.lSunset;
+  static const darkUntil = LucideGlyphs.lSunrise;
+  static const lineHeight = LucideGlyphs.lUnfoldVertical;
+  static const haptics = LucideGlyphs.lVibrate;
 }

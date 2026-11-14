@@ -1,3 +1,4 @@
+import 'package:quax/halftone/states.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/ui/errors.dart';
@@ -30,7 +31,7 @@ class _LoadedPageState<T extends Object> extends State<LoadedPage<T>> {
     return Scaffold(
       body: ScopedBuilder<LoadedStore<T>, T>.transition(
         store: _store,
-        onLoading: (_) => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        onLoading: (_) => HalftoneLoading.page(),
         onError: (_, error) =>
             FullPageErrorWidget(error: error, stackTrace: null, prefix: widget.errorPrefix, onRetry: _store.load),
         onState: (context, loaded) => widget.builder(context, loaded),

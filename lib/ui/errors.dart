@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/widgets.dart';
 import 'dart:io';
 
 import 'package:async_button_builder/async_button_builder.dart';
@@ -88,27 +89,36 @@ class EmojiErrorWidget extends FritterErrorWidget {
   @override
   Widget build(BuildContext context) {
     var onRetry = this.onRetry;
+    final h = Halftone.of(context);
 
-    return Container(
-      alignment: Alignment.center,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            margin: const EdgeInsets.only(bottom: 16),
-            child: Text(emoji, style: const TextStyle(fontSize: 36)),
-          ),
-          Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18)),
-          Container(
-            margin: const EdgeInsets.only(top: 12),
-            child:
-                Text(errorMessage, textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor)),
-          ),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            if (showBackButton)
-              Container(
-                margin: const EdgeInsets.only(top: 12),
-                child: ElevatedButton(
+    // Halftone `.empty`: the symbol in a hairline square, a display line, a muted sentence, then square buttons
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // As wide as the symbol, at least a 64px square
+            DecoratedBox(
+              decoration: BoxDecoration(border: Border.all(color: h.line)),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 64, minHeight: 64),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Center(widthFactor: 1, heightFactor: 1, child: Text(emoji, style: const TextStyle(fontSize: 26))),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text(message,
+                textAlign: TextAlign.center,
+                style: HalftoneType.title(h.ink, size: 20, weight: FontWeight.w800, tracking: -.02)),
+            const SizedBox(height: 6),
+            Text(errorMessage, textAlign: TextAlign.center, style: HalftoneType.body(h.mute, size: 14, height: 1.5)),
+            const SizedBox(height: 20),
+            Wrap(alignment: WrapAlignment.center, spacing: 12, runSpacing: 12, children: [
+              if (showBackButton)
+                OutlinedButton(
                   child: Text(L10n.of(context).back),
                   onPressed: () {
                     // Check if we can actually pop the last route, as we might have opened here directly from another app
@@ -125,16 +135,12 @@ class EmojiErrorWidget extends FritterErrorWidget {
                     }
                   },
                 ),
-              ),
-            if (onRetry != null) const SizedBox(width: 16),
-            if (onRetry != null)
-              Container(
-                margin: const EdgeInsets.only(top: 12),
-                child: AsyncButtonBuilder(
+              if (onRetry != null)
+                AsyncButtonBuilder(
                   showError: false,
                   showSuccess: false,
                   builder: (context, child, callback, buttonState) {
-                    return ElevatedButton(
+                    return FilledButton(
                       onPressed: callback,
                       child: child,
                     );
@@ -142,9 +148,9 @@ class EmojiErrorWidget extends FritterErrorWidget {
                   child: Text(retryText ?? L10n.current.retry),
                   onPressed: () => onRetry(),
                 ),
-              )
-          ])
-        ],
+            ]),
+          ],
+        ),
       ),
     );
   }
@@ -168,9 +174,11 @@ class InlineErrorWidget extends FritterErrorWidget {
         children: [
           Container(
             margin: const EdgeInsets.only(right: 8),
-            child: HalftoneIcon(Icons.error_outline, color: Colors.red.harmonizeWith(Theme.of(context).colorScheme.primary)),
+            child: HalftoneIcon(Icons.error_outline, color: Halftone.of(context).accent),
           ),
-          Text('$error', textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor)),
+          Flexible(
+            child: Text('$error', style: HalftoneType.mono(Halftone.of(context).mute, size: 12.5)),
+          ),
         ],
       ),
     );
@@ -205,7 +213,7 @@ class ScaffoldErrorWidget extends FritterErrorWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const HalftoneAppBar(),
       body: FullPageErrorWidget(
           error: error, prefix: prefix, stackTrace: stackTrace, onRetry: onRetry, retryText: retryText),
     );
@@ -431,9 +439,17 @@ class StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final h = Halftone.of(context);
+    final hairline = BorderSide(color: h.line);
     return Card(
       color: tweetCardColor(context),
       margin: margin,
+      // A 2px rule in the level's colour on top of the hairline box, as the space cards have
+      shape: Border(
+          top: BorderSide(color: level.iconColor(Theme.of(context).colorScheme), width: 2),
+          left: hairline,
+          right: hairline,
+          bottom: hairline),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -458,7 +474,7 @@ class StatusCard extends StatelessWidget {
       const SizedBox(width: 12),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: theme.textTheme.titleMedium),
+          Text(title, style: HalftoneType.title(Halftone.of(context).ink, size: 16, weight: FontWeight.w700)),
           const SizedBox(height: 6),
           _ExpandableDetails(text: details, style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
         ]),

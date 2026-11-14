@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:async_button_builder/async_button_builder.dart';
@@ -7,7 +8,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/haptics.dart';
+import 'package:quax/halftone/strings.dart';
 import 'package:quax/halftone/tokens.dart';
+import 'package:quax/halftone/widgets.dart' show showHalftoneSheet;
+import 'package:quax/utils/clipboard.dart';
+import 'package:quax/utils/urls.dart';
 import 'package:quax/profile/profile.dart';
 import 'package:quax/tweet/_card_frame.dart';
 import 'package:quax/tweet/_photo.dart';
@@ -303,6 +309,44 @@ Future<void> downloadTweetMedia(BuildContext context, Media media, String userna
 class _TweetMediaViewState extends State<TweetMediaView> {
   late Media _media;
 
+  Future<void> _shareMedia(Media media) async {
+    var uri = Uri.parse(_originalMediaUrl(media, tweetMedia: widget.tweetMedia));
+
+    var fileBytes = await downloadFile(context, uri);
+
+    SharePlus.instance.share(ShareParams(files: [XFile.fromData(fileBytes, mimeType: 'image/jpeg')]));
+  }
+
+  Future<void> _showMediaMenu(Media media) async {
+    unawaited(HalftoneHaptics.light());
+    final s = HalftoneStrings.of(context);
+    final link = _originalMediaUrl(media, tweetMedia: widget.tweetMedia);
+    Widget row(IconData icon, String label, Future<void> Function() action) => Builder(
+          builder: (sheetContext) => ListTile(
+            minTileHeight: 52,
+            leading: HalftoneIcon(icon),
+            title: Text(label),
+            shape: Border(bottom: BorderSide(color: Halftone.of(sheetContext).line)),
+            onTap: () {
+              Navigator.pop(sheetContext);
+              action();
+            },
+          ),
+        );
+
+    await showHalftoneSheet<void>(
+      context: context,
+      title: s.imageActions,
+      builder: (sheetContext) => Column(mainAxisSize: MainAxisSize.min, children: [
+        row(Icons.save_alt, s.saveImage,
+            () => downloadTweetMedia(context, media, widget.username, tweetMedia: widget.tweetMedia)),
+        row(Icons.share, s.shareImage, () => _shareMedia(media)),
+        row(Icons.link, s.copyImageLink, () => copyToClipboard(context, link, L10n.of(context).link_copied)),
+        row(Icons.open_in_browser, s.openInBrowser, () => openInDefaultBrowser(link)),
+      ]),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -352,13 +396,7 @@ class _TweetMediaViewState extends State<TweetMediaView> {
             builder: (context, child, callback, buttonState) {
               return IconButton(onPressed: callback, icon: Semantics(label: L10n.of(context).share, child: child));
             },
-            onPressed: () async {
-              var uri = Uri.parse(_originalMediaUrl(_media, tweetMedia: widget.tweetMedia));
-
-              var fileBytes = await downloadFile(context, uri);
-
-              SharePlus.instance.share(ShareParams(files: [XFile.fromData(fileBytes, mimeType: 'image/jpeg')]));
-            },
+            onPressed: () => _shareMedia(_media),
             child: const HalftoneIcon(Icons.share, color: ink),
           ),
         ],
@@ -369,7 +407,7 @@ class _TweetMediaViewState extends State<TweetMediaView> {
         itemBuilder: (BuildContext context, int index) {
           var item = widget.media[index];
 
-          return _TweetMediaThing(
+          final thing = _TweetMediaThing(
               item: item,
               username: widget.username,
               size: size,
@@ -377,6 +415,16 @@ class _TweetMediaViewState extends State<TweetMediaView> {
               inPageView: true,
               tweetId: widget.tweetId,
               mediaIndex: index);
+          // A long press on a photo opens its menu: save, share, copy its link, open it in the browser
+          if (item.type != 'photo') return thing;
+          final s = HalftoneStrings.of(context);
+          return Semantics(
+            container: true,
+            label: s.imageActions,
+            onLongPressHint: '${s.saveImage}, ${s.shareImage}, ${s.copyImageLink}',
+            child: GestureDetector(
+                key: ValueKey('media-long-press-$index'), onLongPress: () => _showMediaMenu(item), child: thing),
+          );
         },
         controller: ExtendedPageController(
           initialPage: widget.initialIndex,

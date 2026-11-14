@@ -49,6 +49,25 @@
 - Spaces 录音下载（v4.23.0 新增）：Space 页顶栏的 Lucide 下载键；下载中显示为 2px 红色方头圆环 + mono 百分比数字。
 - 新图标映射（生成脚本 gen.py，共 173 个字形）：arrow_downward→arrow-down、swap_vert→arrow-up-down、inbox_outlined→inbox、input→import、list_alt→list、playlist_add/remove→list-plus/list-minus、group_remove/person_remove_outlined→user-minus、visibility_off_outlined→eye-off，以及分组快捷图标 memory→cpu、sports_soccer→volleyball、photo_camera→camera、science→flask-conical、music_note→eighth-note、sports_esports→gamepad-2、restaurant→utensils。
 
+## 第八轮：实用功能与全局打磨（4.23.0+halftone.1）
+
+新功能（全部只在本机生效，不改动任何 X 接口与签名逻辑）：
+- 静音过滤：设置 → 推文 → “静音过滤”，按关键词（全文匹配、不区分大小写，含转推与引用的内容）或 @账号 隐藏推文；被静音的推文在时间线、分组、列表、社区里折叠成一行 mono 提示（“已静音 · 关键词”），点一下展开。搜索结果不过滤。
+- 新推文提示与回到顶部：刷新后若新推文出现在正在阅读位置的上方，顶部浮出墨色方块“↑ N 条新推文”（左侧红色竖线）；在长列表里往上回滑时浮出“↑ 回到顶部”。点一下回到最新。
+- 图片长按菜单：全屏看图时长按图片 → 保存图片 / 分享图片 / 复制图片链接 / 在浏览器中打开。
+- 深色模式定时：设置 → 主题 → 主题模式新增“定时”，可选深色开始与结束的整点（默认 22:00–07:00，可跨午夜），到点自动切换。
+- 正文行距：设置 → 无障碍 → “正文行距”（紧凑 / 标准 / 宽松），与已有的文字缩放配合使用。
+
+界面打磨：
+- 统一加载态 `HalftoneLoading`：48×2 发丝轨道上滑动的红色方块（关闭动画时静止，读屏播报“加载中”），替换全应用 17 处圆形转圈。
+- 时间线首屏改为骨架屏 `HalftoneTweetSkeleton`（方形头像平面 + 闪烁条 + 发丝线），加载完成时布局不跳动。
+- 时间线空状态改用 `HalftoneEmpty`；整页空/错误提示（`EmojiErrorWidget`，如敏感账号、无推文）改为发丝方框符号 + Archivo 标题 + 灰色说明 + 直角按钮（返回为描边、重试为墨色实心）。
+- 错误卡片 `StatusCard` 顶部加 2px 级别色线、标题改 Archivo；行内错误改红色图标 + mono 文字，长错误信息可换行不再溢出；整页错误的顶栏改 `HalftoneAppBar`。
+- 轻触感反馈（可在“无障碍 → 触感反馈”关闭）：点赞、收藏、切换底部页签、开关、单选、下拉刷新、长按菜单。
+- Halftone 开关触控区域从 44×40 扩到 48×48。
+- 新增 Lucide 映射：arrow-up-to-line、image-down、message-square-off、user-x、vibrate、moon-star、sunset、sunrise、unfold-vertical、loader（共 183 个字形）。
+- 版本号带 `+halftone.N` 后缀；检查更新时只比较上游部分，不会误报“有新版本”。
+
 ## 构建
 
 ```bash

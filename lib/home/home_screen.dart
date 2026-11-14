@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'package:quax/halftone/haptics.dart';
+import 'package:quax/halftone/states.dart';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -100,7 +103,7 @@ class _HomeScreenState extends State<_HomeScreen> {
         onRetry: () async => await widget.model.resetPages(),
         retryText: L10n.current.reset_home_pages,
       ),
-      onLoading: (_) => const Center(child: CircularProgressIndicator()),
+      onLoading: (_) => HalftoneLoading.page(),
       onState: (_, state) {
         return ScaffoldWithBottomNavigation(
           pages: _pages,
@@ -214,6 +217,7 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
       AnimationController(vsync: this, duration: HalftoneDurations.fadeIn, value: 1);
 
   Future<void> _select(int index) async {
+    unawaited(HalftoneHaptics.selection());
     if (index == _currentPage) {
       final tappedId = widget.pages[index].id;
       if (tappedId == "feed" || tappedId.startsWith("group-")) {

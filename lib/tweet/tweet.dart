@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 import 'dart:io' show Platform;
 import 'package:auto_direction/auto_direction.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:quax/halftone/haptics.dart';
+import 'package:quax/tweet/text_spacing.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/community/community_screen.dart';
 import 'package:quax/constants.dart';
@@ -411,6 +414,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
   }
 
   Future<void> _toggleLike(TweetWithCard tweet) async {
+    unawaited(HalftoneHaptics.light());
     final likedModel = context.read<LikedTweetModel>();
     final isLiked = likedModel.isLiked(tweet.idStr!);
     if (isLiked) {
@@ -452,6 +456,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
   }
 
   Future<void> _toggleSave(TweetWithCard tweet) async {
+    unawaited(HalftoneHaptics.light());
     final model = context.read<SavedTweetModel>();
     final isSaved = model.isSaved(tweet.idStr!);
     if (isSaved) {
@@ -730,8 +735,11 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
             text: tweetText,
             child: DefaultTextStyle.merge(
              style: _detail
-                 ? HalftoneType.body(Halftone.of(context).ink, size: 20, height: 1.5).copyWith(letterSpacing: -.1)
-                 : HalftoneType.body(Halftone.of(context).ink, size: isQuotedTweet ? 14 : 15, height: 1.55),
+                 ? HalftoneType.body(Halftone.of(context).ink,
+                         size: 20, height: tweetLineHeight(PrefService.of(context), 1.5))
+                     .copyWith(letterSpacing: -.1)
+                 : HalftoneType.body(Halftone.of(context).ink,
+                     size: isQuotedTweet ? 14 : 15, height: tweetLineHeight(PrefService.of(context), 1.55)),
              child: ExpandableTweetText(
               textSpans: displayRichText(_displayParts, linkStyle(context)),
               onTap: () => !widget.tweetOpened ? onClickOpenTweet(tweet) : null,
