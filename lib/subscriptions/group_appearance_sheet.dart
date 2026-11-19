@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+// flutter_iconpicker still reads the legacy material theme.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart' as fm;
 import 'package:flutter_iconpicker/Models/configuration.dart';
 import 'package:flutter_iconpicker/flutter_iconpicker.dart';
@@ -84,12 +86,8 @@ class AppearanceButton extends StatelessWidget {
 
 void openAppearanceSheet(BuildContext context, GroupEditorModel model) => showModalBottomSheet<void>(
   context: context,
+  sheetAnimationStyle: HalftoneMotionStyles.sheet(context),
   isScrollControlled: true,
-  sheetAnimationStyle: AnimationStyle(
-    duration: HalftoneDurations.sheet,
-    reverseDuration: const Duration(milliseconds: 350),
-    curve: kHalftoneEase,
-  ),
   builder: (_) => ScopedBuilder<GroupEditorModel, GroupEditorState?>(
     store: model,
     onState: (context, state) => state == null

@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:quax/halftone/icons.dart';
 import 'package:quax/halftone/strings.dart';
 import 'package:quax/halftone/widgets.dart';
 
@@ -51,7 +50,7 @@ class NewPostsPill extends StatelessWidget {
                         border: hasNew ? Border(left: BorderSide(color: h.accent, width: 3)) : null,
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        HIcon(HIcons.arrowUp, size: 15, color: h.bg),
+                        HalftoneLiftArrow(key: ValueKey('lift-$visible-$hasNew'), size: 15, color: h.bg),
                         const SizedBox(width: 8),
                         Text(text.toUpperCase(), style: HalftoneType.label(h.bg, size: 11.5)),
                       ]),

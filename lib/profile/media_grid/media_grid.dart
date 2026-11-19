@@ -1,5 +1,6 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/refresh.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:pref/pref.dart';
@@ -60,7 +61,7 @@ class _MediaGridState extends State<MediaGrid> with AutomaticKeepAliveClientMixi
 
     var columns = PrefService.of(context).get<int>(optionMediaGridColumns) ?? 3;
 
-    return RefreshIndicator(
+    return HalftoneRefresh(
       onRefresh: () async => widget.controller.refresh(),
       child: PagingListener<int, MediaGridItem>(
         controller: widget.controller,

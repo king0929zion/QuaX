@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/refresh.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:provider/provider.dart';
 import 'package:quax/client/client.dart';
@@ -148,7 +149,7 @@ class PaginatedTweetList extends StatefulWidget {
 }
 
 class _PaginatedTweetListState extends State<PaginatedTweetList> {
-  final GlobalKey<RefreshIndicatorState> _refreshKey = GlobalKey<RefreshIndicatorState>();
+  final GlobalKey<HalftoneRefreshState> _refreshKey = GlobalKey<HalftoneRefreshState>();
   final GlobalKey _aboveKey = GlobalKey();
   final GlobalKey _belowKey = GlobalKey();
   final Key _centerKey = UniqueKey();
@@ -405,7 +406,7 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
 
   Widget _wrapWithRefresh(Widget child) {
     if (widget.onRefresh == null) return child;
-    return RefreshIndicator(key: _refreshKey, onRefresh: _onRefreshTriggered, child: child);
+    return HalftoneRefresh(key: _refreshKey, onRefresh: _onRefreshTriggered, child: child);
   }
 
   @override

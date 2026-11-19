@@ -1,6 +1,7 @@
 import 'package:dart_twitter_api/twitter_api.dart' show User;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pref/pref.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/halftone/haptics.dart';
@@ -29,6 +30,24 @@ TweetWithCard post(String id, String text, String handle) => TweetWithCard()
 TweetChain chainOf(TweetWithCard tweet) => TweetChain(id: tweet.idStr!, tweets: [tweet], isPinned: false);
 
 void main() {
+  group('Round 9: profiles and one-tap mute', () {
+    test("Should let a profile owner's posts through, and keep folding the rest", () {
+      final filter = MuteFilter(words: ['spoiler'], accounts: ['@Owner', 'other']).allowing('owner');
+      expect(filter.matchChain(chainOf(post('1', 'hello', 'Owner'))), isNull, reason: 'The owner is allowed');
+      expect(filter.matchChain(chainOf(post('2', 'hello', 'other')))?.reason, '@other');
+      expect(filter.matchChain(chainOf(post('3', 'a spoiler', 'Owner')))?.reason, 'spoiler',
+          reason: 'Muted words still apply to the owner');
+    });
+
+    test('Should add an account once, ignoring case, and give back the list before', () {
+      final prefs = PrefServiceCache(defaults: {optionMutedAccounts: 'bot'});
+      expect(addMutedAccount(prefs, '@Someone'), 'bot');
+      expect(prefs.get<String>(optionMutedAccounts), 'bot\nSomeone');
+      addMutedAccount(prefs, 'someone');
+      expect(prefs.get<String>(optionMutedAccounts), 'bot\nSomeone', reason: 'No duplicate');
+    });
+  });
+
   group('Stored lists', () {
     test('Should read one entry per line, without blanks', () {
       expect(readMuteList(' spoiler \n\n@bot\n  '), ['spoiler', '@bot']);

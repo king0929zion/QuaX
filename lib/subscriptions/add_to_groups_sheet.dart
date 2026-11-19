@@ -18,12 +18,8 @@ Future<void> showGroupsSheet(BuildContext context, List<Subscription> selected, 
   // A Halftone `.sheet`: square, flush to the bottom, sliding up on the Halftone ease
   final choice = await showModalBottomSheet<_GroupsSheetChoice>(
     context: context,
+    sheetAnimationStyle: HalftoneMotionStyles.sheet(context),
     isScrollControlled: true,
-    sheetAnimationStyle: AnimationStyle(
-      duration: HalftoneDurations.sheet,
-      reverseDuration: const Duration(milliseconds: 350),
-      curve: kHalftoneEase,
-    ),
     builder: (_) => _GroupsSheet(selected: selected),
   );
   if (context.mounted) {

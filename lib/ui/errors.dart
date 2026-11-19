@@ -239,16 +239,31 @@ class FullPageErrorWidget extends FritterErrorWidget {
       this.retryText,
       this.screenName});
 
+  /// The connection is down or too slow, rather than X refusing or the app failing.
+  bool get offline => error is SocketException || error is TimeoutException || error is HandshakeException;
+
   @override
   Widget build(BuildContext context) {
     final card = SingleChildScrollView(
-      child: ErrorCard(
-          error: error,
-          stackTrace: stackTrace,
-          prefix: prefix,
-          onRetry: onRetry,
-          retryText: retryText,
-          screenName: screenName),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ErrorCard(
+            error: error,
+            stackTrace: stackTrace,
+            prefix: prefix,
+            onRetry: onRetry,
+            retryText: retryText,
+            screenName: screenName),
+        // Round 9: a drawing under the whole-page error (the card keeps the top, where the content it replaces was):
+        // the mast losing its signal when offline, a misregistered dot screen for the rest
+        Padding(
+          padding: const EdgeInsets.only(top: 24, bottom: 24),
+          child: Center(
+            child: offline
+                ? HalftoneOfflineArt(key: const ValueKey('offline-art'), width: 112)
+                : HalftoneGlitchArt(key: const ValueKey('glitch-art'), width: 112),
+          ),
+        ),
+      ]),
     );
     // Outside a scroll view, the error stands for a whole screen and must avoid the system bars itself. Inside one,
     // it sits below content that already does, such as a collapsing app bar, which leaves the padding in place
@@ -523,8 +538,8 @@ class _ExpandableDetailsState extends State<_ExpandableDetails> {
       behavior: HitTestBehavior.opaque,
       onTap: () => setState(() => _expanded = !_expanded),
       child: AnimatedSize(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
+        duration: Halftone.duration(context, HalftoneDurations.expand),
+        curve: kHalftoneEase,
         alignment: Alignment.topCenter,
         child: text,
       ),

@@ -1,5 +1,11 @@
 // Local mute filter: hides posts by word or by account, on this device only. Nothing is sent to X.
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
+import 'package:quax/halftone/haptics.dart';
+import 'package:quax/halftone/strings.dart';
+import 'package:quax/halftone/widgets.dart' show showHalftoneToast;
 import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
 
@@ -57,6 +63,14 @@ class MuteFilter {
 
   bool get isEmpty => words.isEmpty && accounts.isEmpty;
 
+  /// The same filter, letting [handle]'s own posts through: on a profile, the owner's posts are what was asked for,
+  /// while muted words and the other muted accounts they repost or quote still fold.
+  MuteFilter allowing(String? handle) {
+    if (handle == null) return this;
+    final h = normalizeMutedAccount(handle).toLowerCase();
+    return MuteFilter(words: words, accounts: accounts.where((a) => normalizeMutedAccount(a).toLowerCase() != h).toList());
+  }
+
   /// The first rule that hides [tweet]: its author, the author of what it reposts or quotes, or a word of their text.
   MuteMatch? matchTweet(TweetWithCard tweet) {
     if (isEmpty) return null;
@@ -86,4 +100,21 @@ class MuteFilter {
     }
     return null;
   }
+}
+
+/// Adds [handle] to the muted accounts (once, ignoring case) and returns the list as it was before.
+String addMutedAccount(BasePrefService prefs, String handle) {
+  final before = prefs.get<String>(optionMutedAccounts) ?? '';
+  prefs.set(optionMutedAccounts, writeMuteList([...readMuteList(before), normalizeMutedAccount(handle)]));
+  return before;
+}
+
+/// The "Mute @author" of the more menu: mutes in one tap, then offers to undo in the toast.
+void muteAuthor(BuildContext context, String handle) {
+  final prefs = PrefService.of(context, listen: false);
+  final s = HalftoneStrings.of(context);
+  final before = addMutedAccount(prefs, handle);
+  unawaited(HalftoneHaptics.light());
+  showHalftoneToast(context, s.mutedAuthor(normalizeMutedAccount(handle)),
+      action: s.undo, onAction: () => prefs.set(optionMutedAccounts, before));
 }

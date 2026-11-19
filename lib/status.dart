@@ -1,5 +1,6 @@
 import 'package:quax/halftone/states.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/tweet/muted_chain.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
@@ -245,14 +246,14 @@ class _StatusScreenState extends State<_StatusScreen> {
               highlightColor: Theme.of(context).colorScheme.primary,
               child: chain.id == widget.id && (chain.tweets.single.isTombstone ?? false)
                   ? _buildUnavailable(chain.tweets.single.text)
-                  : TweetConversation(
+                  : _gateReply(chain, TweetConversation(
                       id: chain.id,
                       tweets: chain.tweets,
                       username: null,
                       isPinned: chain.isPinned,
                       tweetOpened: widget.tweetOpened,
                       detail: chain.id == widget.id,
-                      initialMediaIndex: chain.id == widget.id ? widget.initialMediaIndex : 0),
+                      initialMediaIndex: chain.id == widget.id ? widget.initialMediaIndex : 0)),
             );
           },
           firstPageErrorIndicatorBuilder: (context) => FullPageErrorWidget(
@@ -271,6 +272,13 @@ class _StatusScreenState extends State<_StatusScreen> {
         ),
       ),
     );
+  }
+
+  /// Round 9: replies fold under the local mute filter like a feed does. The opened post itself, and the posts of its
+  /// thread above it, are never folded: they are what was opened.
+  Widget _gateReply(TweetChain chain, Widget child) {
+    if (chain.id == widget.id || chain.tweets.any((t) => t.idStr == widget.id)) return child;
+    return MuteGate(key: ValueKey('mute-${chain.id}'), chain: chain, child: child);
   }
 
   /// The opened post, which X does not show. Its author is known when it was opened from a link or a quote

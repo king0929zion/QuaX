@@ -3,6 +3,7 @@ import 'package:quax/halftone/icons.dart';
 
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/motion_kit.dart';
 import 'package:path/path.dart' as path;
 import 'package:pref/pref.dart';
 import 'package:quax/generated/l10n.dart';
@@ -791,6 +792,7 @@ Future<T?> showPlayerSheet<T>(
   if (!(controller.isFullScreen && isLandscapeVideo(controller))) {
     return showModalBottomSheet<T>(
       context: context,
+      sheetAnimationStyle: HalftoneMotionStyles.sheet(context),
       isScrollControlled: isScrollControlled,
       useRootNavigator: true,
       builder: builder,
@@ -867,6 +869,8 @@ Future<void> _openQualitySheet(
   await controller.setVolume(volume);
 }
 
+String videoFileName(String username, Uri videoUri) => '$username-${path.basename(videoUri.path)}';
+
 Future<void> downloadTweetVideo(BuildContext context, String username, String? downloadUrl) async {
   if (downloadUrl == null) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -876,7 +880,7 @@ Future<void> downloadTweetVideo(BuildContext context, String username, String? d
   }
 
   final videoUri = Uri.parse(downloadUrl);
-  final fileName = '$username-${path.basename(videoUri.path)}';
+  final fileName = videoFileName(username, videoUri);
 
   await downloadUriToPickedFile(
     context,

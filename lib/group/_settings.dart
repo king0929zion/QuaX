@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/motion_kit.dart';
 import 'package:quax/halftone/icons.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/database/entities.dart';
@@ -8,6 +9,7 @@ import 'package:quax/group/group_model.dart';
 void showFeedSettings(BuildContext context, GroupModel model) {
   showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: HalftoneMotionStyles.sheet(context),
       builder: (context) {
         return SafeArea(
             child: Column(

@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/tweet/muted_chain.dart';
+import 'package:quax/halftone/refresh.dart';
 
 import 'package:quax/client/client.dart';
 import 'package:quax/profile/profile.dart';
@@ -93,7 +95,7 @@ class _ProfileTweetsState extends State<ProfileTweets> with AutomaticKeepAliveCl
         );
       }
 
-      return RefreshIndicator(
+      return HalftoneRefresh(
         onRefresh: () async => _pagingController.refresh(),
         child: PagingListener<int, TweetChain>(
           controller: _pagingController,
@@ -104,8 +106,14 @@ class _ProfileTweetsState extends State<ProfileTweets> with AutomaticKeepAliveCl
             addAutomaticKeepAlives: false,
             builderDelegate: PagedChildBuilderDelegate(
               itemBuilder: (context, chain, index) {
-                return TweetConversation(
-                    id: chain.id, tweets: chain.tweets, username: widget.user.screenName!, isPinned: chain.isPinned);
+                // Round 9: the local mute filter applies here too, except to the profile's own posts
+                return MuteGate(
+                  key: ValueKey('mute-${chain.id}'),
+                  chain: chain,
+                  owner: widget.user.screenName,
+                  child: TweetConversation(
+                      id: chain.id, tweets: chain.tweets, username: widget.user.screenName!, isPinned: chain.isPinned),
+                );
               },
               firstPageErrorIndicatorBuilder: (context) => FullPageErrorWidget(
                 error: pagingErrorOf(state)?.error,

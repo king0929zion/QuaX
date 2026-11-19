@@ -65,4 +65,13 @@ class HalftoneStrings {
   String get haptics => _pick('Haptic feedback', '触感反馈', '触覚フィードバック');
   String get hapticsHint =>
       _pick('A light tap when you like, save, switch tabs or toggle', '点赞、收藏、切换页签和开关时轻震一下', 'いいね・保存・タブ切替・切り替え時に軽く振動');
+
+  // Round 9
+  String get pullToRefresh => _pick('Pull to refresh', '下拉刷新', '引っ張って更新');
+  String get releaseToRefresh => _pick('Release to refresh', '松开刷新', '離して更新');
+  String get refreshing => _pick('Refreshing', '正在刷新', '更新中');
+  String muteAuthor(String handle) => _pick('Mute @$handle', '静音 @$handle', '@$handle をミュート');
+  String mutedAuthor(String handle) => _pick('Muted @$handle', '已静音 @$handle', '@$handle をミュートしました');
+  String get undo => _pick('Undo', '撤销', '元に戻す');
+  String get offlineTitle => _pick('No connection', '没有网络', '接続がありません');
 }

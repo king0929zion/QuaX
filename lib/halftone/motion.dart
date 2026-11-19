@@ -361,13 +361,97 @@ class _HPopBurstState extends State<HPopBurst> with SingleTickerProviderStateMix
                 ),
               )
             : null;
+        // Round 9: a halftone burst — eight specks fly out with the ring, red squares and ink dots in turn
+        final specks = t < 1
+            ? IgnorePointer(
+                child: CustomPaint(
+                  size: Size.square(widget.ringSize),
+                  painter: _SpecksPainter(burstT, widget.ringSize, accent, Halftone.of(context).ink),
+                ),
+              )
+            : null;
         return Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
           ?ring,
+          ?specks,
           Transform.scale(scale: t < 1 ? _pop(t) : 1, child: child),
         ]);
       },
     );
   }
+}
+
+/// The specks of the like burst: 8 around the heart, flying from 35% to 120% of the ring and shrinking as they go.
+class _SpecksPainter extends CustomPainter {
+  final double t;
+  final double ring;
+  final Color accent;
+  final Color ink;
+
+  _SpecksPainter(this.t, this.ring, this.accent, this.ink);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final fade = (1 - t).clamp(0.0, 1.0);
+    final red = Paint()..color = accent.withValues(alpha: fade);
+    final dot = Paint()..color = ink.withValues(alpha: fade * .8);
+    for (var k = 0; k < 8; k++) {
+      final a = math.pi / 8 + k * math.pi / 4;
+      final d = ring * (.35 + .85 * t);
+      final p = c + Offset(math.cos(a), math.sin(a)) * d;
+      final s = 3.2 * (1 - t * .7);
+      if (k.isEven) {
+        canvas.drawRect(Rect.fromCenter(center: p, width: s, height: s), red);
+      } else {
+        canvas.drawCircle(p, s * .45, dot);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SpecksPainter old) => old.t != t || old.accent != accent || old.ink != ink;
+}
+
+/// `HTick`: a short press-and-land for toggles that are not a heart (save, bookmark): the glyph dips to 80% and lands
+/// on the overshoot ease when [active] turns on. Still when motion is off.
+class HTick extends StatefulWidget {
+  final Widget child;
+  final bool active;
+
+  const HTick({super.key, required this.child, required this.active});
+
+  @override
+  State<HTick> createState() => _HTickState();
+}
+
+class _HTickState extends State<HTick> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: HalftoneDurations.roll, value: 1);
+
+  @override
+  void didUpdateWidget(covariant HTick oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active && !oldWidget.active && !Halftone.reduceMotion(context)) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        child: widget.child,
+        builder: (context, child) {
+          final t = _c.value;
+          if (t >= 1) return child!;
+          // Down to .8 in the first third, then up past 1 and back on the overshoot curve; drops 3px like a ribbon
+          final scale = t < .3 ? 1 - .2 * (t / .3) : .8 + .2 * kHalftoneOvershoot.transform((t - .3) / .7);
+          final dy = t < .3 ? -3 * (1 - t / .3) : 0.0;
+          return Transform.translate(offset: Offset(0, dy), child: Transform.scale(scale: scale, child: child));
+        },
+      );
 }
 
 // ---------------------------------------------------------------------------

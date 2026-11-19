@@ -68,7 +68,7 @@ class _SubscriptionImportScreenState extends State<SubscriptionImportScreen> {
     if (count == null || !size.exceedsLimit || !mounted) {
       return count ?? 1 << 31; // unknown count: import everything
     }
-    return showDialog<int>(
+    return showHalftoneDialog<int>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(L10n.of(context).import_subscriptions),

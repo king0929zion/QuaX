@@ -164,7 +164,7 @@ class SettingsGeneralFragment extends StatelessWidget {
                 subtitle: Text(l10n.share_base_url_description),
                 value: url == null || url.isEmpty ? null : Text(Uri.tryParse(url)?.host ?? url),
                 chevron: true,
-                onTap: () => showDialog<bool>(
+                onTap: () => showHalftoneDialog<bool>(
                   context: context,
                   builder: (_) => PrefService(service: prefs, child: _createShareBaseDialog(context, prefs)),
                 ),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/motion_kit.dart';
 import 'package:quax/halftone/icons.dart';
 import 'package:pref/pref.dart';
 import 'package:quax/constants.dart';
@@ -11,7 +12,7 @@ Future<void> checkForDiscord(BuildContext context) async {
     return;
   }
 
-  await showDialog(
+  await showHalftoneDialog(
     context: context,
     builder: (context) => const _DiscordInviteDialog(),
   );

@@ -72,6 +72,7 @@ abstract final class LucideGlyphs {
   static const lFlag = HalftoneGlyph(['M 4 22 V 4 a 1 1 0 0 1 .4 -.8 A 6 6 0 0 1 8 2 c 3 0 5 2 7.333 2 q 2 0 3.067 -.8 A 1 1 0 0 1 20 4 v 10 a 1 1 0 0 1 -.4 .8 A 6 6 0 0 1 16 16 c -3 0 -5 -2 -8 -2 a 6 6 0 0 0 -4 1.528']);
   static const lFlaskConical = HalftoneGlyph(['M 14 2 v 6 a 2 2 0 0 0 .245 .96 l 5.51 10.08 A 2 2 0 0 1 18 22 H 6 a 2 2 0 0 1 -1.755 -2.96 l 5.51 -10.08 A 2 2 0 0 0 10 8 V 2', 'M 6.453 15 h 11.094', 'M 8.5 2 h 7']);
   static const lFolder = HalftoneGlyph(['M 20 20 a 2 2 0 0 0 2 -2 V 8 a 2 2 0 0 0 -2 -2 h -7.9 a 2 2 0 0 1 -1.69 -.9 L 9.6 3.9 A 2 2 0 0 0 7.93 3 H 4 a 2 2 0 0 0 -2 2 v 13 a 2 2 0 0 0 2 2 Z']);
+  static const lFolderDown = HalftoneGlyph(['M 20 20 a 2 2 0 0 0 2 -2 V 8 a 2 2 0 0 0 -2 -2 h -7.9 a 2 2 0 0 1 -1.69 -.9 L 9.6 3.9 A 2 2 0 0 0 7.93 3 H 4 a 2 2 0 0 0 -2 2 v 13 a 2 2 0 0 0 2 2 Z', 'M 12 10 v 6', 'm 15 13 -3 3 -3 -3']);
   static const lFolderPlus = HalftoneGlyph(['M 12 10 v 6', 'M 9 13 h 6', 'M 20 20 a 2 2 0 0 0 2 -2 V 8 a 2 2 0 0 0 -2 -2 h -7.9 a 2 2 0 0 1 -1.69 -.9 L 9.6 3.9 A 2 2 0 0 0 7.93 3 H 4 a 2 2 0 0 0 -2 2 v 13 a 2 2 0 0 0 2 2 Z']);
   static const lFolders = HalftoneGlyph(['M 20 5 a 2 2 0 0 1 2 2 v 7 a 2 2 0 0 1 -2 2 H 9 a 2 2 0 0 1 -2 -2 V 5 a 2 2 0 0 1 2 -2 h 2.5 a 1.5 1.5 0 0 1 1.2 .6 l .6 .8 a 1.5 1.5 0 0 0 1.2 .6 z', 'M 3 8.268 a 2 2 0 0 0 -1 1.738 V 19 a 2 2 0 0 0 2 2 h 11 a 2 2 0 0 0 1.732 -1']);
   static const lGamepad2 = HalftoneGlyph(['M6 11L10 11', 'M8 9L8 13', 'M15 12L15.01 12', 'M18 10L18.01 10', 'M 17.32 5 H 6.68 a 4 4 0 0 0 -3.978 3.59 c -.006 .052 -.01 .101 -.017 .152 C 2.604 9.416 2 14.456 2 16 a 3 3 0 0 0 3 3 c 1 0 1.5 -.5 2 -1 l 1.414 -1.414 A 2 2 0 0 1 9.828 16 h 4.344 a 2 2 0 0 1 1.414 .586 L 17 18 c .5 .5 1 1 2 1 a 3 3 0 0 0 3 -3 c 0 -1.545 -.604 -6.584 -.685 -7.258 -.007 -.05 -.011 -.1 -.017 -.151 A 4 4 0 0 0 17.32 5 z']);
@@ -202,6 +203,8 @@ final Map<IconData, HalftoneGlyph> _lucideForMaterial = {
   Icons.check: LucideGlyphs.lCheck,
   Icons.share: LucideGlyphs.lShare,
   Icons.settings: LucideGlyphs.lSettings,
+  Icons.download_for_offline_outlined: LucideGlyphs.lFolderDown,
+  Icons.download_for_offline: LucideGlyphs.lFolderDown,
   Icons.link: LucideGlyphs.lLink,
   Icons.favorite: LucideGlyphs.lHeart,
   Icons.favorite_border: LucideGlyphs.lHeart,

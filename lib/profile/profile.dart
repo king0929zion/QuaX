@@ -660,7 +660,7 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
         // If we haven't resized the description widget yet, display an overlay container so we don't see the resize
         // TODO: This flickers
         AnimatedSwitcher(
-          duration: const Duration(milliseconds: 150),
+          duration: Halftone.duration(context, HalftoneDurations.quick),
           child: headerResized
               ? Container(key: const Key('loaded'))
               : Container(

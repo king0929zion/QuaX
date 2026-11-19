@@ -2,6 +2,7 @@ import 'package:quax/halftone/states.dart';
 import 'package:dart_twitter_api/twitter_api.dart';
 import 'package:quax/halftone/icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/refresh.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
@@ -57,7 +58,7 @@ class _TrendsListState extends State<TrendsList> {
 
         var numberFormat = NumberFormat.compact(locale: formattingLocale());
 
-        return RefreshIndicator(
+        return HalftoneRefresh(
             onRefresh: () async {
               model.loadTrends();
             },

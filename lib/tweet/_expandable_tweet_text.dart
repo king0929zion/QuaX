@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/tokens.dart';
 import 'package:quax/generated/l10n.dart';
 
 class ExpandableTweetText extends StatefulWidget {
@@ -44,8 +45,8 @@ class ExpandableTweetTextState extends State<ExpandableTweetText> {
       builder: (context, constraints) {
         final textIsTruncated = _textIsTruncated(constraints.maxWidth);
         return AnimatedSize(
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeInOut,
+          duration: Halftone.duration(context, HalftoneDurations.expand),
+          curve: kHalftoneEase,
           alignment: Alignment.topCenter,
           child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

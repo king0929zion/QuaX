@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/motion_kit.dart';
 import 'package:quax/halftone/icons.dart';
 
 const listSheetTilePadding = EdgeInsets.symmetric(horizontal: 24);
 
 Future<T?> showListSheet<T>(BuildContext context, WidgetBuilder builder) => showModalBottomSheet<T>(
   context: context,
+  sheetAnimationStyle: HalftoneMotionStyles.sheet(context),
   showDragHandle: true,
   isScrollControlled: true,
   useSafeArea: true,

@@ -5,10 +5,14 @@ import 'dart:ui' show ImageFilter;
 import 'package:quax/halftone/icons.dart';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/doodles.dart';
+import 'package:quax/halftone/motion_kit.dart';
 import 'package:quax/halftone/motion.dart';
 import 'package:quax/halftone/tokens.dart';
 
+export 'package:quax/halftone/doodles.dart';
 export 'package:quax/halftone/motion.dart';
+export 'package:quax/halftone/motion_kit.dart';
 export 'package:quax/halftone/tokens.dart';
 
 const double kHalftoneBarHeight = 52;
@@ -335,14 +339,47 @@ class HalftoneNavBar extends StatelessWidget {
   }
 }
 
-/// `.tabbar button:active .i{transform:scale(.88)}`
-class HalftoneNavIcon extends StatelessWidget {
+/// The selected icon of the bottom bar. Round 9: lands when its tab is chosen, dipping to 88% (`:active .i`) and
+/// springing back on the overshoot ease in .38s, in step with the red indicator sliding under it. Still when motion is
+/// off.
+class HalftoneNavIcon extends StatefulWidget {
   final Widget icon;
 
   const HalftoneNavIcon(this.icon, {super.key});
 
   @override
-  Widget build(BuildContext context) => icon;
+  State<HalftoneNavIcon> createState() => _HalftoneNavIconState();
+}
+
+class _HalftoneNavIconState extends State<HalftoneNavIcon> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: HalftoneDurations.roll, value: 1);
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (!Halftone.reduceMotion(context)) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        child: widget.icon,
+        builder: (context, child) {
+          final t = _c.value;
+          if (t >= 1) return child!;
+          final scale = t < .25 ? 1 - .12 * (t / .25) : .88 + .12 * kHalftoneOvershoot.transform((t - .25) / .75);
+          return Transform.scale(scale: scale, child: child);
+        },
+      );
 }
 
 // ---------------------------------------------------------------------------
@@ -413,7 +450,7 @@ class HalftoneFab extends StatelessWidget {
         curve: kHalftoneEase,
         child: AnimatedOpacity(
           opacity: hidden ? 0 : 1,
-          duration: reduce ? Duration.zero : const Duration(milliseconds: 300),
+          duration: reduce ? Duration.zero : HalftoneDurations.fadeIn,
           child: Tooltip(
             message: tooltip,
             child: HPressScale(
@@ -477,7 +514,10 @@ class HalftoneEmpty extends StatelessWidget {
   final String? message;
   final Widget? action;
 
-  const HalftoneEmpty({super.key, required this.title, this.message, this.action});
+  /// Round 9: the looping empty drawing above the title (three loops, then still).
+  final bool art;
+
+  const HalftoneEmpty({super.key, required this.title, this.message, this.action, this.art = true});
 
   @override
   Widget build(BuildContext context) {
@@ -485,6 +525,7 @@ class HalftoneEmpty extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 56),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (art) ...[const HalftoneEmptyArt(width: 112), const SizedBox(height: 18)],
         Text(title,
             textAlign: TextAlign.center,
             style: HalftoneType.title(h.ink, size: 22, weight: FontWeight.w800, tracking: -.02)),
@@ -635,7 +676,7 @@ class HalftoneSegmented<T> extends StatelessWidget {
         final w = c.maxWidth / options.length;
         return Stack(children: [
           AnimatedPositioned(
-            duration: reduce ? Duration.zero : const Duration(milliseconds: 400),
+            duration: reduce ? Duration.zero : HalftoneDurations.tabUnderline,
             curve: kHalftoneEase,
             left: w * index,
             width: w,
@@ -655,7 +696,7 @@ class HalftoneSegmented<T> extends StatelessWidget {
                     onTap: () => onChanged(o.$1),
                     child: Center(
                       child: AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 300),
+                        duration: reduce ? Duration.zero : HalftoneDurations.color,
                         style: HalftoneType.body(i == index ? h.bg : h.mute, size: 13, height: 1, weight: FontWeight.w600),
                         child: Text(o.$2, maxLines: 1, overflow: TextOverflow.ellipsis),
                       ),
@@ -715,13 +756,9 @@ Future<T?> showHalftoneSheet<T>({
 }) {
   return showModalBottomSheet<T>(
     context: context,
+    sheetAnimationStyle: HalftoneMotionStyles.sheet(context),
     isScrollControlled: isScrollControlled,
     useSafeArea: useSafeArea,
-    sheetAnimationStyle: AnimationStyle(
-      duration: HalftoneDurations.sheet,
-      reverseDuration: const Duration(milliseconds: 350),
-      curve: kHalftoneEase,
-    ),
     builder: (context) => SafeArea(
       top: false,
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [

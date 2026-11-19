@@ -9,6 +9,7 @@ import 'package:quax/halftone/theme.dart';
 import 'package:quax/halftone/icons.dart';
 import 'package:quax/halftone/tokens.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/motion_kit.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_portal/flutter_portal.dart';
 import 'package:quax/client/accounts.dart';
@@ -84,7 +85,7 @@ Future<void> checkForUpdates(BuildContext context) async {
           return;
         }
 
-        await showDialog(
+        await showHalftoneDialog(
           context: context,
           builder: (BuildContext context) {
             return AlertDialog(
@@ -580,6 +581,8 @@ class _FritterAppState extends State<FritterApp> {
                         disabled: _disableAnimations,
                         child: SecureContentScope(
                           enabled: _isSecure,
+                          // FLAG_SECURE already hides Recents; this cover would black out the app behind dialogs.
+                          protectInAppSwitcher: false,
                           child: child ?? Container(),
                         ),
                       ),
@@ -631,7 +634,7 @@ class _DefaultPageState extends State<DefaultPage> {
         openSpace(context, id);
         return;
       case UnknownResult():
-        showDialog(
+        showHalftoneDialog(
           context: context,
           builder: (BuildContext context) {
             return AlertDialog(

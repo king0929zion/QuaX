@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/refresh.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 
@@ -187,7 +188,7 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
 
     await showModalBottomSheet(
       context: context,
-      sheetAnimationStyle: AnimationStyle(duration: HalftoneDurations.sheet, curve: kHalftoneEase),
+      sheetAnimationStyle: HalftoneMotionStyles.sheet(context),
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -246,7 +247,7 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
       onState: (_, data) {
         var filtered = _applyFilter(data);
 
-        return RefreshIndicator(
+        return HalftoneRefresh(
           onRefresh: _refresh,
           child: filtered.isEmpty
               ? _buildEmptyState()
@@ -270,7 +271,7 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
         onRetry: () => model.listLikedTweets(),
       ),
       onLoading: (_) => HalftoneLoading.page(),
-      onState: (_, data) => RefreshIndicator(
+      onState: (_, data) => HalftoneRefresh(
         onRefresh: _refresh,
         child: data.isEmpty
             ? _buildEmptyState()

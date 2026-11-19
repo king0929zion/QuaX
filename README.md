@@ -68,6 +68,34 @@
 - 新增 Lucide 映射：arrow-up-to-line、image-down、message-square-off、user-x、vibrate、moon-star、sunset、sunrise、unfold-vertical、loader（共 183 个字形）。
 - 版本号带 `+halftone.N` 后缀；检查更新时只比较上游部分，不会误报“有新版本”。
 
+## 第九轮：合并 v4.23.1、动效统一与 SVG 动画（4.23.1+halftone.2）
+
+上游 v4.23.1（Flutter 3.50.0 / Dart 3.14、AGP 9.3.3、Gradle 9.5.0、Kotlin 2.4.21 内置）已合并：
+- “保存到文件夹”列表按自定义顺序排列；新增“下载全部媒体”操作按钮（默认关闭，设置 → 推文 → 自定义操作栏开启），在 Halftone 中映射为 Lucide `folder-down`；多图查看器顶栏同样出现。
+- `dart_twitter_api` 新导出的 `Size` 与 Flutter 的 `Size` 冲突，已改为 `show Media` 导入。
+
+动效统一（克制、利落；系统“移除动画”与应用内“关闭动画”时全部静止）：
+- 新增时长刻度 `HalftoneDurations.quick 150 / snap 200 / expand 250 / dialogIn 220 / dialogOut 160 / sheetOut 320`，曲线统一为 Halftone ease（`cubic-bezier(.2,.8,.2,1)`）与回弹曲线；`Halftone.duration(context, d)` 在关闭动画时返回 0。
+- `lib/halftone/motion_kit.dart`：所有底部面板（8 处）统一 `HalftoneMotionStyles.sheet`（进 500ms、出 320ms），弹出菜单 `menu`，全部对话框（12 处）改用 `showHalftoneDialog`：淡入 + 上浮 10px + 98%→100%，220ms 进、160ms 出；关闭动画时第一帧即完成。
+- 下拉刷新：6 处 Material 圆形刷新圈换成 `HalftoneRefresh`（保留 RefreshIndicator 的手势与 `show()`，只换外观），见下方网点动画。
+- 底部导航：选中图标“落下”——缩到 88% 再回弹（380ms），与红色指示条同步。
+- 收藏：书签“落带”小动效 `HTick`（下沉 3px、缩放回弹）；点赞：在原有 pop + 圆环外加 8 颗网点/红方块飞散。
+- 统一散落的硬编码时长（分段控件、加载遮罩、正文展开、错误详情展开、引导页主题选择、资料页头部），并让它们尊重关闭动画。
+
+SVG 动画元素（`lib/halftone/doodles.dart`、`lib/halftone/refresh.dart`；由 SVG path 与网点阵列组成，复用图标的 SVG path 解析器，CustomPainter 绘制，不新增依赖、不增加 APK 体积）：
+- 下拉刷新网点：9×2 网点随下拉从左到右长出（“下拉刷新”），够距离后中间变成红色方块（“松开刷新”，轻触感），刷新中网点波浪起伏、红块沿网点往返（“正在刷新”），完成后 300ms 收起。只在下拉/刷新时存在，空闲列表零重绘。
+- 空状态插画：发丝线框内的网点色调沿对角线流动，红色方块在墨线上跳两下；循环 3 次后静止。
+- 离线插画：天线依次亮起三道信号弧，信号断掉化成网点落下，红色方块“禁止”弹出；两次后静止。用于整页错误（SocketException / 超时 / 握手失败），放在错误卡片下方。
+- 其他错误插画：网点行左右错位又复位（像套印不准），红块跟着错位。
+- Halftone 标志：4×4 网点沿对角线长出，最后一格红色方块落下；用于侧边栏页头。
+- 引导页 Logo：Logo 透过一层沿对角线缩小的网点浮现（首次播放，之后直接显示）。
+- “回到顶部 / N 条新推文”：箭头上提两次并留下一个渐隐的点。
+- 性能与无障碍：每个插画用 RepaintBoundary 隔离，只在播放时重绘，播完停在最后一帧；不放在长列表行里；关闭动画时不启动 Ticker、直接显示最后一帧；装饰性图形对读屏隐藏，刷新状态以文字播报。
+
+实用：
+- 推文“更多”菜单一键“静音 @作者”，底部提示可“撤销”；静音后当前列表里该作者的推文立即折叠。“更多”按钮在启用时始终可用（菜单里至少有静音作者）。
+- 静音过滤现在也作用于推文详情页的回复（被打开的推文本身与其上文不折叠）和资料页时间线（资料页主人自己的推文不折叠；关键词与其他被静音账号照常折叠）。
+
 ## 构建
 
 ```bash
@@ -79,7 +107,7 @@ QUAX_KEYSTORE_PROPERTIES=/path/to/your.properties \
   flutter build apk --release --no-tree-shake-icons
 ```
 
-无 keystore 时 release 回退为 debug 签名，可之后用 `apksigner sign --ks <你的.jks>` 重新签名（Flutter 3.47.9，JDK 25）。
+无 keystore 时 release 回退为 debug 签名，可之后用 `apksigner sign --ks <你的.jks>` 重新签名（Flutter 3.50.0，JDK 25）。
 
 ---
 
@@ -93,7 +121,7 @@ QUAX_KEYSTORE_PROPERTIES=/path/to/your.properties \
 [![Build Status](https://img.shields.io/github/actions/workflow/status/teskann/quax/ci.yml?style=for-the-badge&logo=github)](https://github.com/teskann/quax/actions)
 ![Minimum Android version](https://img.shields.io/badge/Android-7.0+-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 [![Downloads](https://img.shields.io/github/downloads/teskann/quax/total?style=for-the-badge&logo=github)](https://github.com/teskann/quax/releases)
-![Flutter version](https://img.shields.io/badge/Flutter-3.47.9-54C5F8?style=for-the-badge&logo=flutter&logoColor=white)
+![Flutter version](https://img.shields.io/badge/Flutter-3.50.0-54C5F8?style=for-the-badge&logo=flutter&logoColor=white)
 ![Target SDK](https://img.shields.io/badge/Target%20SDK-37-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 
 **QuaX** is a free, open-source, privacy-focused client for X (formerly Twitter). It is forked

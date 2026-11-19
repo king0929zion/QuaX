@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quax/halftone/icons.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/halftone/doodles.dart';
 import 'package:quax/halftone/tokens.dart';
 import 'package:quax/onboarding/_entrance.dart';
 import 'package:quax/onboarding/_on_device_animation.dart';
@@ -22,7 +23,7 @@ class WelcomeStep extends StatelessWidget {
     return OnboardingPage(
       model: model,
       busy: model.isLoading,
-      icon: const _QuaxLogo(),
+      icon: HalftoneLogoReveal(play: !model.state.welcomePlayed, child: const _QuaxLogo()),
       title: l10n.onboarding_welcome_title,
       illustration: Column(children: [
         OnDeviceAnimation(skip: model.state.welcomePlayed, onPlayed: model.playedWelcome),

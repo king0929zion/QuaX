@@ -40,7 +40,7 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      showDialog(
+      showHalftoneDialog(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(L10n.of(context).logging_in_quax),
@@ -105,7 +105,7 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
                 Navigator.pop(context, account);
               } else if (mounted) {
                 Navigator.pop(context);
-                await showDialog(
+                await showHalftoneDialog(
                   context: context,
                   builder: (context) => AlertDialog(
                     title: Text(L10n.of(context).import_subscriptions),

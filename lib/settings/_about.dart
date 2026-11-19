@@ -4,6 +4,7 @@ import 'package:quax/halftone/settings.dart';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/motion_kit.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:quax/constants.dart';
@@ -37,7 +38,7 @@ class SettingsAboutFragment extends StatelessWidget {
       }
 
       if (context.mounted) {
-        showDialog(
+        showHalftoneDialog(
             context: context,
             builder: (context) {
               var content = JsonEncoder.withIndent(' ' * 2).convert(metadata);

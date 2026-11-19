@@ -2,6 +2,7 @@ import 'package:dart_twitter_api/twitter_api.dart' show User;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pref/pref.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/tweet/tweet.dart';
@@ -83,11 +84,36 @@ void main() {
     expect(find.byIcon(Icons.download), findsNothing, reason: 'There is nothing to download');
   });
 
-  testWidgets('Should hide the more button when no button is hidden', (tester) async {
+  testWidgets('Should keep the more button for muting the author when no button is hidden', (tester) async {
     final allEnabled = TweetActionsConfig(TweetAction.values.map((a) => TweetActionSetting(a, true)).toList());
     await pumpTweet(tester, allEnabled);
 
-    expect(find.byIcon(Icons.more_vert), findsNothing, reason: 'An empty menu is not worth a button');
+    await tester.ensureVisible(find.byIcon(Icons.more_vert));
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    expect(find.text('Mute @someone'), findsOneWidget, reason: 'The menu always offers to mute the author');
+    expect(find.text('Copy post link'), findsNothing, reason: 'Buttons already on the bar are not repeated');
+  });
+
+  testWidgets('Should mute the author in one tap, and undo it', (tester) async {
+    // The haptic tick has no platform in tests
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await pumpTweet(tester, defaultTweetActions.withToggled(TweetAction.more));
+
+    await tester.ensureVisible(find.byIcon(Icons.more_vert));
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mute @someone'));
+    await tester.pumpAndSettle();
+
+    final prefs = PrefService.of(tester.element(find.byType(TweetTile)), listen: false);
+    expect(prefs.get<String>(optionMutedAccounts), 'someone', reason: 'The author should join the muted accounts');
+    expect(find.text('Muted @someone'), findsOneWidget, reason: 'A toast should confirm it');
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(prefs.get<String>(optionMutedAccounts) ?? '', isEmpty, reason: 'Undo should restore the list');
   });
 
   testWidgets('Should copy the link of the tweet', (tester) async {

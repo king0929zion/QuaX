@@ -4,6 +4,7 @@ import 'package:quax/halftone/icons.dart';
 import 'package:dart_twitter_api/twitter_api.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/motion_kit.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/database/entities.dart';
@@ -134,6 +135,7 @@ class FollowButton extends StatelessWidget {
         var text = followed != null ? L10n.of(context).unsubscribe : L10n.of(context).subscribe;
 
         return PopupMenuButton<String>(
+          popUpAnimationStyle: HalftoneMotionStyles.menu(context),
           icon: icon,
           itemBuilder: (context) => [
             PopupMenuItem(value: 'toggle_subscribe', child: Text(text)),

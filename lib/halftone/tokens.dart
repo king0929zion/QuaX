@@ -53,6 +53,30 @@ abstract final class HalftoneDurations {
   static const color = Duration(milliseconds: 250);
   static const press = Duration(milliseconds: 250);
   static const fab = Duration(milliseconds: 400);
+
+  // Round 9: one short scale for everything that is not a prototype keyframe, so the app moves at one tempo.
+  // Restrained and crisp: feedback in 150ms, small swaps in 200ms, size changes in 250ms, never over 500ms.
+  /// Press feedback, small fades.
+  static const quick = Duration(milliseconds: 150);
+
+  /// Swapping one small thing for another (icons, labels, loading → content).
+  static const snap = Duration(milliseconds: 200);
+
+  /// A block growing or shrinking (expanding text, error details).
+  static const expand = Duration(milliseconds: 250);
+
+  /// Dialogs and menus open fast and leave faster.
+  static const dialogIn = Duration(milliseconds: 220);
+  static const dialogOut = Duration(milliseconds: 160);
+
+  /// Sheets leave faster than they come.
+  static const sheetOut = Duration(milliseconds: 320);
+
+  /// Pull to refresh: the dots settle back after a refresh.
+  static const refreshSettle = Duration(milliseconds: 300);
+
+  /// One loop of an illustration (empty, offline). Loops a few times, then rests.
+  static const doodleLoop = Duration(milliseconds: 2400);
 }
 
 /// The Halftone palette, exposed as a [ThemeExtension] so every widget can read
@@ -163,6 +187,9 @@ abstract final class Halftone {
   /// Whether motion should be skipped (system "remove animations" or the QuaX preference).
   static bool reduceMotion(BuildContext context) =>
       MediaQuery.maybeDisableAnimationsOf(context) == true || HalftoneMotion.maybeOf(context)?.disabled == true;
+
+  /// [d], or no time at all when motion is off.
+  static Duration duration(BuildContext context, Duration d) => reduceMotion(context) ? Duration.zero : d;
 }
 
 /// Carries the QuaX "disable animations" preference down the tree.

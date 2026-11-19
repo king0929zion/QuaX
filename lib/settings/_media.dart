@@ -165,6 +165,8 @@ class DownloadTypeSettingState extends State<DownloadTypeSetting> {
           HalftoneSettingsTile(
             glyph: HSettingIcons.folder,
             onTap: () async {
+              // Downloads are written with dart:io, which cannot use the content:// URI of pickDirectory().
+              // ignore: deprecated_member_use
               String? directoryPath = await FilePicker.getDirectoryPath();
 
               if (directoryPath == null) {

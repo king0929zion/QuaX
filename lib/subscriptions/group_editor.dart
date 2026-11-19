@@ -118,6 +118,7 @@ class _GroupEditorScreenState extends State<GroupEditorScreen> {
           const SizedBox(width: 12)
         else
           PopupMenuButton<void>(
+            popUpAnimationStyle: HalftoneMotionStyles.menu(context),
             tooltip: l10n.more_options,
             icon: HalftoneIcon(Icons.more_vert, color: h.ink),
             itemBuilder: (_) => [

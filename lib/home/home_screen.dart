@@ -250,10 +250,15 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('QuaX', style: HalftoneType.display(h.ink)),
-                const SizedBox(height: 6),
-                Text('HALFTONE', style: HalftoneType.label(h.accent, size: 11, tracking: .06)),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('QuaX', style: HalftoneType.display(h.ink)),
+                    const SizedBox(height: 6),
+                    Text('HALFTONE', style: HalftoneType.label(h.accent, size: 11, tracking: .06)),
+                  ]),
+                ),
+                const HalftoneMark(size: 36, delay: Duration(milliseconds: 150)),
               ]),
             ),
             Container(height: 2, color: h.ink),
@@ -329,7 +334,7 @@ class _ScaffoldWithBottomNavigationState extends State<ScaffoldWithBottomNavigat
           destinations: widget.pages
               .map((page) => NavigationDestination(
                     icon: page.icon,
-                    selectedIcon: page.selectedIcon,
+                    selectedIcon: HalftoneNavIcon(page.selectedIcon),
                     label: page.titleBuilder(context),
                   ))
               .toList(),

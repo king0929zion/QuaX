@@ -64,7 +64,8 @@ class ThemePicker extends StatelessWidget {
         _colors(prefs),
         // True black only applies to the dark mode
         AnimatedSize(
-          duration: const Duration(milliseconds: 200),
+          duration: Halftone.duration(context, HalftoneDurations.snap),
+          curve: kHalftoneEase,
           alignment: Alignment.topCenter,
           child: prefs.get<String>(optionThemeMode) == 'light'
               ? const SizedBox(width: double.infinity)
@@ -126,7 +127,8 @@ class _Swatch extends StatelessWidget {
         customBorder: const RoundedRectangleBorder(),
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: Halftone.duration(context, HalftoneDurations.snap),
+          curve: kHalftoneEase,
           decoration: BoxDecoration(
             color: fill,
             shape: BoxShape.rectangle,

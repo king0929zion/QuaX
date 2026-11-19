@@ -115,3 +115,14 @@
 - 构建：InstaBox nb，脚本 /data/work/b8.sh（analyze + build）、/data/work/test8.sh（先杀 Gradle/Kotlin 守护进程再全量测试 + 截图）；APK 分 30MB 块拉回本地，md5 校验后用 /workspace/work/qx423/sign.sh 本地签名
 - 验证（最终）：flutter analyze “No issues found”；全量 flutter test 1371 个全部通过（第七轮 1344 + 本轮 27）；APK com.teskann.quax.halftone / versionName 4.23.0+halftone.1 / versionCode 400001062 / minSdk 24 / targetSdk 37 / arm64-v8a+armeabi-v7a+x86_64；证书 SHA-256 58:2A:78:7F:…:99:96；15 个 .so 未压缩且 16K 对齐；zipalign -c -p 4 通过。签名同第七轮，可直接覆盖升级 4.23.0。
 - 未做 / 留待下轮：时间线推文“更多”菜单里一键静音该作者（需改 TweetAction 枚举与操作栏自定义）；静音过滤暂不作用于推文详情页的回复和资料页时间线；横屏/平板专用布局未做；space_card、space_screen 顶栏与视频控件仍是小圆形转圈；深色发丝线保留设计稿原值（对比 1.3:1）。
+
+## 第九轮（2026-11-19）合并 v4.23.1 + 动效统一 + 网点插画 + 一键静音作者，4.23.1+halftone.2 / 400001063
+- 合并上游 v4.23.1（Flutter 3.50.0 / Dart 3.14、AGP 9.3.3、Gradle 9.5.0、Kotlin 2.4.21）。冲突：lib/main.dart、lib/tweet/tweet.dart、pubspec.yaml（另 README、folder_picker、group_appearance_sheet、_media、_video_controls 有二次修改）。上游新增“下载全部媒体”操作按钮（默认关闭）映射 Lucide folder-down；dart_twitter_api 导出的 Size 与 Flutter 冲突，改为 `show Media` 导入。
+- 动效统一：HalftoneDurations 时长刻度 + Halftone ease；lib/halftone/motion_kit.dart（8 处底部面板、弹出菜单、12 处对话框 showHalftoneDialog）；底栏图标落下回弹、收藏 HTick、点赞网点飞散；散落硬编码时长统一并尊重“关闭动画”。
+- SVG/CustomPainter 插画（lib/halftone/doodles.dart、lib/halftone/refresh.dart，无新依赖）：下拉刷新网点（6 处替换 Material 刷新圈）、空状态、离线（放在错误卡片下方）、其他错误套印错位、侧边栏 Halftone 标志、引导页 Logo 网点浮现、回到顶部/新推文箭头。RepaintBoundary 隔离，播完静止，减少动画时直接末帧。
+- 实用：推文“更多”菜单“静音 @作者”+ 撤销提示，当前列表立即折叠；静音过滤作用于详情页回复（主推文与上文不折叠）和资料页时间线（主人自己的推文不折叠）。注意上游默认关闭“更多”按钮，需在 设置 → 推文 → 自定义操作栏 开启。
+- 测试：新增 test/halftone/halftone_round9_test.dart（截图 36–47 带断言）；errors_test 的 2 个失败（错误插画位置）已通过把插画移到卡片下方修复。
+- 截图：36_refresh_pulling、37_refresh_refreshing、38_empty_feed、39_offline_dark、40_error_glitch、41_mark_reveal_lift、42_like_burst、43_dialog、44_profile_mute、45_more_mute_author、46_muted_toast、47_reduced_motion
+- 构建：InstaBox /data/work/all9.sh（analyze → 全量 test + 截图 → `flutter build apk --release --no-tree-shake-icons --build-name=4.23.1+halftone.2 --build-number=400001063`）；APK 30MB 分片拉回、md5 校验，/workspace/work/qx9/sign9.sh 本地签名。
+- 验证（最终）：flutter analyze “No issues found”；全量 flutter test 1405 个全部通过；APK com.teskann.quax.halftone / versionName 4.23.1+halftone.2 / versionCode 400001063 / arm64-v8a+armeabi-v7a+x86_64；证书 SHA-256 58:2A:78:7F:…:99:96；15 个 .so 未压缩且 16K 对齐；build-tools 37 `zipalign -c -P 16 4` 通过、`apksigner verify` 通过（v2+v3）。签名同前，可直接覆盖升级 4.23.0+halftone.1。
+- 未做 / 留待下轮：横屏/平板布局；space_card、space_screen 顶栏与视频控件的小圆形转圈；深色发丝线对比度 1.3:1；下拉刷新提示框在下拉中途半透明，会透出下方第一行内容（松手刷新后不透明）。

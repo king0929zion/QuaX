@@ -6,7 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:quax/halftone/haptics.dart';
+import 'package:quax/halftone/strings.dart';
+import 'package:quax/tweet/mute_filter.dart';
 import 'package:quax/tweet/text_spacing.dart';
+import 'package:dart_twitter_api/twitter_api.dart' show Media;
 import 'package:quax/client/client.dart';
 import 'package:quax/community/community_screen.dart';
 import 'package:quax/constants.dart';
@@ -293,7 +296,11 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
   Widget _buildFooterBar(_FooterData data) {
     final config = parseTweetActions(PrefService.of(context).get<String>(optionTweetActions));
     final menuActions = config.disabled.where(data.fitsMenu).toList();
-    final actions = config.enabled.where(data.isAvailable).where((a) => a != TweetAction.more || menuActions.isNotEmpty);
+    // Round 9: the menu always offers to mute the author, so "more" stays whenever it is enabled and the author is known
+    final canMute = data.tweet.user?.screenName != null;
+    final actions = config.enabled
+        .where(data.isAvailable)
+        .where((a) => a != TweetAction.more || menuActions.isNotEmpty || canMute);
 
     final buttons = actions.map((a) => _buildFooterAction(a, data, menuActions)).toList();
     if (_detail && !data.isArticle) {
@@ -367,6 +374,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
         TweetAction.copyLink => () => copyToClipboard(context, data.link, L10n.of(context).link_copied),
         TweetAction.copyText => () => copyToClipboard(context, data.tweetText, L10n.of(context).text_copied),
         TweetAction.download => () => _downloadCurrentMedia(data.tweet),
+        TweetAction.downloadAll => () => downloadAllTweetMedia(context, data.media, data.tweet.user!.screenName!),
       };
 
   /// Opens the community the post was posted in. Hidden in that community, where every post would show it.
@@ -389,15 +397,19 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
       };
 
   void _showMoreActions(_FooterData data, List<TweetAction> actions) {
-    showMoreActionsSheet(
-        context,
-        actions
-            .map((a) => MoreActionsEntry(
-                icon: _menuIcon(a, data.tweet),
-                label: tweetActionLabel(context, a),
-                count: data.count(a),
-                onTap: _actionCallback(a, data)))
-            .toList());
+    final handle = data.tweet.user?.screenName;
+    showMoreActionsSheet(context, [
+      ...actions.map((a) => MoreActionsEntry(
+          icon: _menuIcon(a, data.tweet),
+          label: tweetActionLabel(context, a),
+          count: data.count(a),
+          onTap: _actionCallback(a, data))),
+      if (handle != null)
+        MoreActionsEntry(
+            icon: Icons.volume_off,
+            label: HalftoneStrings.of(context).muteAuthor(handle),
+            onTap: () => muteAuthor(context, handle)),
+    ]);
   }
 
   Widget _buildLikeButton(_FooterData data) {
@@ -449,7 +461,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
               setState(() {});
             }
           },
-          child: button,
+          child: HTick(active: isSaved, child: button),
         ),
       );
     });
@@ -488,7 +500,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
 
     showModalBottomSheet(
         context: context,
-        sheetAnimationStyle: AnimationStyle(duration: HalftoneDurations.sheet, curve: kHalftoneEase),
+        sheetAnimationStyle: HalftoneMotionStyles.sheet(context),
         builder: (context) {
           return SafeArea(
               child: Column(
@@ -1164,13 +1176,16 @@ class _FooterData {
 
   String get link => '$shareBaseUrl/${tweet.user!.screenName}/status/${tweet.idStr}';
 
-  bool get hasMedia => tweet.extendedEntities?.media?.isNotEmpty ?? false;
+  List<Media> get media => tweet.extendedEntities?.media ?? const [];
+
+  bool get hasMedia => media.isNotEmpty;
 
   bool isAvailable(TweetAction action) => switch (action) {
         TweetAction.retweet => tweet.retweetCount != null && tweet.quoteCount != null,
         TweetAction.views => tweet.viewCount != null,
         TweetAction.translate || TweetAction.copyText => !isArticle,
         TweetAction.download => hasMedia,
+        TweetAction.downloadAll => media.length > 1,
         _ => true,
       };
 

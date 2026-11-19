@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/motion_kit.dart';
 
 /// Asks to confirm an action. Returns whether it was confirmed.
 Future<bool> confirm(
@@ -8,7 +9,7 @@ Future<bool> confirm(
   required String cancelLabel,
   required String confirmLabel,
 }) async =>
-    await showDialog<bool>(
+    await showHalftoneDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(title),
