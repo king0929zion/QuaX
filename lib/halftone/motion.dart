@@ -418,7 +418,11 @@ class HTick extends StatefulWidget {
   final Widget child;
   final bool active;
 
-  const HTick({super.key, required this.child, required this.active});
+  /// Round 10: as the glyph lands, two ink dots and the red square drop from its notch, like a bookmark being folded
+  /// into the page.
+  final bool drops;
+
+  const HTick({super.key, required this.child, required this.active, this.drops = false});
 
   @override
   State<HTick> createState() => _HTickState();
@@ -449,9 +453,48 @@ class _HTickState extends State<HTick> with SingleTickerProviderStateMixin {
           // Down to .8 in the first third, then up past 1 and back on the overshoot curve; drops 3px like a ribbon
           final scale = t < .3 ? 1 - .2 * (t / .3) : .8 + .2 * kHalftoneOvershoot.transform((t - .3) / .7);
           final dy = t < .3 ? -3 * (1 - t / .3) : 0.0;
-          return Transform.translate(offset: Offset(0, dy), child: Transform.scale(scale: scale, child: child));
+          final glyph = Transform.translate(offset: Offset(0, dy), child: Transform.scale(scale: scale, child: child));
+          if (!widget.drops || t < .3) return glyph;
+          final h = Halftone.of(context);
+          return Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+            glyph,
+            IgnorePointer(
+              child: CustomPaint(
+                key: const ValueKey('htick-drops'),
+                size: const Size.square(20),
+                painter: _DropsPainter((t - .3) / .7, h.ink, h.accent),
+              ),
+            ),
+          ]);
         },
       );
+}
+
+/// Two ink dots and the red square falling from the bottom of a bookmark glyph, fading as they go.
+class _DropsPainter extends CustomPainter {
+  final double t;
+  final Color ink;
+  final Color accent;
+
+  _DropsPainter(this.t, this.ink, this.accent);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final fade = (1 - t).clamp(0.0, 1.0);
+    final fall = Curves.easeIn.transform(t.clamp(0.0, 1.0));
+    final base = Offset(size.width / 2, size.height * .78);
+    for (var k = 0; k < 3; k++) {
+      final p = base + Offset((k - 1) * 4.5, 2 + (8 + 3.0 * k) * fall);
+      if (k == 1) {
+        canvas.drawRect(Rect.fromCenter(center: p, width: 3.4, height: 3.4), Paint()..color = accent.withValues(alpha: fade));
+      } else {
+        canvas.drawCircle(p, 1.3, Paint()..color = ink.withValues(alpha: fade * .8));
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DropsPainter old) => old.t != t || old.ink != ink || old.accent != accent;
 }
 
 // ---------------------------------------------------------------------------

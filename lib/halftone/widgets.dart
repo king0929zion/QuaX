@@ -9,6 +9,7 @@ import 'package:quax/halftone/doodles.dart';
 import 'package:quax/halftone/motion_kit.dart';
 import 'package:quax/halftone/motion.dart';
 import 'package:quax/halftone/tokens.dart';
+import 'package:quax/halftone/motion_art.dart';
 
 export 'package:quax/halftone/doodles.dart';
 export 'package:quax/halftone/motion.dart';
@@ -517,7 +518,14 @@ class HalftoneEmpty extends StatelessWidget {
   /// Round 9: the looping empty drawing above the title (three loops, then still).
   final bool art;
 
-  const HalftoneEmpty({super.key, required this.title, this.message, this.action, this.art = true});
+  /// Round 10: another drawing in place of the empty one (the magnifier of a search with no results).
+  final Widget? artwork;
+
+  const HalftoneEmpty({super.key, required this.title, this.message, this.action, this.art = true, this.artwork});
+
+  /// A search that found nothing: the magnifier drawing over the title.
+  factory HalftoneEmpty.search({Key? key, required String title, String? message}) =>
+      HalftoneEmpty(key: key, title: title, message: message, artwork: const HalftoneSearchArt(width: 112));
 
   @override
   Widget build(BuildContext context) {
@@ -525,7 +533,7 @@ class HalftoneEmpty extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 56),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        if (art) ...[const HalftoneEmptyArt(width: 112), const SizedBox(height: 18)],
+        if (art) ...[artwork ?? const HalftoneEmptyArt(width: 112), const SizedBox(height: 18)],
         Text(title,
             textAlign: TextAlign.center,
             style: HalftoneType.title(h.ink, size: 22, weight: FontWeight.w800, tracking: -.02)),

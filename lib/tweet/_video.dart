@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:quax/halftone/motion_art.dart';
 import 'package:quax/halftone/icons.dart';
 import 'dart:math';
 import 'dart:ui' as ui;
@@ -509,7 +510,7 @@ class _TweetVideoState extends State<TweetVideo> with WidgetsBindingObserver {
               children: [
                 if (widget.metadata.imageUrl != null)
                   Image.network(widget.metadata.imageUrl!, fit: BoxFit.cover),
-                if (!widget.disableControls) const Center(child: CircularProgressIndicator()),
+                if (!widget.disableControls) const Center(child: HalftoneDotLoader(color: Colors.white)),
                 // A GIF shown static (still buffering, or no decoder available)
                 // gets a "GIF" label; it fades out with the poster once it plays.
                 if (widget.disableControls)
@@ -609,7 +610,7 @@ class _TweetVideoState extends State<TweetVideo> with WidgetsBindingObserver {
         children: [
           if (widget.metadata.imageUrl != null)
             Positioned.fill(child: Image.network(widget.metadata.imageUrl!, fit: BoxFit.cover)),
-          if (loading) const CircularProgressIndicator(),
+          if (loading) const HalftoneDotLoader(color: Colors.white),
           if (!loading) const Positioned(left: 6, bottom: 6, child: GifBadge()),
         ],
       ),

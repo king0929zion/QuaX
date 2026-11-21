@@ -157,8 +157,10 @@ class HalftoneRefreshState extends State<HalftoneRefresh> with TickerProviderSta
               final eased = Curves.easeOut.transform(travel);
               return Transform.translate(
                 offset: Offset(0, 6 + 8 * eased),
+                // Round 10: the plate is opaque from the first pixel of the pull (it used to fade in with it and let the
+                // first post show through); only its dots and words fade in. It fades as a whole once it is leaving.
                 child: Opacity(
-                  opacity: (phase == null ? shown : math.min(1.0, .2 + progress * 1.6)).clamp(0.0, 1.0),
+                  opacity: (phase == null ? shown : 1.0).clamp(0.0, 1.0),
                   child: Transform.scale(
                     scale: phase == null ? .85 + .15 * shown : .85 + .15 * eased,
                     child: Center(
@@ -166,6 +168,7 @@ class HalftoneRefreshState extends State<HalftoneRefresh> with TickerProviderSta
                         phase: phase ?? HalftoneRefreshPhase.refreshing,
                         progress: progress,
                         wave: _wave,
+                        contentOpacity: phase == null ? 1 : math.min(1.0, .2 + progress * 1.6),
                       ),
                     ),
                   ),
@@ -185,7 +188,11 @@ class HalftoneRefreshTag extends StatelessWidget {
   final double progress;
   final Animation<double>? wave;
 
-  const HalftoneRefreshTag({super.key, required this.phase, required this.progress, this.wave});
+  /// How far the dots and the label have faded in; the plate itself is always opaque.
+  final double contentOpacity;
+
+  const HalftoneRefreshTag(
+      {super.key, required this.phase, required this.progress, this.wave, this.contentOpacity = 1});
 
   @override
   Widget build(BuildContext context) {
@@ -205,11 +212,14 @@ class HalftoneRefreshTag extends StatelessWidget {
           height: 32,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(color: h.bg, border: Border.all(color: h.ink, width: 1.5)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            HalftoneRefreshDots(phase: phase, progress: progress, wave: wave),
-            const SizedBox(width: 10),
-            Text(label.toUpperCase(), maxLines: 1, style: HalftoneType.label(h.ink, size: 10.5)),
-          ]),
+          child: Opacity(
+            opacity: contentOpacity.clamp(0.0, 1.0),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              HalftoneRefreshDots(phase: phase, progress: progress, wave: wave),
+              const SizedBox(width: 10),
+              Text(label.toUpperCase(), maxLines: 1, style: HalftoneType.label(h.ink, size: 10.5)),
+            ]),
+          ),
         ),
       ),
     );

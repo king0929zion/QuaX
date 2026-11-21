@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:quax/halftone/motion_art.dart';
 import 'package:quax/halftone/icons.dart';
 
 import 'package:better_player_plus/better_player_plus.dart';
@@ -230,7 +231,7 @@ class _BufferingIndicator extends StatelessWidget {
     return _PlayerListenable(
       controller: controller,
       builder: (context, value) => value.isBuffering
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: HalftoneDotLoader(color: Colors.white))
           : const SizedBox.shrink(),
     );
   }

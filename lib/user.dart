@@ -1,5 +1,6 @@
 // ignore: implementation_imports - convertTwitterDateTime is not exported by twitter_api.dart
 import 'package:dart_twitter_api/src/utils/date_utils.dart';
+import 'package:quax/halftone/motion_art.dart';
 import 'package:quax/halftone/icons.dart';
 import 'package:dart_twitter_api/twitter_api.dart';
 import 'package:extended_image/extended_image.dart';
@@ -136,7 +137,7 @@ class FollowButton extends StatelessWidget {
 
         return PopupMenuButton<String>(
           popUpAnimationStyle: HalftoneMotionStyles.menu(context),
-          icon: icon,
+          icon: HDrawCheck(active: followed != null, child: icon),
           itemBuilder: (context) => [
             PopupMenuItem(value: 'toggle_subscribe', child: Text(text)),
             PopupMenuItem(

@@ -1,3 +1,4 @@
+import 'package:quax/halftone/motion_art.dart';
 import 'package:quax/halftone/states.dart';
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
@@ -270,12 +271,11 @@ class _DownloadProgress extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               Positioned.fill(
-                child: CircularProgressIndicator(
+                child: HalftoneDotRing(
                   value: f,
-                  strokeWidth: 2,
-                  strokeCap: StrokeCap.butt,
+                  size: 30,
                   color: h.accent,
-                  backgroundColor: h.line,
+                  trackColor: h.line,
                   semanticsLabel: L10n.of(context).downloading_media,
                   semanticsValue: f == null ? null : '${(f * 100).round()}%',
                 ),

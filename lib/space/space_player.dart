@@ -1,3 +1,4 @@
+import 'package:quax/halftone/motion_art.dart';
 import 'package:quax/halftone/states.dart';
 import 'package:better_player_plus/better_player_plus.dart'
     hide VisibilityDetector, VisibilityDetectorController, VisibilityInfo;
@@ -231,7 +232,7 @@ class _PlayButton extends StatelessWidget {
             ? SizedBox.square(
                 key: const ValueKey('loading'),
                 dimension: 36,
-                child: CircularProgressIndicator(strokeWidth: 2, color: h.bg),
+                child: HalftoneDotRing(size: 36, color: h.bg, trackColor: h.bg.withValues(alpha: .35)),
               )
             : TweenAnimationBuilder<double>(
                 key: const ValueKey('ready'),

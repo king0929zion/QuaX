@@ -5,6 +5,7 @@ import 'package:auto_direction/auto_direction.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:quax/halftone/motion_art.dart';
 import 'package:quax/halftone/haptics.dart';
 import 'package:quax/halftone/strings.dart';
 import 'package:quax/tweet/mute_filter.dart';
@@ -278,7 +279,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
       case TranslationStatus.translating:
         return const Padding(
           padding: EdgeInsets.symmetric(horizontal: 24),
-          child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+          child: HalftoneDotRing(size: 18),
         );
       case TranslationStatus.translationFailed:
         return _createFooterIconButton(
@@ -461,7 +462,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
               setState(() {});
             }
           },
-          child: HTick(active: isSaved, child: button),
+          child: HTick(active: isSaved, drops: true, child: button),
         ),
       );
     });

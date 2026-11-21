@@ -1,6 +1,7 @@
 import 'package:flutter_triple/flutter_triple.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:quax/halftone/motion_art.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/halftone/icons.dart';
 import 'package:quax/halftone/tokens.dart';
@@ -30,7 +31,7 @@ class SpaceCard extends StatelessWidget {
           return ScopedBuilder<SpaceModel, Space>(
             store: model,
             onLoading: (_) => const _SpaceCardFrame(
-              child: SizedBox(height: 180, child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
+              child: SizedBox(height: 180, child: Center(child: HalftoneDotLoader())),
             ),
             onError: (context, error) => ErrorCard(
               error: error,

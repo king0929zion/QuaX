@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:quax/halftone/states.dart';
+import 'package:quax/halftone/motion_art.dart';
 import 'dart:math';
 
 import 'package:flutter_triple/flutter_triple.dart';
@@ -292,7 +293,16 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
     await _refreshKey.currentState?.show();
   }
 
-  Widget _buildChain(BuildContext context, TweetChain chain) {
+  /// Round 10: on a tablet or in landscape, posts keep a readable width ([kHalftoneReadableWidth]) in the middle of
+  /// the screen instead of running edge to edge.
+  static Widget readable(Widget child) => Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: kHalftoneReadableWidth), child: child),
+      );
+
+  Widget _buildChain(BuildContext context, TweetChain chain) => readable(_chain(context, chain));
+
+  Widget _chain(BuildContext context, TweetChain chain) {
     final muted = _revealed.contains(chain.id) ? null : _mute.matchChain(chain);
     if (muted != null) {
       return MutedChainRow(
@@ -469,7 +479,7 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
         addAutomaticKeepAlives: false,
         builderDelegate: PagedChildBuilderDelegate(
           itemBuilder: (context, chain, index) => _buildChain(context, chain),
-          firstPageProgressIndicatorBuilder: (context) => const HalftoneTweetSkeleton(),
+          firstPageProgressIndicatorBuilder: (context) => readable(const HalftoneTweetSkeleton()),
           firstPageErrorIndicatorBuilder: (context) => FullPageErrorWidget(
             error: pagingErrorOf(state)?.error,
             stackTrace: pagingErrorOf(state)?.stackTrace,
@@ -483,6 +493,8 @@ class _PaginatedTweetListState extends State<PaginatedTweetList> {
             onRetry: fetchNextPage,
           ),
           noItemsFoundIndicatorBuilder: (context) => Center(child: HalftoneEmpty(title: widget.emptyMessage)),
+          // Round 10: the end of the feed, drawn once
+          noMoreItemsIndicatorBuilder: (context) => readable(const HalftoneListEnd()),
         ),
       );
 }

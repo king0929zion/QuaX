@@ -422,7 +422,7 @@ class _TweetMediaViewState extends State<TweetMediaView> {
         foregroundColor: ink,
         iconTheme: const IconThemeData(color: ink),
         actionsIconTheme: const IconThemeData(color: ink),
-        shape: const Border(bottom: BorderSide(color: Color(0xFF2A2927))),
+        shape: const Border(bottom: BorderSide(color: Color(0xFF625F5B))),
         centerTitle: true,
         title: widget.media.length > 1
             ? Text(

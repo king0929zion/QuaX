@@ -34,7 +34,7 @@ class PagedResults<T> extends StatelessWidget {
             prefix: errorPrefix,
             onRetry: fetchNextPage,
           ),
-          noItemsFoundIndicatorBuilder: (context) => Center(child: HalftoneEmpty(title: L10n.of(context).no_results)),
+          noItemsFoundIndicatorBuilder: (context) => Center(child: HalftoneEmpty.search(title: L10n.of(context).no_results)),
         ),
       ),
     );

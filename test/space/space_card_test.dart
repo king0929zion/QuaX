@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/motion_art.dart';
 import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/space/space.dart';
@@ -82,7 +83,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 40));
         expect(find.text(space.title), findsOneWidget, reason: 'The known space should stay on screen in every frame');
         expect(
-          find.byType(CircularProgressIndicator),
+          find.byType(HalftoneDotLoader),
           findsNothing,
           reason: 'A loading card has another height, which makes the feed jump while scrolling up',
         );

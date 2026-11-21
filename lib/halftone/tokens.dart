@@ -27,6 +27,9 @@ const kHalftoneFallback = <String>[
 /// `--ease: cubic-bezier(.2,.8,.2,1)`
 const Curve kHalftoneEase = Cubic(.2, .8, .2, 1);
 
+/// Round 10: the widest a column of posts gets on a tablet or in landscape; it is centered beyond that.
+const double kHalftoneReadableWidth = 680;
+
 /// `.ind` spring: `cubic-bezier(.3,1.25,.4,1)`
 const Curve kHalftoneSpring = Cubic(.3, 1.25, .4, 1);
 
@@ -121,7 +124,7 @@ class HalftoneColors extends ThemeExtension<HalftoneColors> {
     bg: Color(0xFF0F0F0E),
     ink: Color(0xFFF3F1EE),
     mute: Color(0xFFA29E9A),
-    line: Color(0xFF2A2927),
+    line: Color(0xFF625F5B), // round 10: 3.0:1 on the page (was 2A2927, 1.3:1), still 1px
     soft: Color(0xFF1A1918),
     press: Color(0xFF151514),
     accent: Color(0xFFFF5247),

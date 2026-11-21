@@ -126,3 +126,14 @@
 - 构建：InstaBox /data/work/all9.sh（analyze → 全量 test + 截图 → `flutter build apk --release --no-tree-shake-icons --build-name=4.23.1+halftone.2 --build-number=400001063`）；APK 30MB 分片拉回、md5 校验，/workspace/work/qx9/sign9.sh 本地签名。
 - 验证（最终）：flutter analyze “No issues found”；全量 flutter test 1405 个全部通过；APK com.teskann.quax.halftone / versionName 4.23.1+halftone.2 / versionCode 400001063 / arm64-v8a+armeabi-v7a+x86_64；证书 SHA-256 58:2A:78:7F:…:99:96；15 个 .so 未压缩且 16K 对齐；build-tools 37 `zipalign -c -P 16 4` 通过、`apksigner verify` 通过（v2+v3）。签名同前，可直接覆盖升级 4.23.0+halftone.1。
 - 未做 / 留待下轮：横屏/平板布局；space_card、space_screen 顶栏与视频控件的小圆形转圈；深色发丝线对比度 1.3:1；下拉刷新提示框在下拉中途半透明，会透出下方第一行内容（松手刷新后不透明）。
+
+## 第十轮（2026-11-21）更多网点动画 + 遗留体验修整，4.23.1+halftone.3 / 400001064
+- 上游：最新正式发布仍是 v4.23.1（GitHub releases/tags 核对），无新版本。tag 后 master 两个提交：cherry-pick `f60d7fdf`（#409 恢复备份保持收藏推文保存顺序，明确 bug 修复，无冲突，本地提交 b667ae7b）；`81bde368`（移除 Flutter 更新 CI/skill）不合并。
+- 新动画 lib/halftone/motion_art.dart（SVG path + CustomPainter，无新依赖）：HalftoneSearchArt（搜索无结果放大镜扫网点、晃动、红块落线；`HalftoneEmpty.search`，用于 search.dart 与 paged_results.dart）、HalftoneListEnd（PaginatedTweetList `noMoreItemsIndicatorBuilder`，发丝线合拢 + 网点 + 红块，“没有更多了”）、HDrawCheck（FollowButton 订阅后画红勾 + 三网点）、HTick(drops: true)（收藏落两网点一红块，motion.dart）、HalftoneSpaceWave（SpaceStatusLine 直播红块旁网点声波，3 遍）、HalftoneDotLoader / HalftoneDotRing（统一网点加载/进度环）、HalftonePhotoLoading（lib/tweet/_photo.dart，图片加载中柔和底面 + 网点扫描，替换 extended_image 默认圆圈）。
+- 圆形转圈全部替换：_video.dart ×2、_video_controls.dart 缓冲、space_card 加载、space_player 播放键等待、space_screen 录音下载进度（HalftoneDotRing 保留 semanticsLabel/Value）、tweet.dart 翻译中。lib 内已无 CircularProgressIndicator。测试改写：space_screen_test 顶栏找 HalftoneDotRing；space_card_test 滚回时不应出现 HalftoneDotLoader。
+- 体验：下拉刷新提示框底板一开始即不透明（只有网点与文字随下拉淡入，HalftoneRefreshTag.contentOpacity）；深色发丝线 #2A2927→#625F5B（对 #0F0F0E 3.0:1、纯黑 3.3:1，仍 1px），_media.dart 底栏同步；平板/横屏：PaginatedTweetList 推文、骨架、结尾最大宽 680dp（kHalftoneReadableWidth）居中。
+- 测试：新增 test/halftone/halftone_round10_test.dart（9 个，截图 48–56 带断言：动画播放后停止、关闭动画全静止、加载器读屏“加载中”、确定进度环无 ticker、提示框底板不透明、深色对比 ≥3:1、1280dp 宽居中 ≤680）。全量 flutter test 1415 个全过；flutter analyze 无问题。
+- 截图：48_search_no_results、49_feed_end、50_follow_save、51_space_live_wave、52_dot_loaders、53_refresh_opaque_plate、54_feed_dark_hairlines、55_tablet_feed、56_reduced_motion_r10；另用最终代码更新了 26_space_downloading（新网点进度环）。
+- 构建：InstaBox /data/work/all10.sh（analyze → 全量 test + 截图 → `flutter build apk --release --no-tree-shake-icons --build-name=4.23.1+halftone.3 --build-number=400001064`）；APK 30MB 分片拉回 md5 校验，/workspace/work/qx10/sign10.sh 本地签名。
+- 验证：com.teskann.quax.halftone / versionName 4.23.1+halftone.3 / versionCode 400001064；证书 SHA-256 58:2A:78:7F:…:99:96；15 个 .so 未压缩且 16K 对齐；build-tools 37 `zipalign -c -P 16 -v 4` 通过、`apksigner verify` 通过（v2+v3）。签名同前，可直接覆盖升级 halftone.2。
+- 未做 / 留待下轮：平板双栏布局（目前只是单栏限宽居中，推文详情/资料页/设置未限宽）；长按推文快捷菜单；图片查看器手势调优；转推网点循环箭头（QuaX 只读，转推按钮打开引用列表，未加动画）。

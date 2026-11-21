@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/motion_art.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/halftone/icons.dart';
 import 'package:quax/halftone/tokens.dart';
@@ -35,10 +36,15 @@ class SpaceStatusLine extends StatelessWidget {
     final (Widget? leading, String text) = switch (space.state) {
       SpaceState.live => (
         // Halftone: a square red block instead of a round dot
-        DecoratedBox(
-          decoration: BoxDecoration(color: h.accent),
-          child: const SizedBox.square(dimension: 7),
-        ),
+        // Round 10: and a short wave of dots, as if someone is talking (three loops, then still)
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          DecoratedBox(
+            decoration: BoxDecoration(color: h.accent),
+            child: const SizedBox.square(dimension: 7),
+          ),
+          const SizedBox(width: 5),
+          const HalftoneSpaceWave(height: 10),
+        ]),
         '${l10n.space_live} · ${l10n.space_listening(space.listeningCount)}',
       ),
       SpaceState.ended => (null, _endedDetails(l10n, space)),

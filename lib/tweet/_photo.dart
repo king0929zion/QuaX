@@ -1,5 +1,7 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/motion_art.dart';
+import 'package:quax/halftone/tokens.dart';
 
 List<double> _doubleTapScales = <double>[1.0, 4.0];
 
@@ -47,6 +49,11 @@ class _TweetPhotoState extends State<TweetPhoto> with SingleTickerProviderStateM
         fit: widget.fit,
         mode: ExtendedImageMode.gesture,
         enableSlideOutPage: widget.pullToClose,
+        // Round 10: while the picture loads, a halftone scan on the soft plane instead of a round spinner; the loaded
+        // and failed states keep the package's own handling
+        loadStateChanged: (state) => state.extendedImageLoadState == LoadState.loading
+            ? HalftonePhotoLoading(onDark: widget.pullToClose)
+            : null,
         initGestureConfigHandler: (state) {
           return GestureConfig(
             inPageView: widget.inPageView,
@@ -85,6 +92,23 @@ class _TweetPhotoState extends State<TweetPhoto> with SingleTickerProviderStateM
           _doubleClickAnimationController.forward();
         },
       ),
+    );
+  }
+}
+
+/// A picture that is still loading: the soft plane (the dark stage in the viewer) with the dot scan in the middle.
+class HalftonePhotoLoading extends StatelessWidget {
+  final bool onDark;
+
+  const HalftonePhotoLoading({super.key, this.onDark = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final h = Halftone.of(context);
+    return ColoredBox(
+      key: const ValueKey('halftone-photo-loading'),
+      color: onDark ? const Color(0xFF0F0F0E) : h.soft,
+      child: Center(child: HalftoneDotLoader(color: onDark ? const Color(0xFFF3F1EE) : h.mute)),
     );
   }
 }

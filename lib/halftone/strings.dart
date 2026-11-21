@@ -20,6 +20,7 @@ class HalftoneStrings {
       count == 1 ? '1 new post' : '$count new posts', '$count 条新推文', '新しいポスト $count 件');
   String get backToTop => _pick('Back to top', '回到顶部', 'トップへ戻る');
   String get loading => _pick('Loading', '加载中', '読み込み中');
+  String get noMorePosts => _pick('No more posts', '没有更多了', 'これ以上ありません');
 
   // Mute filter
   String get mutedTitle => _pick('Muted', '静音过滤', 'ミュート');

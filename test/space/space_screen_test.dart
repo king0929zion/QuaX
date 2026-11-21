@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/motion_art.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/space/space_model.dart';
 import 'package:quax/space/space_player.dart';
@@ -69,7 +70,7 @@ void main() {
       await tester.pump();
 
       expect(
-        find.descendant(of: find.byType(AppBar), matching: find.byType(CircularProgressIndicator)),
+        find.descendant(of: find.byType(AppBar), matching: find.byType(HalftoneDotRing)),
         findsOneWidget,
         reason: 'Without the ring, the user taps again',
       );
