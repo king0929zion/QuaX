@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 import 'package:quax/halftone/tokens.dart';
 import 'package:quax/generated/l10n.dart';
 
@@ -20,6 +23,29 @@ class ExpandableTweetText extends StatefulWidget {
 
 class ExpandableTweetTextState extends State<ExpandableTweetText> {
   bool _isExpanded = false;
+
+  /// Round 11: shows the unfolding dots for a moment after "show more" is tapped.
+  bool _unfolding = false;
+  Timer? _unfoldTimer;
+
+  @override
+  void dispose() {
+    _unfoldTimer?.cancel();
+    super.dispose();
+  }
+
+  void _expand() {
+    final animate = !Halftone.reduceMotion(context);
+    setState(() {
+      _isExpanded = true;
+      _unfolding = animate;
+    });
+    if (!animate) return;
+    _unfoldTimer?.cancel();
+    _unfoldTimer = Timer(const Duration(milliseconds: 720), () {
+      if (mounted) setState(() => _unfolding = false);
+    });
+  }
 
   bool _textIsTruncated(double maxWidth) {
     if (!mounted) return false;
@@ -44,11 +70,9 @@ class ExpandableTweetTextState extends State<ExpandableTweetText> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final textIsTruncated = _textIsTruncated(constraints.maxWidth);
-        return AnimatedSize(
-          duration: Halftone.duration(context, HalftoneDurations.expand),
-          curve: kHalftoneEase,
-          alignment: Alignment.topCenter,
-          child: Column(
+        // With animations off there is no AnimatedSize at all: at zero duration it re-dirtied itself during layout
+        final duration = Halftone.duration(context, HalftoneDurations.expand);
+        final body = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (!_isExpanded && textIsTruncated)
@@ -84,15 +108,12 @@ class ExpandableTweetTextState extends State<ExpandableTweetText> {
                 maxLines: _isExpanded || !textIsTruncated ? null : widget.maxLines,
                 onTap: widget.onTap,
               ),
+            if (_unfolding) const Padding(padding: EdgeInsets.only(top: 6), child: HalftoneUnfold()),
             if (!_isExpanded && textIsTruncated)
               Align(
                 alignment: Alignment.centerLeft,
                 child: GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _isExpanded = true;
-                    });
-                  },
+                  onTap: _expand,
                   child: Padding(
                     padding: const EdgeInsets.only(top: 8, left: 2),
                     child: Text(
@@ -107,8 +128,9 @@ class ExpandableTweetTextState extends State<ExpandableTweetText> {
                 ),
               ),
           ],
-        ),
         );
+        if (duration == Duration.zero) return body;
+        return AnimatedSize(duration: duration, curve: kHalftoneEase, alignment: Alignment.topCenter, child: body);
       },
     );
   }

@@ -27,6 +27,7 @@ import 'package:path/path.dart' as path;
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 
 class _TweetMediaItem extends StatefulWidget {
   final int index;
@@ -301,9 +302,8 @@ Future<void> downloadTweetMedia(BuildContext context, Media media, String userna
     },
     onSuccess: () {
       ScaffoldMessenger.of(context).hideCurrentSnackBar(reason: SnackBarClosedReason.hide);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(L10n.of(context).successfully_saved_the_media),
-      ));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(halftoneSnackBar(HalftoneSnackKind.saved, L10n.of(context).successfully_saved_the_media));
     },
   );
 }
@@ -344,7 +344,7 @@ Future<void> downloadAllTweetMedia(BuildContext context, List<Media> media, Stri
     final saved = await downloadAll(downloads, save);
 
     messenger.hideCurrentSnackBar(reason: SnackBarClosedReason.hide);
-    messenger.showSnackBar(SnackBar(content: Text(l10n.saved_media_count(saved, media.length))));
+    messenger.showSnackBar(halftoneSnackBar(HalftoneSnackKind.saved, l10n.saved_media_count(saved, media.length)));
   } catch (e) {
     if (context.mounted) {
       showSnackBar(context, icon: '🙊', message: e.toString());
@@ -456,7 +456,9 @@ class _TweetMediaViewState extends State<TweetMediaView> {
           ),
         ],
       ),
-      body: ExtendedImageGesturePageView.builder(
+      // Round 11: the stage comes up through a dissolving dot screen, and several pictures get a row of page dots
+      body: Stack(fit: StackFit.expand, children: [
+       ExtendedImageGesturePageView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: widget.media.length,
         itemBuilder: (BuildContext context, int index) {
@@ -487,7 +489,16 @@ class _TweetMediaViewState extends State<TweetMediaView> {
         onPageChanged: (index) => setState(() {
           _media = widget.media[index];
         }),
-      ),
+       ),
+        const Positioned.fill(child: HalftoneStageOpen(stage: stage)),
+        if (widget.media.length > 1)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 10,
+            child: IgnorePointer(child: Center(child: HalftonePageDots(index: index, count: widget.media.length))),
+          ),
+      ]),
     );
   }
 }

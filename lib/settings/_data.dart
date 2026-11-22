@@ -20,6 +20,7 @@ import 'package:quax/subscriptions/users_model.dart';
 import 'package:logging/logging.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 
 // jsonDecode gives back List<dynamic>, which PrefService silently refuses to store
 Map<String, dynamic>? _settingsFromJson(Map<String, dynamic>? settings) =>
@@ -163,7 +164,7 @@ Future<void> importFromFile(BuildContext context, File file) async {
   await likedTweetModel.listLikedTweets();
 
   if (messenger.mounted) {
-    messenger.showSnackBar(SnackBar(content: Text(l10n.data_imported_successfully)));
+    messenger.showSnackBar(halftoneSnackBar(HalftoneSnackKind.imported, l10n.data_imported_successfully));
   }
 }
 

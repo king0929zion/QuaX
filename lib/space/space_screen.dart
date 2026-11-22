@@ -17,6 +17,7 @@ import 'package:quax/ui/errors.dart';
 import 'package:quax/user.dart';
 import 'package:quax/utils/urls.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 
 class SpaceScreenArguments {
   final String id;
@@ -124,7 +125,7 @@ class _DownloadButton extends StatelessWidget {
       if (await model.downloadAndSave(PrefService.of(context, listen: false))) {
         messenger
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(l10n.successfully_saved_the_media)));
+          ..showSnackBar(halftoneSnackBar(HalftoneSnackKind.saved, l10n.successfully_saved_the_media));
       }
     } on Object catch (error) {
       messenger

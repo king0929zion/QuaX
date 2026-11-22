@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
 import 'package:quax/halftone/haptics.dart';
 import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 import 'package:quax/halftone/widgets.dart';
 
 /// Left edge of the text column of every settings row.
@@ -243,7 +244,8 @@ class HalftoneSwitch extends StatelessWidget {
         // A 48×48 touch target around the 44×24 switch
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
-          child: AnimatedContainer(
+          child: Stack(clipBehavior: Clip.none, children: [
+           AnimatedContainer(
             duration: duration,
             curve: kHalftoneEase,
             width: width,
@@ -264,7 +266,10 @@ class HalftoneSwitch extends StatelessWidget {
                 color: value ? h.accentInk : h.ink,
               ),
             ),
-          ),
+           ),
+            // Round 11: dots spray out of the knob when it turns on, gather back when it turns off
+            Positioned.fill(child: IgnorePointer(child: HSwitchSpark(value: value))),
+          ]),
         ),
       ),
     );
@@ -281,14 +286,18 @@ class HalftoneRadioMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final h = Halftone.of(context);
     final duration = Halftone.reduceMotion(context) ? Duration.zero : HalftoneDurations.press;
-    return AnimatedContainer(
-      duration: duration,
-      width: 20,
-      height: 20,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(border: Border.all(color: selected ? h.accent : h.ink, width: 1.5)),
-      child: AnimatedContainer(duration: duration, color: selected ? h.accent : Colors.transparent),
-    );
+    return Stack(clipBehavior: Clip.none, children: [
+      AnimatedContainer(
+        duration: duration,
+        width: 20,
+        height: 20,
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(border: Border.all(color: selected ? h.accent : h.ink, width: 1.5)),
+        child: AnimatedContainer(duration: duration, color: selected ? h.accent : Colors.transparent),
+      ),
+      // Round 11: a square ring of dots opens round the mark when it is chosen
+      Positioned.fill(child: IgnorePointer(child: HRadioPulse(selected: selected))),
+    ]);
   }
 }
 

@@ -10,6 +10,7 @@ import 'package:quax/halftone/icons.dart';
 import 'package:quax/halftone/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/halftone/motion_kit.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_portal/flutter_portal.dart';
 import 'package:quax/client/accounts.dart';
@@ -583,7 +584,8 @@ class _FritterAppState extends State<FritterApp> {
                           enabled: _isSecure,
                           // FLAG_SECURE already hides Recents; this cover would black out the app behind dialogs.
                           protectInAppSwitcher: false,
-                          child: child ?? Container(),
+                          // Round 11: the old page colour leaves as a dot screen when light/dark changes
+                          child: HalftoneThemeWipe(child: child ?? Container()),
                         ),
                       ),
                     );

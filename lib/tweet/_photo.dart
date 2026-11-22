@@ -2,6 +2,7 @@ import 'package:extended_image/extended_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/halftone/motion_art.dart';
 import 'package:quax/halftone/tokens.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 
 List<double> _doubleTapScales = <double>[1.0, 4.0];
 
@@ -30,8 +31,46 @@ class _TweetPhotoState extends State<TweetPhoto> with SingleTickerProviderStateM
   late final AnimationController _doubleClickAnimationController =
       AnimationController(duration: const Duration(milliseconds: 150), vsync: this);
 
+  /// Round 11: where the last double tap landed in the viewer, and how many there were (each plays the pulse once).
+  Offset? _pulseAt;
+  bool _pulseIn = true;
+  int _pulses = 0;
+
+  void _pulse(Offset? global, bool zoomIn) {
+    if (!widget.pullToClose || global == null || Halftone.reduceMotion(context)) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    setState(() {
+      _pulseAt = box.globalToLocal(global);
+      _pulseIn = zoomIn;
+      _pulses++;
+    });
+  }
+
+  @override
+  void dispose() {
+    _doubleClickAnimationController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final at = _pulseAt;
+    final page = _buildPage(context);
+    if (!widget.pullToClose) return page;
+    // The page stays the first child either way, so a pulse never rebuilds the picture under the finger
+    return Stack(fit: StackFit.passthrough, children: [
+      page,
+      if (at != null)
+        Positioned(
+        left: at.dx - HalftoneTapPulse.size / 2,
+        top: at.dy - HalftoneTapPulse.size / 2,
+        child: ExcludeSemantics(child: HalftoneTapPulse(key: ValueKey(_pulses), zoomIn: _pulseIn)),
+      ),
+    ]);
+  }
+
+  Widget _buildPage(BuildContext context) {
     return ExtendedImageSlidePage(
       slideAxis: SlideAxis.vertical,
       slidePageBackgroundHandler: (offset, pageSize) => defaultSlidePageBackgroundHandler(
@@ -87,6 +126,7 @@ class _TweetPhotoState extends State<TweetPhoto> with SingleTickerProviderStateM
             state.handleDoubleTap(scale: _doubleClickAnimation!.value, doubleTapPosition: pointerDownPosition);
           };
 
+          _pulse(pointerDownPosition, end > (begin ?? 1));
           _doubleClickAnimation = _doubleClickAnimationController.drive(Tween<double>(begin: begin, end: end));
           _doubleClickAnimation!.addListener(_doubleClickAnimationListener);
           _doubleClickAnimationController.forward();

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:quax/halftone/motion_art.dart';
 import 'package:quax/halftone/haptics.dart';
 import 'package:quax/halftone/strings.dart';
+import 'package:quax/tweet/action_row.dart';
 import 'package:quax/tweet/mute_filter.dart';
 import 'package:quax/tweet/text_spacing.dart';
 import 'package:dart_twitter_api/twitter_api.dart' show Media;
@@ -48,8 +49,18 @@ import 'package:logging/logging.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 
 /// Footer buttons should feel flat: no ripple and no pressed/hover background.
+/// Round 11: the counted buttons (reply, repost, like, views) of a feed post, 3px tighter a side than
+/// [footerButtonStyle] so reply · repost · like · views · save fit a 360dp phone.
+const footerCountedStyle = ButtonStyle(
+  overlayColor: WidgetStatePropertyAll(Colors.transparent),
+  splashFactory: NoSplash.splashFactory,
+  padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 5)),
+  minimumSize: WidgetStatePropertyAll(Size(40, 44)),
+);
+
 const footerButtonStyle = ButtonStyle(
   overlayColor: WidgetStatePropertyAll(Colors.transparent),
   splashFactory: NoSplash.splashFactory,
@@ -114,6 +125,9 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
 
   TranslationStatus _translationStatus = TranslationStatus.original;
 
+  /// Round 11: how many translations arrived while this post was on screen; each plays the translate mark once.
+  int _translations = 0;
+
   List<RichTextPart> _originalParts = [];
   List<RichTextPart> _displayParts = [];
   List<RichTextPart> _translatedParts = [];
@@ -169,6 +183,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
       return setState(() {
         _displayParts = _translatedParts;
         _translationStatus = TranslationStatus.translated;
+        _translations++;
       });
     }
 
@@ -188,6 +203,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
         _displayParts = translatedParts;
         _translatedParts = translatedParts;
         _translationStatus = TranslationStatus.translated;
+        _translations++;
       });
     } else {
       return showTranslationError(res.errorMessage ?? 'An unknown error occurred while translating');
@@ -267,7 +283,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
       icon: HalftoneIcon(icon, size: _detail ? 22 : 20, color: color, semanticLabel: name),
       onPressed: onPressed,
       label: HRoll(label, style: HalftoneType.mono(color ?? Halftone.of(context).mute, size: 12, weight: FontWeight.w500)),
-      style: footerButtonStyle,
+      style: _detail ? footerButtonStyle : footerCountedStyle,
     );
   }
 
@@ -289,8 +305,20 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
             null,
             () async => onClickTranslate(context, locale));
       case TranslationStatus.translated:
-        return _createFooterIconButton(Icons.translate, L10n.of(context).show_original,
-            Halftone.of(context).ink, 1, () async => onClickShowOriginal());
+        // Round 11: dots orbit the icon and settle as a red square in its corner while the translation shows
+        return Stack(alignment: Alignment.center, children: [
+          _createFooterIconButton(Icons.translate, L10n.of(context).show_original, Halftone.of(context).ink, 1,
+              () async => onClickShowOriginal()),
+          IgnorePointer(
+            child: ExcludeSemantics(
+              child: HTranslateMark(
+                  key: ValueKey('translated-$_translations'),
+                  translated: true,
+                  play: _translations > 0,
+                  size: _detail ? 22 : 20),
+            ),
+          ),
+        ]);
     }
   }
 
@@ -320,28 +348,13 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
         }),
       );
     }
-    // `.acts{margin:2px 0 0 -10px}`: the first glyph sits on the text axis
+    // `.acts{margin:2px 0 0 -10px}`: the first glyph sits on the text axis. Round 11: an action straddling the right
+    // edge is ghosted whole instead of being cut mid-glyph (see HalftoneActionRow), and the counted buttons are a
+    // little tighter in feeds so the save icon fits a 360dp phone.
     return Container(
       alignment: Alignment.centerLeft,
-      margin: EdgeInsets.only(top: 2, left: data.isArticle ? 0 : 0),
-      // Actions that run past the edge fade out instead of being cut mid-glyph; the row still scrolls
-      child: ShaderMask(
-        blendMode: BlendMode.dstIn,
-        shaderCallback: (bounds) => LinearGradient(
-          colors: const [Colors.white, Colors.white, Colors.transparent],
-          stops: [0, bounds.width <= 28 ? 0 : (bounds.width - 28) / bounds.width, 1],
-        ).createShader(bounds),
-        child: ClipRect(
-          child: Transform.translate(
-            offset: const Offset(-10, 0),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              clipBehavior: Clip.none,
-              child: Row(children: buttons),
-            ),
-          ),
-        ),
-      ),
+      margin: const EdgeInsets.only(top: 2),
+      child: HalftoneActionRow(children: buttons),
     );
   }
 
@@ -422,6 +435,7 @@ class TweetTileState extends State<TweetTile> with SingleTickerProviderStateMixi
         label: data.count(TweetAction.like) ?? '',
         color: isLiked ? Halftone.of(context).accent : buttonsColor(context),
         onPressed: () => _toggleLike(data.tweet),
+        compact: !_detail,
       );
     });
   }

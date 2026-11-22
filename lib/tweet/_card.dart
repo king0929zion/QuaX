@@ -22,6 +22,7 @@ import 'package:quax/ui/locale_fallback.dart';
 import 'package:logging/logging.dart';
 import 'package:pref/pref.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:quax/halftone/motion_art_r11.dart';
 
 class TweetCard extends StatelessWidget {
   static final log = Logger('TweetCard');
@@ -95,11 +96,12 @@ class TweetCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.zero,
         child: Stack(children: [
+          // Round 11: the share fills in with a halftone front
           Positioned.fill(
-            child: LinearProgressIndicator(
+            child: HalftonePollBar(
               value: total == 0 ? 0 : count / total,
-              color: fillColor,
-              backgroundColor: colorScheme.surfaceContainerHighest,
+              fill: fillColor,
+              track: colorScheme.surfaceContainerHighest,
             ),
           ),
           Container(

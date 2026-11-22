@@ -8,6 +8,7 @@ import 'package:quax/halftone/strings.dart';
 import 'package:quax/halftone/widgets.dart' show showHalftoneToast;
 import 'package:quax/client/client.dart';
 import 'package:quax/constants.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 
 /// Splits a stored list (one entry per line) into its entries.
 List<String> readMuteList(String? stored) =>
@@ -116,5 +117,5 @@ void muteAuthor(BuildContext context, String handle) {
   final before = addMutedAccount(prefs, handle);
   unawaited(HalftoneHaptics.light());
   showHalftoneToast(context, s.mutedAuthor(normalizeMutedAccount(handle)),
-      action: s.undo, onAction: () => prefs.set(optionMutedAccounts, before));
+      action: s.undo, onAction: () => prefs.set(optionMutedAccounts, before), kind: HalftoneSnackKind.muted);
 }

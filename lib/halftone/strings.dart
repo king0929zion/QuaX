@@ -75,4 +75,7 @@ class HalftoneStrings {
   String mutedAuthor(String handle) => _pick('Muted @$handle', '已静音 @$handle', '@$handle をミュートしました');
   String get undo => _pick('Undo', '撤销', '元に戻す');
   String get offlineTitle => _pick('No connection', '没有网络', '接続がありません');
+
+  // Round 11
+  String get refreshed => _pick('Refreshed', '已刷新', '更新しました');
 }

@@ -14,6 +14,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/halftone/doodles.dart' show svgPath;
 import 'package:quax/halftone/haptics.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 import 'package:quax/halftone/strings.dart';
 import 'package:quax/halftone/tokens.dart';
 
@@ -53,6 +54,13 @@ class HalftoneRefreshState extends State<HalftoneRefresh> with TickerProviderSta
 
   RefreshIndicatorStatus? get status => _status;
 
+  /// Round 11: the "Refreshed" plate with its drawn check, shown for a moment after a refresh finishes.
+  bool _done = false;
+  Timer? _doneTimer;
+
+  /// Whether the "Refreshed" plate is showing.
+  bool get showsDone => _done;
+
   /// The phase the tag shows, or null when it is not shown.
   HalftoneRefreshPhase? get phase => switch (_status) {
         RefreshIndicatorStatus.drag => HalftoneRefreshPhase.pulling,
@@ -84,6 +92,14 @@ class HalftoneRefreshState extends State<HalftoneRefresh> with TickerProviderSta
       case RefreshIndicatorStatus.done:
       case RefreshIndicatorStatus.canceled:
       case null:
+        if (status == RefreshIndicatorStatus.done &&
+            (before == RefreshIndicatorStatus.refresh || before == RefreshIndicatorStatus.snap)) {
+          _done = true;
+          _doneTimer?.cancel();
+          _doneTimer = Timer(const Duration(milliseconds: 1400), () {
+            if (mounted) setState(() => _done = false);
+          });
+        }
         _wave.stop();
         if (reduce) {
           _settle.value = 0;
@@ -116,6 +132,7 @@ class HalftoneRefreshState extends State<HalftoneRefresh> with TickerProviderSta
 
   @override
   void dispose() {
+    _doneTimer?.cancel();
     _wave.dispose();
     _settle.dispose();
     _pull.dispose();
@@ -140,6 +157,13 @@ class HalftoneRefreshState extends State<HalftoneRefresh> with TickerProviderSta
   Widget _overlay(Widget indicator) {
     return Stack(children: [
       indicator,
+      if (_done)
+        Positioned(
+          top: widget.edgeOffset + 14,
+          left: 0,
+          right: 0,
+          child: const IgnorePointer(child: Center(child: HalftoneRefreshDone())),
+        ),
       Positioned(
         top: widget.edgeOffset,
         left: 0,

@@ -29,6 +29,7 @@ import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:quax/subscriptions/users_model.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 
 typedef TabTitleBuilder = String Function(BuildContext context);
 
@@ -583,7 +584,8 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
                                   arguments: SearchArguments(SearchTab.latest,
                                       focusInputOnOpen: true, query: 'from:@${(user.screenName!)} ')),
                             ),
-                            IconButton(
+                            // Round 11: dots arc out of the icon when it is pressed
+                            HShareArcButton(
                               icon: HalftoneIcon(
                                 Icons.share,
                                 color: h.ink,
@@ -607,7 +609,10 @@ class _ProfileScreenBodyState extends State<ProfileScreenBody> with TickerProvid
                               button: true,
                               label: L10n.of(context).profile_picture,
                               child: GestureDetector(
-                                child: HPressScale(child: UserAvatar(uri: user.profileImageUrlHttps, size: 90)),
+                                // Round 11: printed in by a dot screen rolling down it when the profile opens
+                                child: HPressScale(
+                                    child: HalftoneAvatarReveal(
+                                        size: 90, child: UserAvatar(uri: user.profileImageUrlHttps, size: 90))),
                                 onTap: () {
                                   Navigator.push(
                                     context,

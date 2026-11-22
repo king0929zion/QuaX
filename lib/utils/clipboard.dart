@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 
 const _android13 = 33;
 
@@ -19,6 +20,6 @@ Future<void> copyToClipboard(BuildContext context, String text, String confirmat
   final messenger = ScaffoldMessenger.of(context);
   await Clipboard.setData(ClipboardData(text: text));
   if (!await _systemConfirmsCopies()) {
-    messenger.showSnackBar(SnackBar(content: Text(confirmation)));
+    messenger.showSnackBar(halftoneSnackBar(HalftoneSnackKind.copied, confirmation));
   }
 }

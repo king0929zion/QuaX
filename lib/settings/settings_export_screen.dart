@@ -16,6 +16,7 @@ import 'package:intl/intl.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
 import 'package:quax/generated/l10n.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 
 class SettingsExportScreen extends StatefulWidget {
   const SettingsExportScreen({super.key});
@@ -172,11 +173,7 @@ class _SettingsExportScreenState extends State<SettingsExportScreen> {
                         SaveFileDialogParams(fileName: fileName, data: Uint8List.fromList(utf8.encode(exportData))));
                 if (path != null && context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        L10n.of(context).data_exported_to_fileName(fileName),
-                      ),
-                    ),
+                    halftoneSnackBar(HalftoneSnackKind.exported, L10n.of(context).data_exported_to_fileName(fileName)),
                   );
                 }
               },

@@ -6,6 +6,7 @@ import 'package:quax/halftone/strings.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/generated/l10n.dart';
 import 'package:quax/ui/labeled_pref.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 
 class SettingsAccessibilityFragment extends StatelessWidget {
   const SettingsAccessibilityFragment({super.key});
@@ -32,6 +33,8 @@ class SettingsAccessibilityFragment extends StatelessWidget {
               divisions: 10,
               format: (v) => '${v.toStringAsFixed(2)}×',
             ),
+            // Round 11: three dotted lines under the choice slide to the chosen spacing
+            Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             HalftonePrefChoice<String>(
               glyph: HSettingIcons.lineHeight,
               title: hs.lineHeight,
@@ -43,6 +46,11 @@ class SettingsAccessibilityFragment extends StatelessWidget {
                 HalftoneChoice('relaxed', hs.relaxed),
               ],
             ),
+            const ExcludeSemantics(
+                child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: HalftoneLineSpacingPreview(prefKey: optionTweetsLineHeight))),
+            ]),
             LabeledPref(
               child: HalftonePrefSwitch(
                 glyph: HSettingIcons.animations,

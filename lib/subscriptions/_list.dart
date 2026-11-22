@@ -8,6 +8,7 @@ import 'package:quax/subscriptions/group_appearance.dart';
 import 'package:quax/subscriptions/subscription_display.dart';
 import 'package:quax/subscriptions/subscription_kind.dart';
 import 'package:quax/subscriptions/subscription_order.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 
 class SubscriptionRow extends StatelessWidget {
   final Subscription subscription;
@@ -228,13 +229,8 @@ class EmptySubscriptions extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 48),
       child: Column(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(border: Border.all(color: h.ink, width: 1.5)),
-            alignment: Alignment.center,
-            child: HalftoneIcon(icon, size: 24, color: h.ink),
-          ),
+          // Round 11: the frame draws itself round the mark, a dot settling in each corner
+          HalftoneFrameDraw(child: HalftoneIcon(icon, size: 24, color: h.ink)),
           const SizedBox(height: 16),
           Text(
             message,

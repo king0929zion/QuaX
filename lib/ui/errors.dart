@@ -21,6 +21,7 @@ import 'package:quax/generated/l10n.dart';
 import 'package:quax/tweet/tweet.dart';
 import 'package:quax/utils/bug_report.dart';
 import 'package:quax/utils/urls.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 
 void showSnackBar(BuildContext context, {required String icon, required String message, bool clearBefore = true}) {
   if (clearBefore) {
@@ -28,11 +29,12 @@ void showSnackBar(BuildContext context, {required String icon, required String m
   }
 
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    // Round 11: the red square shakes and drops its dots instead of an emoji
     content: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
+        const HalftoneSnackArt(HalftoneSnackKind.error),
+        const SizedBox(width: 12),
         Flexible(child: Text(message, style: const TextStyle(height: 1.5))),
-        Text(icon),
       ],
     ),
   ));

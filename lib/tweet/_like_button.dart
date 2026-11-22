@@ -15,8 +15,16 @@ class LikeButton extends StatelessWidget {
   final Color? color;
   final VoidCallback onPressed;
 
+  /// Round 11: the tighter padding of the counted buttons in feeds.
+  final bool compact;
+
   const LikeButton(
-      {super.key, required this.isLiked, required this.label, required this.color, required this.onPressed});
+      {super.key,
+      required this.isLiked,
+      required this.label,
+      required this.color,
+      required this.onPressed,
+      this.compact = false});
 
   static const double _iconSize = 20;
 
@@ -26,7 +34,7 @@ class LikeButton extends StatelessWidget {
     final c = color ?? (isLiked ? h.accent : h.mute);
     return TextButton.icon(
       onPressed: onPressed,
-      style: footerButtonStyle,
+      style: compact ? footerCountedStyle : footerButtonStyle,
       icon: SizedBox.square(
         dimension: _iconSize,
         child: HPopBurst(

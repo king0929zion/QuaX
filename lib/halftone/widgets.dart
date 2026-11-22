@@ -10,6 +10,7 @@ import 'package:quax/halftone/motion_kit.dart';
 import 'package:quax/halftone/motion.dart';
 import 'package:quax/halftone/tokens.dart';
 import 'package:quax/halftone/motion_art.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 
 export 'package:quax/halftone/doodles.dart';
 export 'package:quax/halftone/motion.dart';
@@ -331,6 +332,15 @@ class HalftoneNavBar extends StatelessWidget {
                       ),
                     ]);
                   }),
+                ),
+              // Round 11: a dot trail runs from the old tab to the new one behind the indicator
+              if (count > 1)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 2,
+                  height: 6,
+                  child: IgnorePointer(child: HalftoneNavTrail(index: selectedIndex.clamp(0, count - 1), count: count)),
                 ),
             ]),
           ),
@@ -778,13 +788,14 @@ Future<T?> showHalftoneSheet<T>({
 }
 
 /// `.toast`: an ink plane above the tab bar with an optional underlined action.
-void showHalftoneToast(BuildContext context, String message, {String? action, VoidCallback? onAction}) {
+void showHalftoneToast(BuildContext context, String message,
+    {String? action, VoidCallback? onAction, HalftoneSnackKind? kind}) {
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) return;
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      content: Text(message),
+      content: kind == null ? Text(message) : HalftoneSnackContent(kind, message),
       duration: Duration(milliseconds: action != null ? 4200 : 2200),
       action: action == null ? null : SnackBarAction(label: action, onPressed: onAction ?? () {}),
     ));
@@ -1158,7 +1169,7 @@ class _HalftoneTextTabsState<T> extends State<HalftoneTextTabs<T>> {
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     alignment: Alignment.center,
                     child: AnimatedDefaultTextStyle(
-                      duration: HalftoneDurations.color,
+                      duration: reduce ? Duration.zero : HalftoneDurations.color,
                       style: HalftoneType.body(o.$1 == widget.value ? h.accent : h.mute,
                           size: 14, height: 1, weight: o.$1 == widget.value ? FontWeight.w700 : FontWeight.w500),
                       child: Text(o.$2),
@@ -1176,6 +1187,17 @@ class _HalftoneTextTabsState<T> extends State<HalftoneTextTabs<T>> {
               bottom: 0,
               height: 2,
               child: ColoredBox(color: h.accent),
+            ),
+          // Round 11: three dots drop onto the new underline
+          if (u != null)
+            AnimatedPositioned(
+              duration: reduce ? Duration.zero : HalftoneDurations.tabUnderline,
+              curve: kHalftoneEase,
+              left: u.left,
+              width: u.width,
+              bottom: 2,
+              height: 14,
+              child: IgnorePointer(child: ExcludeSemantics(child: HalftoneTabLanding(value: widget.value, width: u.width))),
             ),
         ]),
       ),

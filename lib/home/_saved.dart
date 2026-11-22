@@ -23,6 +23,7 @@ import 'package:quax/tweet/tweet.dart';
 import 'package:quax/ui/errors.dart';
 import 'package:pref/pref.dart';
 import 'package:provider/provider.dart';
+import 'package:quax/halftone/motion_art_r11.dart';
 
 class SavedScreen extends StatefulWidget {
   final ScrollController scrollController;
@@ -87,6 +88,8 @@ class _SavedScreenState extends State<SavedScreen> with AutomaticKeepAliveClient
           child: Center(
             // `.empty`
             child: HalftoneEmpty(
+              // Round 11: dots fall into a bookmark instead of the generic empty frame
+              artwork: const HalftoneSavedEmptyArt(),
               title: L10n.of(context).saved,
               message: switch (_filter) {
                 savedTabAll => L10n.of(context).you_have_not_saved_any_tweets_yet,
