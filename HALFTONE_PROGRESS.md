@@ -163,3 +163,13 @@
 - 构建：InstaBox，脚本副本 /workspace/work/qx12/（pre12：pub get + licenses + intl；all12：analyze → 全量 test + 截图 → `flutter build apk --release --no-tree-shake-icons --build-name=4.24.1+halftone.5 --build-number=400001066`）；APK 30MB 分片拉回 md5 校验，sign12.sh 本地签名。
 - 验证（最终）：flutter analyze “No issues found”；全量 flutter test 1548 个全部通过（含 halftone_round12_test 29 个、上游 v4.24 新增测试）；APK com.teskann.quax.halftone / versionName 4.24.1+halftone.5 / versionCode 400001066 / minSdk 24 / targetSdk 37；证书 SHA-256 58:2A:78:7F:…:99:96（与 halftone.4 相同，可覆盖升级）；15 个 .so 未压缩且 16K 对齐；build-tools 37 `zipalign -c -P 16 -v 4` 通过、`apksigner verify` 通过（v2+v3）。
 - 未做 / 留待下轮：真机 profile 帧时间（本轮只做了 widget test 级的重绘/Ticker 检查）；时间线推文行与底栏按钮未加按压墨点（推文行有自己的点按/长按逻辑，避免和点赞等动画叠加）；平板双栏、长按推文菜单、图片查看器手势调优；StatusCard 警告色仍为上游的琥珀色。
+
+## 第十三轮（2026-11-26）合并 v4.24.2（请求签名修复），4.24.2+halftone.6 / 400001067
+- 上游：GitHub releases/tags 核对，最新正式版 v4.24.2（2026-11-26 07:21 UTC），master 无更新提交。`git merge v4.24.2`，合并提交 476e487f。上游 versionCode 400001065，本版 400001067。
+- 上游改动：`client_transaction.dart` `_get2dArray` 改为 `getElementById('loading-x-anim-${keyBytes[5] % 4}')`（X 首页新增同前缀的 style/div，旧的前缀查询取错帧 → transaction id 错 → 请求失败，#435/#438）；`chrome.dart` Chrome 158.0.8127.42；test/fixtures/XClientTransactionId 重新录制；tool/record/transaction_id.dart。
+- 冲突：仅 pubspec.yaml 版本行（→ 4.24.2+400001067）。
+- 签名保留确认：`git diff v4.24.2` 在 lib/client、test/client、test/fixtures、android kotlin 中只有 login_webview.dart（Halftone 外观，不涉及请求头/UA）；签名相关 13 个文件与上游逐字节一致。4.24.x 反封号（Chrome UA + sec-ch-ua、feed limit）与 Cookie 加密迁移（DB v34）原样保留，第十二轮 halftone.4→34 迁移测试仍在。
+- 新测试 test/halftone/halftone_round13_test.dart：13 个文件 SHA-256 固定为上游 v4.24.2（以后合并上游需同步更新哈希）；lib/halftone 不导入 package:quax/client/、不出现 x-client-transaction-id；lib/client 以外不写该请求头；在录制首页 `<body>` 后插入 `loading-x-anim-decoy` div 与 `loading-x-anim-extra` style，所有 expected.json 用例签名仍一致；截图 77_feed_v4242_light、78_feed_v4242_dark。
+- 构建：脚本副本 /workspace/work/qx13/（pre13、t13、b13、sync13、sign13），InstaBox 构建，本地 quax-halftone.jks 签名。
+- 验证：flutter analyze “No issues found”；全量 flutter test 1567 个全部通过（第十二轮 1548 + 本轮 19：13 个哈希、2 个源码边界、2 个诱饵签名、2 张截图；上游 v4.24.2 更新的 client_transaction_test 签名用例全部通过）。APK 用本轮最终提交构建，com.teskann.quax.halftone / versionName 4.24.2+halftone.6 / versionCode 400001067；证书与 halftone.5 相同（58:2A:78:7F:…:99:96），可覆盖升级。
+- 未做 / 留待下轮：同第十二轮（真机 profile 帧时间、推文行/底栏按压墨点、平板双栏、长按推文菜单、图片查看器手势、StatusCard 琥珀色）。

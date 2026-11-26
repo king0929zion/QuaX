@@ -5,7 +5,7 @@
 
 ## 这是什么
 
-- **上游**：QuaX 4.23.0（`com.teskann.quax`；已合入 v4.21.0 的 Spaces 支持与 Grok 广告修复、v4.21.1 的 sign module 修复、v4.22.0 的订阅页与分组编辑器重做及社区关注、v4.23.0 的 X 列表与 Spaces 录音下载），作者与贡献者见下方原 README 与 `LICENSE`。本版本保留原 MIT `LICENSE` 文件与全部版权署名，未删改任何上游许可文本。
+- **上游**：QuaX 4.24.2（`com.teskann.quax`；逐版合入至 v4.24.2：v4.21 的 Spaces 与 sign module 修复、v4.22 的订阅页与分组编辑器、v4.23 的 X 列表与录音下载、v4.24.0/4.24.1 的降低封号风险与 Cookie 加密、v4.24.2 的请求签名修复），作者与贡献者见下方原 README 与 `LICENSE`。本版本保留原 MIT `LICENSE` 文件与全部版权署名，未删改任何上游许可文本。
 - **本版改动**：新增 `lib/halftone/`（设计令牌、主题、动效、组件、线性图标），并将主框架、时间线、推文行与详情、资料页、搜索/趋势、已保存、订阅、设置、媒体查看、Articles 阅读、登录/账号、首次引导等页面改为 Halftone 风格。测试（含 `test/halftone/` 截图测试）全部通过。
 - **独立安装**：applicationId 改为 `com.teskann.quax.halftone`，应用名 “QuaX Halftone”，可与原版 QuaX 并存；签名配置通过环境变量 `QUAX_KEYSTORE_PROPERTIES` 指向仓库外的 properties 文件（仓库内不含任何密钥库）。
 - **不含其他项目代码**：本仓库只包含 QuaX 上游代码与本次 Halftone 重绘代码，不包含 “To 收藏夹（ToFavorites）” 或任何其他项目的代码、资源与签名文件。
@@ -174,6 +174,14 @@ SVG 动画元素（`lib/halftone/doodles.dart`、`lib/halftone/refresh.dart`；�
 - 纸纹每个色调只生成一次（测试断言滚动、重建、切换主题后生成次数不变），纸纹画家 `shouldRepaint` 只在贴图或像素比变化时为真，测试断言甩动整条时间线时纸纹层 0 次重绘。
 - 按压控制器静止时不跑 Ticker；甩动时间线后没有一行处于按压动画中。
 - 仅做了 widget test 级的重绘/Ticker 检查，未在真机上跑 profile 模式帧时间。
+
+## 第十三轮：合并 v4.24.2（4.24.2+halftone.6）
+
+- 上游 v4.24.2 修复了 X 修改请求签名方式后请求全部失败的问题（#435 / #438）：X 首页里多了一个 `style` 和一个 `div`，id 同样以 `loading-x-anim` 开头，旧代码按前缀取第 N 个动画帧会取错，`x-client-transaction-id` 算错，X 拒绝请求；新代码直接按 `loading-x-anim-<N>` 取元素。同时上游更新了 Chrome 版本号（158.0.8127.42）和录制的 x.com 测试夹具。
+- 合并只在 `pubspec.yaml` 版本号上冲突（取 4.24.2+400001067，大于上游 400001065 与 halftone.5 的 400001066）。
+- 请求签名、请求头、Chrome UA 元数据相关文件（`lib/client/x_client_transaction_id/*`、`headers.dart`、`chrome.dart`、`client*.dart`、`WebViewUserAgentMetadata.kt`）与上游 v4.24.2 逐字节一致；Halftone 只改了登录页的外观（`login_webview.dart`，不涉及请求头）。
+- 新测试 `test/halftone/halftone_round13_test.dart`：把上述 13 个文件的 SHA-256 固定为上游 v4.24.2 的值（以后合并上游时同步更新）；检查 `lib/halftone` 不导入客户端代码、`lib/client` 以外不自行设置签名请求头；在录制的 x.com 首页里再插入同前缀的诱饵元素，签名结果仍与 x.com 一致。另生成截图 77–78。全量 flutter test 1567 个全部通过，flutter analyze 无问题。
+- 本轮只做合并，界面、动效、纸纹、按压反馈与第十二轮一致。
 
 ## 构建
 
