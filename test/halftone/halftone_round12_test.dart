@@ -412,6 +412,20 @@ void main() {
       expect(opacityOf(tester, find.byType(HalftoneImageFade)), 1, reason: 'With animations off photos appear at once');
     });
 
+    testWidgets('Should keep what was typed in a dialog while it is still opening', (tester) async {
+      await pumpShotApp(tester, const Scaffold(body: Center(child: Text('open'))));
+      showHalftoneDialog<void>(
+          context: tester.element(find.text('open')),
+          builder: (_) => const AlertDialog(content: TextField(key: ValueKey('typed'))));
+      await tester.pump();
+      await tester.enterText(find.byKey(const ValueKey('typed')), 'correct horse');
+      final state = tester.state(find.byKey(const ValueKey('typed')));
+      await _run(tester, HalftoneDurations.dialogIn + HMotion.short);
+      expect(tester.state(find.byKey(const ValueKey('typed'))), same(state),
+          reason: 'The dialog must not be rebuilt from scratch when its opening motion ends');
+      expect(find.text('correct horse'), findsOneWidget, reason: 'Text typed during the rise must stay');
+    });
+
     testWidgets('Should rest every drawing on its last frame with animations off', (tester) async {
       await pumpShotApp(
           tester,

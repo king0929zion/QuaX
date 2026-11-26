@@ -434,7 +434,7 @@ class HTick extends StatefulWidget {
 }
 
 class _HTickState extends State<HTick> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: HalftoneDurations.roll, value: 1);
+  late final AnimationController _c = AnimationController(vsync: this, duration: HMotion.long, value: 1);
 
   @override
   void didUpdateWidget(covariant HTick oldWidget) {
@@ -576,9 +576,9 @@ class _HFlashState extends State<HFlash> with SingleTickerProviderStateMixin {
       animation: _c,
       child: widget.child,
       builder: (context, child) {
+        // Round 12: always the same box (transparent at rest), so the row under the flash keeps its state
         final a = .14 * (1 - HMotion.standard.transform(_c.value));
-        if (a <= 0) return child!;
-        return ColoredBox(color: accent.withValues(alpha: a), child: child);
+        return ColoredBox(color: accent.withValues(alpha: a.clamp(0.0, 1.0)), child: child);
       },
     );
   }

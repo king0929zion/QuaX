@@ -465,13 +465,13 @@ class HDrawCheckState extends State<HDrawCheck> with SingleTickerProviderStateMi
       child: widget.child,
       builder: (context, child) {
         final t = _c.value;
-        if (t >= 1) return child!;
+        // Round 12: the same tree at rest, so the button under the check keeps its state; the painter draws nothing
         return Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
-          Opacity(opacity: _c01((t - .55) / .3), child: child),
+          Opacity(opacity: t >= 1 ? 1 : _c01((t - .55) / .3), child: child),
           IgnorePointer(
             child: CustomPaint(
               size: Size.square(widget.size),
-              painter: _CheckPainter(t, h.accent, h.ink),
+              painter: t >= 1 ? null : _CheckPainter(t, h.accent, h.ink),
             ),
           ),
         ]);

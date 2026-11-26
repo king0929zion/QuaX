@@ -53,22 +53,51 @@ Future<T?> showHalftoneDialog<T>({
 }
 
 /// Rises and grows the dialog with its route's animation. Still when motion is off.
-class HalftoneDialogMotion extends StatelessWidget {
+///
+/// Round 12: the tree stays the same before, during and after the rise. It used to drop its transforms once the
+/// dialog had opened, which rebuilt the dialog's state from scratch: whatever was typed, or a password being checked,
+/// during the first 300ms was lost.
+class HalftoneDialogMotion extends StatefulWidget {
   final Widget child;
 
   const HalftoneDialogMotion({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context) {
+  State<HalftoneDialogMotion> createState() => _HalftoneDialogMotionState();
+}
+
+class _HalftoneDialogMotionState extends State<HalftoneDialogMotion> {
+  Animation<double>? _parent;
+  CurvedAnimation? _curved;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     final animation = ModalRoute.of(context)?.animation;
-    if (animation == null || Halftone.reduceMotion(context)) return child;
-    final curved = CurvedAnimation(parent: animation, curve: kHalftoneEase, reverseCurve: kHalftoneEase.flipped);
+    if (animation != _parent) {
+      _curved?.dispose();
+      _parent = animation;
+      _curved = animation == null
+          ? null
+          : CurvedAnimation(parent: animation, curve: kHalftoneEase, reverseCurve: kHalftoneEase.flipped);
+    }
+  }
+
+  @override
+  void dispose() {
+    _curved?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final curved = _curved;
+    final still = curved == null || Halftone.reduceMotion(context);
     return AnimatedBuilder(
-      animation: curved,
-      child: child,
+      animation: still ? kAlwaysCompleteAnimation : curved,
+      child: widget.child,
       builder: (context, child) {
-        final t = curved.value;
-        if (t >= 1) return child!;
+        final t = still ? 1.0 : curved.value.clamp(0.0, 1.0);
         return Transform.translate(
           offset: Offset(0, 10 * (1 - t)),
           child: Transform.scale(scale: .98 + .02 * t, child: child),

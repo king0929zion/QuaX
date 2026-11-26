@@ -76,6 +76,8 @@ class _NewBackupPasswordDialogState extends State<_NewBackupPasswordDialog> {
           child: AutofillGroup(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(l10n.backup_password_export_details),
+              // Halftone: the field's floating label needs room under the text
+              const SizedBox(height: 16),
               TextFormField(
                   controller: _password,
                   obscureText: true,
@@ -83,6 +85,7 @@ class _NewBackupPasswordDialogState extends State<_NewBackupPasswordDialog> {
                   autofillHints: const [AutofillHints.password],
                   decoration: InputDecoration(labelText: l10n.backup_password),
                   validator: _validatePassword),
+              const SizedBox(height: 8),
               TextFormField(
                   obscureText: true,
                   autofillHints: const [AutofillHints.password],
@@ -157,6 +160,7 @@ class _DecryptAccountsDialogState extends State<_DecryptAccountsDialog> {
           child: AutofillGroup(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(l10n.backup_password_import_details),
+              const SizedBox(height: 16),
               TextField(
                   controller: _password,
                   obscureText: true,

@@ -153,6 +153,27 @@ SVG 动画元素（`lib/halftone/doodles.dart`、`lib/halftone/refresh.dart`；�
 - 关闭动画时点“点击显示更多”会触发 `RenderAnimatedSize was mutated in its own performLayout`：关闭动画时不再套 AnimatedSize。
 - 文字页签的颜色过渡在关闭动画时也立即完成。
 
+## 第十二轮：合并 v4.24.1 + 动效与质感打磨（4.24.1+halftone.5）
+
+### 合并上游 v4.24.1（含 v4.24.0）
+- 降低封号风险：登录页与请求使用 Chrome 的 User-Agent 与 `sec-ch-ua*` 元数据（`lib/client/chrome.dart`、`WebViewUserAgentMetadata.kt`）；X 错误的完整细节进入错误报告；信息流暂时只加载第一批订阅，顶部显示“为保护您的账号，信息流已受限”提示，可手动“加载完整信息流”（需确认风险）。
+- 登录 Cookie 加密保存：账号从数据库 `accounts` 表移入 `flutter_secure_storage`（Android Keystore 加密，键名为 CSRF 令牌的 SHA-256）；数据库版本 33→34 的迁移把旧的明文账号复制过去后删表（`PRAGMA secure_delete`）；`backup_rules.xml` / `data_extraction_rules.xml` 不备份它们。从 4.23.1+halftone.4 覆盖升级会自动迁移，账号与会话保留（`halftone_round12_test.dart` 用 halftone.4 的 33 版数据库验证）。按上游的安全取舍，若设备 Keystore 损坏导致写入失败，明文仍会被删除，需要重新登录一次。
+- 导出备份中的账号用用户设定的密码加密（Argon2id + AES-GCM，`lib/settings/encrypted_accounts.dart`），导入时输入密码，可“跳过账号”；旧的明文备份仍可导入。
+- Halftone 化：备份密码的两个对话框（Halftone 对话框动效、Lucide 锁图标、Halftone 加载条替代 Material 进度条、文字与输入框之间留出间距）、信息流受限提示与确认框（Lucide shield / triangle-alert）、登录页（Halftone 顶栏 + Halftone 对话框）、分组页加载态。
+
+### 动效与质感
+- **动效令牌**（`lib/halftone/tokens.dart` 的 `HMotion`）：short 160 / medium 300 / long 520 / extraLong 900 毫秒，循环 loop 1200 / ambient 2400，错落 stagger 50，停留 hold 1400；曲线 standard、emphasized（原型 ease）、exit、settle（回弹 ≤4%）、pop（≤8%）。`HalftoneDurations` 的每个名字现在都是其中之一；全部网点动画文件里不再有自定义毫秒数或 `Curves.*`（测试逐文件检查）。原来 1.6 / 1.25 的回弹曲线收敛为 1.32 / 1.12。
+- **印刷感**（`lib/halftone/texture.dart`）：所有网点动画的点经 `inkDot` / `inkRect` 落墨——每个点按位置的平滑函数偏离网格 ≤0.28、大小 ±7%（固定、不随帧变化，移动的点平滑滑动不闪烁），红色版整体错开 (0.55, −0.4)，像套印偏差。网点半径统一为 `HInk.dotSmall / dot / dotLarge / glyphDot`。
+- **纸张纹理**：`HalftonePaperCache` 按色调（浅 / 深 / 纯黑）和像素比各画一次 160px 无缝颗粒贴图（固定种子），缓存为 `ui.Image`；`HalftonePaper` 在整个应用上叠一层静态平铺，`RepaintBoundary` 隔离、不接收触摸、对读屏隐藏，滚动时不重绘。设置 → 主题 → 显示 中可关闭“纸张质感”。
+- **按压反馈** `HalftonePress`：只监听指针、不抢手势；按下 160ms 下沉（行 98.5%、头像/胶囊按钮沿用原比例），手指下 3×3 墨点渐深；松开 300ms 以 settle 回弹。用于设置/列表行 `HalftoneRow` 和所有 `HPressScale`（头像、新推文胶囊、FAB 等）。按压中途变成滚动时立即复位。
+- **不再闪 / 不再跳**：`HalftoneLoading` 在 160ms 内结束的加载不显示，之后淡入（读屏仍立即播报“加载中”），往返改为正弦缓动，回程不再顿挫；网络图片加载完成后 300ms 淡入，内存中已有的图片（滚回来）直接显示；主题明暗切换用 300ms standard 曲线（原 Material 200ms 线性）；查看器里的网点颜色改用深色令牌；`HRise` / `HalftoneDoodle` 的延迟改为可取消的 Timer，滚走的行不留悬挂计时器。
+- 保留：播完停末帧、关闭动画时全部静止（按压不下沉、加载条直接显示、图片不淡入）、装饰对读屏隐藏。
+
+### 性能
+- 纸纹每个色调只生成一次（测试断言滚动、重建、切换主题后生成次数不变），纸纹画家 `shouldRepaint` 只在贴图或像素比变化时为真，测试断言甩动整条时间线时纸纹层 0 次重绘。
+- 按压控制器静止时不跑 Ticker；甩动时间线后没有一行处于按压动画中。
+- 仅做了 widget test 级的重绘/Ticker 检查，未在真机上跑 profile 模式帧时间。
+
 ## 构建
 
 ```bash
