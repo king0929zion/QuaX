@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/halftone/icons.dart';
-import 'package:quax/client/client_regular_account.dart';
 import 'package:quax/client/login_webview.dart';
 import 'package:quax/database/entities.dart';
 import 'package:quax/generated/l10n.dart';
@@ -20,7 +19,6 @@ class SettingsAccountFragment extends StatefulWidget {
 class _SettingsAccountFragment extends State<SettingsAccountFragment> {
   @override
   Widget build(BuildContext context) {
-    var model = XRegularAccount();
     return Scaffold(
       appBar: HalftoneAppBar(
         title: L10n.current.account,
@@ -54,7 +52,7 @@ class _SettingsAccountFragment extends State<SettingsAccountFragment> {
                         key: widget.key!,
                         background: Container(color: Halftone.of(context).accent),
                         onDismissed: (DismissDirection direction) async {
-                          await model.deleteAccount(data[index].id.toString());
+                          await deleteAccount(data[index].id);
                           setState(() {});
                         },
                         child: HalftoneRow(

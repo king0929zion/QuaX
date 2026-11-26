@@ -108,6 +108,7 @@ abstract final class LucideGlyphs {
   static const lLoader = HalftoneGlyph(['M 12 2 v 4', 'm 16.2 7.8 2.9 -2.9', 'M 18 12 h 4', 'm 16.2 16.2 2.9 2.9', 'M 12 18 v 4', 'm 4.9 19.1 2.9 -2.9', 'M 2 12 h 4', 'm 4.9 4.9 2.9 2.9']);
   static const lLocateFixed = HalftoneGlyph(['M2 12L5 12', 'M19 12L22 12', 'M12 2L12 5', 'M12 19L12 22'], circles: [(12, 12, 7), (12, 12, 3)]);
   static const lLock = HalftoneGlyph(['M5 11h14A2 2 0 0 1 21 13v7A2 2 0 0 1 19 22h-14A2 2 0 0 1 3 20v-7A2 2 0 0 1 5 11z', 'M 7 11 V 7 a 5 5 0 0 1 10 0 v 4']);
+  static const lLockOpen = HalftoneGlyph(['M5 11h14A2 2 0 0 1 21 13v7A2 2 0 0 1 19 22h-14A2 2 0 0 1 3 20v-7A2 2 0 0 1 5 11z', 'M 7 11 V 7 a 5 5 0 0 1 9.9 -1']);
   static const lLogIn = HalftoneGlyph(['m 10 17 5 -5 -5 -5', 'M 15 12 H 3', 'M 15 3 h 4 a 2 2 0 0 1 2 2 v 14 a 2 2 0 0 1 -2 2 h -4']);
   static const lLogOut = HalftoneGlyph(['m 16 17 5 -5 -5 -5', 'M 21 12 H 9', 'M 9 21 H 5 a 2 2 0 0 1 -2 -2 V 5 a 2 2 0 0 1 2 -2 h 4']);
   static const lMapPin = HalftoneGlyph(['M 20 10 c 0 4.993 -5.539 10.193 -7.399 11.799 a 1 1 0 0 1 -1.202 0 C 9.539 20.193 4 14.993 4 10 a 8 8 0 0 1 16 0'], circles: [(12, 10, 3)]);
@@ -398,6 +399,9 @@ final Map<IconData, HalftoneGlyph> _lucideForMaterial = {
   Icons.save_alt: LucideGlyphs.lImageDown,
   Icons.speaker_notes_off: LucideGlyphs.lMessageSquareOff,
   Icons.person_off: LucideGlyphs.lUserX,
+  Icons.shield_outlined: LucideGlyphs.lShield,
+  Icons.lock_open: LucideGlyphs.lLockOpen,
+  Icons.password: LucideGlyphs.lKeyRound,
   Icons.vibration: LucideGlyphs.lVibrate,
   Icons.nightlight: LucideGlyphs.lMoonStar,
 };

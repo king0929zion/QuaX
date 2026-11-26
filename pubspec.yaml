@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 
-version: 4.23.1+400001065
+version: 4.24.1+400001066
 
 environment:
   sdk: "3.14.0"
@@ -58,6 +58,8 @@ dependencies:
   flutter_iconpicker: ^4.0.1
   flutter_portal: ^1.1.4
   webview_flutter: 4.14.1
+  # Its androidx.webkit version is repeated in android/app/build.gradle
+  webview_flutter_android: 4.14.1
   webview_cookie_manager_plus: ^2.0.16
 
   # Localization & Styling
@@ -102,6 +104,8 @@ dependencies:
   better_player_plus: ^1.4.1
   ffcache: ^1.1.0
   animations: ^3.0.0
+  flutter_secure_storage: ^11.2.0
+  cryptography: ^2.9.0
 
 dev_dependencies:
   flutter_test:
