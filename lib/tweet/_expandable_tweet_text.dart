@@ -42,7 +42,7 @@ class ExpandableTweetTextState extends State<ExpandableTweetText> {
     });
     if (!animate) return;
     _unfoldTimer?.cancel();
-    _unfoldTimer = Timer(const Duration(milliseconds: 720), () {
+    _unfoldTimer = Timer(HMotion.long, () {
       if (mounted) setState(() => _unfolding = false);
     });
   }

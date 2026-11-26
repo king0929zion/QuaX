@@ -7,6 +7,7 @@ import 'package:quax/halftone/haptics.dart';
 import 'package:quax/halftone/schedule.dart';
 import 'package:quax/halftone/theme.dart';
 import 'package:quax/halftone/icons.dart';
+import 'package:quax/halftone/texture.dart';
 import 'package:quax/halftone/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/halftone/motion_kit.dart';
@@ -261,6 +262,7 @@ Future<void> main() async {
     optionMutedAccounts: '',
     optionThemeColor: 'accent',
     optionThemeTrueBlack: false,
+    optionThemePaperTexture: true,
     optionThemeTrueBlackTweetCards: false,
     optionShowNavigationLabels: false,
     optionTweetsHideSensitive: true,
@@ -361,6 +363,7 @@ class _FritterAppState extends State<FritterApp> {
   String _themeMode = 'system';
   String _themeColor = 'accent';
   bool _disableAnimations = false;
+  bool _paperTexture = true;
   bool _trueBlack = true;
   bool _checkUpdates = false;
   bool _updateDialogShown = false;
@@ -420,12 +423,17 @@ class _FritterAppState extends State<FritterApp> {
       _themeColor = prefService.get(optionThemeColor);
       _trueBlack = prefService.get(optionThemeTrueBlack);
       _disableAnimations = prefService.get(optionDisableAnimations);
+      _paperTexture = prefService.get<bool>(optionThemePaperTexture) ?? true;
       _checkUpdates = prefService.get(optionShouldCheckForUpdates);
       _isSecure = prefService.get(optionDisableScreenshots);
       _textScaleFactor = prefService.get(optionTextScaleFactor);
       _darkFrom = prefService.get<int>(optionThemeDarkFrom) ?? 22;
       _darkUntil = prefService.get<int>(optionThemeDarkUntil) ?? 7;
       HalftoneHaptics.enabled = prefService.get<bool>(optionHaptics) ?? true;
+    });
+
+    prefService.addKeyListener(optionThemePaperTexture, () {
+      setState(() => _paperTexture = prefService.get<bool>(optionThemePaperTexture) ?? true);
     });
 
     prefService.addKeyListener(optionHaptics, () {
@@ -531,6 +539,9 @@ class _FritterAppState extends State<FritterApp> {
                   darkTheme: buildHalftoneTheme(Brightness.dark,
                       accentOverride: accent, trueBlack: _trueBlack, disableAnimations: _disableAnimations),
                   themeMode: themeMode,
+                  // Round 12: the colours change at the Halftone tempo instead of Material's linear 200ms
+                  themeAnimationDuration: _disableAnimations ? Duration.zero : HMotion.medium,
+                  themeAnimationCurve: HMotion.standard,
                   initialRoute: '/',
                   routes: {
                     routeHome: (context) => PrefService.of(context, listen: false).get<bool>(optionOnboardingDone)!
@@ -584,7 +595,9 @@ class _FritterAppState extends State<FritterApp> {
                           // FLAG_SECURE already hides Recents; this cover would black out the app behind dialogs.
                           protectInAppSwitcher: false,
                           // Round 11: the old page colour leaves as a dot screen when light/dark changes
-                          child: HalftoneThemeWipe(child: child ?? Container()),
+                          // Round 12: the paper grain, one static layer over everything
+                          child: HalftonePaper(
+                              enabled: _paperTexture, child: HalftoneThemeWipe(child: child ?? Container())),
                         ),
                       ),
                     );

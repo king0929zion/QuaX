@@ -24,62 +24,144 @@ const kHalftoneFallback = <String>[
   'NotoSansMathAccents',
 ];
 
+/// Round 12: the motion tokens. Every Halftone animation takes its time and its curve from here, so the whole app moves
+/// at one tempo: four durations for things that happen once, two for things that loop, and five curves.
+abstract final class HMotion {
+  /// Press feedback, colour, a small fade or swap. Felt rather than watched.
+  static const short = Duration(milliseconds: 160);
+
+  /// A block changing size, a dialog or a menu opening, a tab indicator moving.
+  static const medium = Duration(milliseconds: 300);
+
+  /// Pages, sheets, and the small drawings tied to something the user just did (a switch, a toast, a check).
+  static const long = Duration(milliseconds: 520);
+
+  /// A drawing that draws itself once (an empty state, a frame, an avatar printed in).
+  static const extraLong = Duration(milliseconds: 900);
+
+  /// One cycle of a loader, or of a drawing that loops a few times.
+  static const loop = Duration(milliseconds: 1200);
+
+  /// One loop of a slow, ambient illustration.
+  static const ambient = Duration(milliseconds: 2400);
+
+  /// The step between items that come in one after another.
+  static const stagger = Duration(milliseconds: 50);
+
+  /// How long a passing confirmation ("Refreshed", a flash) stays before it leaves. Not a motion, a pause.
+  static const hold = Duration(milliseconds: 1400);
+
+  /// How long a toast stays.
+  static const toastHold = Duration(seconds: 4);
+
+  /// The durations an animation may take.
+  static const durations = <Duration>[short, medium, long, extraLong, loop, ambient];
+
+  /// Things moving within the screen: starts at once, settles slowly.
+  static const Curve standard = Cubic(.2, 0, 0, 1);
+
+  /// Things arriving or landing: the prototype's `--ease: cubic-bezier(.2,.8,.2,1)`.
+  static const Curve emphasized = Cubic(.2, .8, .2, 1);
+
+  /// Things leaving: they gather speed and are gone.
+  static const Curve exit = Cubic(.4, 0, 1, 1);
+
+  /// A restrained spring: at most a few percent past the target, then back. For indicators that slide into place.
+  static const Curve settle = Cubic(.3, 1.12, .4, 1);
+
+  /// A small pop for marks that land (the red square, a check): a little more give than [settle], still restrained.
+  static const Curve pop = Cubic(.3, 1.32, .5, 1);
+
+  /// The curves an animation may take.
+  static const curves = <Curve>[standard, emphasized, exit, settle, pop];
+
+  /// [d], or no time at all when motion is off.
+  static Duration of(BuildContext context, Duration d) => Halftone.reduceMotion(context) ? Duration.zero : d;
+}
+
+/// The one grid every dot drawing is laid on, so dots read as one screen across the app.
+abstract final class HInk {
+  /// A small dot, a regular dot, a large dot (radius, in the 120×80 view box of the illustrations).
+  static const double dotSmall = 1.6;
+  static const double dot = 1.8;
+  static const double dotLarge = 2.2;
+
+  /// A dot in the drawings laid out on the 24×24 icon box (toasts, marks, the press cluster).
+  static const double glyphDot = 1.3;
+
+  /// The pitch of a dot screen.
+  static const double pitch = 6;
+
+  /// The tints of the ink a dot screen uses, light to dark.
+  static const tints = <double>[.18, .38, .62, 1];
+
+  /// How far the red plate sits off the black one, as a misregistered print does (in view box units). Fixed, so it
+  /// never flickers.
+  static const Offset registration = Offset(.55, -.4);
+
+  /// How far a dot wanders from its place on the screen, at most (in view box units).
+  static const double wobble = .28;
+
+  /// How much a dot's size varies, at most (a fraction of its radius), like ink spreading on paper.
+  static const double spread = .07;
+}
+
 /// `--ease: cubic-bezier(.2,.8,.2,1)`
-const Curve kHalftoneEase = Cubic(.2, .8, .2, 1);
+const Curve kHalftoneEase = HMotion.emphasized;
 
 /// Round 10: the widest a column of posts gets on a tablet or in landscape; it is centered beyond that.
 const double kHalftoneReadableWidth = 680;
 
-/// `.ind` spring: `cubic-bezier(.3,1.25,.4,1)`
-const Curve kHalftoneSpring = Cubic(.3, 1.25, .4, 1);
+/// `.ind` spring, restrained in round 12 (was `cubic-bezier(.3,1.25,.4,1)`).
+const Curve kHalftoneSpring = HMotion.settle;
 
-/// `pop`/`.ck`: `cubic-bezier(.3,1.6,.5,1)`
-const Curve kHalftoneOvershoot = Cubic(.3, 1.6, .5, 1);
+/// `pop`/`.ck`, restrained in round 12 (was `cubic-bezier(.3,1.6,.5,1)`, a 10% overshoot).
+const Curve kHalftoneOvershoot = HMotion.pop;
 
-/// Motion durations from the prototype CSS.
+/// Motion durations, named after where they are used. Round 12: each is one of the [HMotion] tokens.
 abstract final class HalftoneDurations {
-  static const fadeIn = Duration(milliseconds: 300);
-  static const rise = Duration(milliseconds: 550);
-  static const riseStep = Duration(milliseconds: 55);
-  static const shim = Duration(milliseconds: 1100);
-  static const pop = Duration(milliseconds: 500);
-  static const burst = Duration(milliseconds: 500);
-  static const roll = Duration(milliseconds: 380);
-  static const flash = Duration(milliseconds: 1600);
-  static const page = Duration(milliseconds: 450);
-  static const under = Duration(milliseconds: 500);
-  static const tabUnderline = Duration(milliseconds: 450);
-  static const navIndicator = Duration(milliseconds: 500);
-  static const sheet = Duration(milliseconds: 500);
-  static const scrim = Duration(milliseconds: 400);
-  static const toast = Duration(milliseconds: 400);
-  static const color = Duration(milliseconds: 250);
-  static const press = Duration(milliseconds: 250);
-  static const fab = Duration(milliseconds: 400);
+  static const fadeIn = HMotion.medium;
+  static const rise = HMotion.long;
+  static const riseStep = HMotion.stagger;
+  static const shim = HMotion.loop;
+  static const pop = HMotion.long;
+  static const burst = HMotion.long;
+  static const roll = HMotion.medium;
+  static const flash = HMotion.hold;
+  static const page = HMotion.long;
+  static const under = HMotion.long;
+  static const tabUnderline = HMotion.long;
+  static const navIndicator = HMotion.long;
+  static const sheet = HMotion.long;
+  static const scrim = HMotion.medium;
+  static const toast = HMotion.medium;
+  static const color = HMotion.medium;
+  static const press = HMotion.short;
+  static const fab = HMotion.medium;
 
   // Round 9: one short scale for everything that is not a prototype keyframe, so the app moves at one tempo.
   // Restrained and crisp: feedback in 150ms, small swaps in 200ms, size changes in 250ms, never over 500ms.
   /// Press feedback, small fades.
-  static const quick = Duration(milliseconds: 150);
+  static const quick = HMotion.short;
 
   /// Swapping one small thing for another (icons, labels, loading → content).
-  static const snap = Duration(milliseconds: 200);
+  static const snap = HMotion.short;
 
   /// A block growing or shrinking (expanding text, error details).
-  static const expand = Duration(milliseconds: 250);
+  static const expand = HMotion.medium;
 
   /// Dialogs and menus open fast and leave faster.
-  static const dialogIn = Duration(milliseconds: 220);
-  static const dialogOut = Duration(milliseconds: 160);
+  static const dialogIn = HMotion.medium;
+  static const dialogOut = HMotion.short;
 
   /// Sheets leave faster than they come.
-  static const sheetOut = Duration(milliseconds: 320);
+  static const sheetOut = HMotion.medium;
 
   /// Pull to refresh: the dots settle back after a refresh.
-  static const refreshSettle = Duration(milliseconds: 300);
+  static const refreshSettle = HMotion.medium;
 
   /// One loop of an illustration (empty, offline). Loops a few times, then rests.
-  static const doodleLoop = Duration(milliseconds: 2400);
+  static const doodleLoop = HMotion.ambient;
 }
 
 /// The Halftone palette, exposed as a [ThemeExtension] so every widget can read

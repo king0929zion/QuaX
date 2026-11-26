@@ -50,6 +50,11 @@ class HalftoneStrings {
   String get openInBrowser => _pick('Open in browser', '在浏览器中打开', 'ブラウザで開く');
   String get imageActions => _pick('Image', '图片', '画像');
 
+  // Paper
+  String get paperTexture => _pick('Paper grain', '纸张质感', '紙の質感');
+  String get paperTextureHint =>
+      _pick('A faint printed-paper grain over the app', '在界面上叠一层很淡的印刷纸纹理', 'アプリ全体にごく淡い紙の粒子を重ねる');
+
   // Dark mode schedule
   String get scheduled => _pick('Scheduled', '定时', 'スケジュール');
   String get darkFrom => _pick('Dark from', '深色开始', 'ダーク開始');

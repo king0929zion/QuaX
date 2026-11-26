@@ -34,6 +34,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pref/pref.dart';
 import 'package:quax/halftone/doodles.dart';
 import 'package:quax/halftone/strings.dart';
+import 'package:quax/halftone/texture.dart';
 import 'package:quax/halftone/tokens.dart';
 
 Paint _stroke(Color c, double w) => Paint()
@@ -85,7 +86,7 @@ class HalftoneCue extends StatefulWidget {
     required this.paint,
     this.cue,
     this.playOnMount = false,
-    this.duration = const Duration(milliseconds: 700),
+    this.duration = HMotion.long,
     this.loops = 1,
   });
 
@@ -150,7 +151,7 @@ class HSwitchSpark extends StatelessWidget {
         cue: value,
         size: const Size(44, 24),
         viewBox: const Size(44, 24),
-        duration: const Duration(milliseconds: 520),
+        duration: HMotion.long,
         paint: (canvas, size, t, h) {
           if (t >= 1) return;
           final center = value ? const Offset(33, 12) : const Offset(11, 12);
@@ -160,7 +161,7 @@ class HSwitchSpark extends StatelessWidget {
             final d = 9 + 12 * p;
             final r = value ? 2.2 * (1 - t) : 2.2 * t;
             final c = center + Offset(math.cos(a) * d, math.sin(a) * d);
-            if (r > .1) canvas.drawCircle(c, r, _fill(value ? h.accent : h.ink));
+            if (r > .1) inkDot(canvas, c, r, _fill(value ? h.accent : h.ink));
           }
         },
       );
@@ -182,7 +183,7 @@ class HRadioPulse extends StatelessWidget {
         cue: selected,
         size: const Size(20, 20),
         viewBox: const Size(20, 20),
-        duration: const Duration(milliseconds: 480),
+        duration: HMotion.long,
         paint: (canvas, size, t, h) {
           if (!selected || t >= 1) return;
           final e = _span(t, 0, 1);
@@ -190,7 +191,7 @@ class HRadioPulse extends StatelessWidget {
           final dot = _fill(h.accent.withValues(alpha: 1 - t));
           for (var i = 0; i < 8; i++) {
             final dx = const [-1, 0, 1, 1, 1, 0, -1, -1][i], dy = const [-1, -1, -1, 0, 1, 1, 1, 0][i];
-            canvas.drawRect(Rect.fromCenter(center: Offset(10 + dx * half, 10 + dy * half), width: 2.4, height: 2.4), dot);
+            inkRect(canvas, Rect.fromCenter(center: Offset(10 + dx * half, 10 + dy * half), width: 2.4, height: 2.4), dot);
           }
         },
       );
@@ -221,7 +222,7 @@ class HalftoneThemeWipeState extends State<HalftoneThemeWipe> {
   /// Whether the wipe is on screen.
   bool get isWiping => _oldBg != null;
 
-  static const _duration = Duration(milliseconds: 650);
+  static const _duration = HMotion.long;
 
   static final _planes = {HalftoneColors.light.bg, HalftoneColors.dark.bg, HalftoneColors.trueBlack.bg};
 
@@ -239,7 +240,7 @@ class HalftoneThemeWipeState extends State<HalftoneThemeWipe> {
     _oldBg = _settled[before] ?? (before == Brightness.dark ? HalftoneColors.dark.bg : HalftoneColors.light.bg);
     _gen++;
     _done?.cancel();
-    _done = Timer(_duration + const Duration(milliseconds: 80), () {
+    _done = Timer(_duration + HMotion.stagger, () {
       if (mounted) setState(() => _oldBg = null);
     });
   }
@@ -354,17 +355,17 @@ class _HalftoneLineSpacingPreviewState extends State<HalftoneLineSpacingPreview>
         cue: _value,
         size: const Size(220, 48),
         viewBox: const Size(220, 48),
-        duration: const Duration(milliseconds: 420),
+        duration: HMotion.long,
         paint: (canvas, size, t, h) {
           final gap = from + (to - from) * kHalftoneEase.transform(t);
           const widths = [200.0, 176.0, 120.0];
           for (var row = 0; row < 3; row++) {
             final y = 6 + row * (4 + gap);
             for (var x = 2.0; x < widths[row]; x += 6) {
-              canvas.drawCircle(Offset(x, y), 1.6, _fill(h.mute));
+              inkDot(canvas, Offset(x, y), HInk.dotSmall, _fill(h.mute));
             }
           }
-          canvas.drawRect(Rect.fromLTWH(124, 6 + 2 * (4 + gap) - 3, 6, 6), _fill(h.accent));
+          inkRect(canvas, Rect.fromLTWH(124, 6 + 2 * (4 + gap) - 3, 6, 6), _fill(h.accent));
         },
       ),
     );
@@ -410,7 +411,7 @@ class _HalftoneNavTrailState extends State<HalftoneNavTrail> {
         cue: to,
         size: Size(w, 6),
         viewBox: Size(w, 6),
-        duration: const Duration(milliseconds: 520),
+        duration: HMotion.long,
         paint: (canvas, size, t, h) {
           if (t >= 1 || from == to) return;
           final cell = size.width / count;
@@ -422,7 +423,7 @@ class _HalftoneNavTrailState extends State<HalftoneNavTrail> {
             if (f > head) break;
             final age = _c01((head - f) * 2.2);
             final r = 1.6 * (1 - age);
-            if (r > .15) canvas.drawCircle(Offset(a + (b - a) * f, 4), r, _fill(h.ink.withValues(alpha: .7)));
+            if (r > .15) inkDot(canvas, Offset(a + (b - a) * f, 4), r, _fill(h.ink.withValues(alpha: .7)));
           }
         },
       );
@@ -447,7 +448,7 @@ class HalftoneTabLanding extends StatelessWidget {
         cue: value,
         size: Size(width, 14),
         viewBox: Size(width, 14),
-        duration: const Duration(milliseconds: 560),
+        duration: HMotion.long,
         paint: (canvas, size, t, h) {
           if (t >= 1) return;
           for (var i = 0; i < 3; i++) {
@@ -457,7 +458,7 @@ class HalftoneTabLanding extends StatelessWidget {
             final x = size.width / 2 + (i - 1) * 7.0;
             final y = 2 + 9 * fall;
             final r = 1.8 * (1 - out);
-            if (fall > 0 && r > .1) canvas.drawCircle(Offset(x, y), r, _fill(i == 1 ? h.accent : h.ink));
+            if (fall > 0 && r > .1) inkDot(canvas, Offset(x, y), r, _fill(i == 1 ? h.accent : h.ink));
           }
         },
       );
@@ -479,7 +480,7 @@ class HalftoneUnfold extends StatelessWidget {
           playOnMount: true,
           size: Size(w, 8),
           viewBox: Size(w, 8),
-          duration: const Duration(milliseconds: 600),
+          duration: HMotion.long,
           paint: (canvas, size, t, h) {
             if (t >= 1) return;
             final n = (size.width / 8).floor();
@@ -488,7 +489,7 @@ class HalftoneUnfold extends StatelessWidget {
               final grow = _span(t, f * .5, f * .5 + .25);
               final fade = _c01((t - .55) / .45);
               final r = 1.6 * grow * (1 - fade);
-              if (r > .1) canvas.drawCircle(Offset(4 + i * 8.0, 4), r, _fill(i == 0 ? h.accent : h.mute));
+              if (r > .1) inkDot(canvas, Offset(4 + i * 8.0, 4), r, _fill(i == 0 ? h.accent : h.mute));
             }
           },
         );
@@ -524,12 +525,12 @@ class HalftoneRefreshDone extends StatelessWidget {
               playOnMount: true,
               size: const Size.square(16),
               viewBox: const Size(24, 24),
-              duration: const Duration(milliseconds: 520),
+              duration: HMotion.long,
               paint: (canvas, size, t, h) {
                 canvas.drawPath(_partial(svgPath(_check), _span(t, 0, .8)), _stroke(h.accent, 3));
                 for (var i = 0; i < 3; i++) {
                   final p = _c01((t - .55 - i * .1) / .25);
-                  if (p > 0) canvas.drawCircle(Offset(15 + i * 3.5, 21), 1.2 * p, _fill(h.ink));
+                  if (p > 0) inkDot(canvas, Offset(15 + i * 3.5, 21), HInk.glyphDot * p, _fill(h.ink));
                 }
               },
             ),
@@ -563,20 +564,20 @@ class HalftonePollBar extends StatelessWidget {
           playOnMount: true,
           size: size,
           viewBox: size,
-          duration: const Duration(milliseconds: 750),
+          duration: HMotion.long,
           paint: (canvas, size, t, h) {
             canvas.clipRect(Offset.zero & size);
-            canvas.drawRect(Offset.zero & size, _fill(track));
+            inkRect(canvas, Offset.zero & size, _fill(track));
             final w = size.width * v * kHalftoneEase.transform(t);
             if (w <= 0) return;
-            canvas.drawRect(Rect.fromLTWH(0, 0, w, size.height), _fill(fill));
+            inkRect(canvas, Rect.fromLTWH(0, 0, w, size.height), _fill(fill));
             // Halftone front: dots of the fill colour past the edge, smaller the further out
             for (var col = 0; col < 3; col++) {
               final x = w + 3 + col * 6.0;
               if (x > size.width - 1) break;
               final r = 2.2 - col * .65;
               for (var y = 3.0; y < size.height; y += 6) {
-                canvas.drawCircle(Offset(x, y), r, _fill(fill));
+                inkDot(canvas, Offset(x, y), r, _fill(fill));
               }
             }
           },
@@ -606,7 +607,7 @@ class HTranslateMark extends StatelessWidget {
         playOnMount: play,
         size: Size.square(size),
         viewBox: const Size(24, 24),
-        duration: const Duration(milliseconds: 700),
+        duration: HMotion.long,
         paint: (canvas, size, t, h) {
           if (!translated) return;
           final orbit = _span(t, 0, .7);
@@ -614,10 +615,10 @@ class HTranslateMark extends StatelessWidget {
             final a = orbit * math.pi * 2 + i * math.pi / 2;
             final d = 13 * (1 - _span(t, .45, .85));
             final r = 1.6 * (1 - _span(t, .6, .9));
-            if (r > .1) canvas.drawCircle(Offset(12 + math.cos(a) * d, 12 + math.sin(a) * d), r, _fill(h.ink));
+            if (r > .1) inkDot(canvas, Offset(12 + math.cos(a) * d, 12 + math.sin(a) * d), r, _fill(h.ink));
           }
           final land = kHalftoneOvershoot.transform(_c01((t - .7) / .3));
-          if (land > 0) canvas.drawRect(Rect.fromLTWH(20, 20 - 4 * (1 - land), 5, 5), _fill(h.accent));
+          if (land > 0) inkRect(canvas, Rect.fromLTWH(20, 20 - 4 * (1 - land), 5, 5), _fill(h.accent));
         },
       );
 }
@@ -641,7 +642,7 @@ class HalftoneStageOpen extends StatelessWidget {
             playOnMount: true,
             size: size,
             viewBox: size,
-            duration: const Duration(milliseconds: 560),
+            duration: HMotion.long,
             paint: (canvas, size, t, h) {
               if (t >= 1) return;
               const step = 18.0;
@@ -653,7 +654,7 @@ class HalftoneStageOpen extends StatelessWidget {
                   final d = (Offset(x, y) - center).distance / (far == 0 ? 1 : far);
                   final local = _c01(t * 1.7 - d * .7);
                   final r = step * .74 * (1 - kHalftoneEase.transform(local));
-                  if (r > .2) canvas.drawCircle(Offset(x, y), r, dot);
+                  if (r > .2) inkDot(canvas, Offset(x, y), r, dot);
                 }
               }
             },
@@ -682,17 +683,17 @@ class HalftoneTapPulse extends StatelessWidget {
           playOnMount: true,
           size: const Size.square(size),
           viewBox: const Size.square(size),
-          duration: const Duration(milliseconds: 520),
+          duration: HMotion.long,
           paint: (canvas, size, t, h) {
             if (t >= 1) return;
             final e = _span(t, 0, 1);
             final d = zoomIn ? 6 + 24 * e : 30 - 22 * e;
-            const ink = Color(0xFFF3F1EE);
+            final ink = HalftoneColors.dark.ink;
             for (var i = 0; i < 12; i++) {
               final a = i * math.pi / 6;
-              canvas.drawCircle(Offset(32 + math.cos(a) * d, 32 + math.sin(a) * d), 2.2 * (1 - t), _fill(ink));
+              inkDot(canvas, Offset(32 + math.cos(a) * d, 32 + math.sin(a) * d), HInk.dotLarge * (1 - t), _fill(ink));
             }
-            canvas.drawRect(Rect.fromCenter(center: const Offset(32, 32), width: 6, height: 6),
+            inkRect(canvas, Rect.fromCenter(center: const Offset(32, 32), width: 6, height: 6),
                 _fill(h.accent.withValues(alpha: 1 - t)));
           },
         ),
@@ -737,15 +738,15 @@ class _HalftonePageDotsState extends State<HalftonePageDots> {
         cue: to,
         size: Size(w, 12),
         viewBox: Size(w, 12),
-        duration: const Duration(milliseconds: 420),
+        duration: HMotion.long,
         paint: (canvas, size, t, h) {
-          const ink = Color(0xFFF3F1EE);
+          final ink = HalftoneColors.dark.ink;
           for (var i = 0; i < n; i++) {
-            canvas.drawCircle(Offset(6 + 12.0 * i, 6), 1.8, _fill(ink.withValues(alpha: .55)));
+            inkDot(canvas, Offset(6 + 12.0 * i, 6), HInk.dot, _fill(ink.withValues(alpha: .55)));
           }
           final x = 6 + 12.0 * (from + (to - from) * kHalftoneSpring.transform(t));
           final stretch = 1 + 1.2 * math.sin(math.pi * t);
-          canvas.drawRect(Rect.fromCenter(center: Offset(x, 6), width: 6 * stretch, height: 6), _fill(h.accent));
+          inkRect(canvas, Rect.fromCenter(center: Offset(x, 6), width: 6 * stretch, height: 6), _fill(h.accent));
         },
       ),
     );
@@ -784,7 +785,7 @@ class HalftoneSnackArt extends StatelessWidget {
         playOnMount: true,
         size: const Size.square(22),
         viewBox: const Size(24, 24),
-        duration: Duration(milliseconds: kind == HalftoneSnackKind.error ? 640 : 820),
+        duration: kind == HalftoneSnackKind.error ? HMotion.long : HMotion.extraLong,
         paint: (canvas, size, t, h) => _paint(canvas, t, ink, accent),
       ),
     );
@@ -809,13 +810,13 @@ class HalftoneSnackArt extends StatelessWidget {
         canvas.drawPath(svgPath(_arrowDown), _stroke(ink.withValues(alpha: _c01(drop * 2)), 1.8));
         canvas.restore();
         final land = kHalftoneOvershoot.transform(_c01((t - .55) / .45));
-        if (land > 0) canvas.drawRect(Rect.fromLTWH(9.5, 16 - 2 * (1 - land), 5, 3), _fill(accent));
+        if (land > 0) inkRect(canvas, Rect.fromLTWH(9.5, 16 - 2 * (1 - land), 5, 3), _fill(accent));
       case HalftoneSnackKind.error:
         final shake = math.sin(t * math.pi * 6) * 3 * (1 - t);
-        canvas.drawRect(Rect.fromLTWH(7 + shake, 5, 10, 10), _fill(accent));
+        inkRect(canvas, Rect.fromLTWH(7 + shake, 5, 10, 10), _fill(accent));
         for (var i = 0; i < 3; i++) {
           final f = _span(t, .25 + i * .12, .7 + i * .1);
-          if (f > 0) canvas.drawCircle(Offset(8.0 + i * 4, 17 + 4 * f), 1.3, _fill(ink.withValues(alpha: 1 - f * .4)));
+          if (f > 0) inkDot(canvas, Offset(8.0 + i * 4, 17 + 4 * f), HInk.glyphDot, _fill(ink.withValues(alpha: 1 - f * .4)));
         }
       case HalftoneSnackKind.imported:
         canvas.drawPath(svgPath(_box), line);
@@ -827,9 +828,9 @@ class HalftoneSnackArt extends StatelessWidget {
           final y = (17.5 - row * 4) - 12 * (1 - f);
           final c = Offset(8.0 + col * 4, y);
           if (i == 5) {
-            canvas.drawRect(Rect.fromCenter(center: c, width: 3, height: 3), _fill(accent));
+            inkRect(canvas, Rect.fromCenter(center: c, width: 3, height: 3), _fill(accent));
           } else {
-            canvas.drawCircle(c, 1.3, _fill(ink));
+            inkDot(canvas, c, HInk.glyphDot, _fill(ink));
           }
         }
       case HalftoneSnackKind.exported:
@@ -841,16 +842,16 @@ class HalftoneSnackArt extends StatelessWidget {
         canvas.restore();
         for (var i = 0; i < 3; i++) {
           final f = _c01((t - .3 - i * .12) / .3);
-          if (f > 0 && f < 1) canvas.drawCircle(Offset(12, 18 - i * 2.5), 1.2 * (1 - f), _fill(ink));
+          if (f > 0 && f < 1) inkDot(canvas, Offset(12, 18 - i * 2.5), HInk.glyphDot * (1 - f), _fill(ink));
         }
         final land = kHalftoneOvershoot.transform(_c01((t - .65) / .35));
-        if (land > 0) canvas.drawRect(Rect.fromLTWH(10, 1 - 2 * (1 - land), 4, 2.5), _fill(accent));
+        if (land > 0) inkRect(canvas, Rect.fromLTWH(10, 1 - 2 * (1 - land), 4, 2.5), _fill(accent));
       case HalftoneSnackKind.muted:
         canvas.drawPath(svgPath(_speaker), _stroke(ink, 1.6));
         for (var i = 0; i < 3; i++) {
           final out = _span(t, i * .1, .5 + i * .1);
           final r = 1.4 * (1 - out);
-          if (r > .1) canvas.drawCircle(Offset(16.0 + i * 3, 12), r, _fill(ink));
+          if (r > .1) inkDot(canvas, Offset(16.0 + i * 3, 12), r, _fill(ink));
         }
         canvas.drawPath(_partial(svgPath(_slash), _span(t, .5, .9)), _stroke(accent, 2.2));
         canvas.drawPath(_partial(svgPath('M21 9l-6 6'), _span(t, .6, 1)), _stroke(accent, 2.2));
@@ -878,7 +879,7 @@ class HalftoneSnackContent extends StatelessWidget {
 SnackBar halftoneSnackBar(HalftoneSnackKind kind, String message, {Duration? duration, SnackBarAction? action}) =>
     SnackBar(
       content: HalftoneSnackContent(kind, message),
-      duration: duration ?? const Duration(milliseconds: 4000),
+      duration: duration ?? HMotion.toastHold,
       action: action,
     );
 
@@ -900,7 +901,7 @@ class HShareArc extends StatelessWidget {
           cue: taps,
           size: Size.square(size),
           viewBox: const Size(24, 24),
-          duration: const Duration(milliseconds: 560),
+          duration: HMotion.long,
           paint: (canvas, size, t, h) {
             if (t >= 1 || taps == 0) return;
             for (var i = 0; i < 3; i++) {
@@ -910,9 +911,9 @@ class HShareArc extends StatelessWidget {
               final r = (i == 2 ? 2.2 : 1.6) * (1 - _c01((t - .55) / .45));
               if (r <= .1) continue;
               if (i == 2) {
-                canvas.drawRect(Rect.fromCenter(center: c, width: r * 2, height: r * 2), _fill(h.accent));
+                inkRect(canvas, Rect.fromCenter(center: c, width: r * 2, height: r * 2), _fill(h.accent));
               } else {
-                canvas.drawCircle(c, r, _fill(h.ink));
+                inkDot(canvas, c, r, _fill(h.ink));
               }
             }
           },
@@ -970,7 +971,7 @@ class HalftoneSavedEmptyArt extends StatelessWidget {
         loops: 2,
         size: Size(width, width * 76 / 120),
         viewBox: const Size(120, 76),
-        duration: const Duration(milliseconds: 1500),
+        duration: HMotion.loop,
         paint: (canvas, size, t, h) {
           canvas.drawPath(svgPath(_frame), _stroke(h.line, 1));
           canvas.drawPath(svgPath(_bookmark), _stroke(h.ink, 2));
@@ -980,10 +981,10 @@ class HalftoneSavedEmptyArt extends StatelessWidget {
             final x = 51.0 + (i % 3) * 9;
             final y = 2 + 40 * f;
             final r = 1.8 * (1 - _c01((t - start - .4) / .2));
-            if (f > 0 && r > .1) canvas.drawCircle(Offset(x, y), r, _fill(h.mute));
+            if (f > 0 && r > .1) inkDot(canvas, Offset(x, y), r, _fill(h.mute));
           }
           final land = kHalftoneOvershoot.transform(_c01((t - .6) / .4));
-          if (land > 0) canvas.drawRect(Rect.fromLTWH(56, 42 - 20 * (1 - land), 8, 8), _fill(h.accent));
+          if (land > 0) inkRect(canvas, Rect.fromLTWH(56, 42 - 20 * (1 - land), 8, 8), _fill(h.accent));
         },
       );
 }
@@ -1009,7 +1010,7 @@ class HalftoneFrameDraw extends StatelessWidget {
               playOnMount: true,
               size: Size.square(size),
               viewBox: const Size(56, 56),
-              duration: const Duration(milliseconds: 900),
+              duration: HMotion.extraLong,
               paint: (canvas, size, t, h) {
                 final frame = Path()..addRect(const Rect.fromLTWH(.75, .75, 54.5, 54.5));
                 canvas.drawPath(_partial(frame, _span(t, 0, .7)), _stroke(h.ink, 1.5));
@@ -1018,9 +1019,9 @@ class HalftoneFrameDraw extends StatelessWidget {
                   final p = kHalftoneOvershoot.transform(_c01((t - .55 - i * .08) / .3));
                   if (p <= 0) continue;
                   if (i == 2) {
-                    canvas.drawRect(Rect.fromCenter(center: corners[i], width: 4 * p, height: 4 * p), _fill(h.accent));
+                    inkRect(canvas, Rect.fromCenter(center: corners[i], width: 4 * p, height: 4 * p), _fill(h.accent));
                   } else {
-                    canvas.drawCircle(corners[i], 1.6 * p, _fill(h.mute));
+                    inkDot(canvas, corners[i], HInk.dotSmall * p, _fill(h.mute));
                   }
                 }
               },
@@ -1055,7 +1056,7 @@ class HalftoneAvatarReveal extends StatelessWidget {
                 playOnMount: true,
                 size: Size.square(size),
                 viewBox: const Size(90, 90),
-                duration: const Duration(milliseconds: 800),
+                duration: HMotion.extraLong,
                 paint: (canvas, size, t, h) {
                   if (t >= 1) return;
                   const step = 9.0;
@@ -1065,10 +1066,10 @@ class HalftoneAvatarReveal extends StatelessWidget {
                     final r = step * .72 * (1 - local);
                     if (r <= .2) continue;
                     for (var x = step / 2; x < 90; x += step) {
-                      canvas.drawCircle(Offset(x, y), r, _fill(h.bg));
+                      inkDot(canvas, Offset(x, y), r, _fill(h.bg));
                     }
                   }
-                  if (edge > 0 && edge < 90) canvas.drawRect(Rect.fromLTWH(82, edge - 4, 8, 8), _fill(h.accent));
+                  if (edge > 0 && edge < 90) inkRect(canvas, Rect.fromLTWH(82, edge - 4, 8, 8), _fill(h.accent));
                 },
               ),
             ),

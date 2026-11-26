@@ -13,10 +13,12 @@
 // Every drawing plays a few times and then rests on its last frame, so nothing keeps repainting on a page that is just
 // being read, and none lives inside a list row. With "remove animations" (system) or "disable animations" (QuaX) they
 // show that last frame and never start a ticker. They are decorative: screen readers skip them unless given a label.
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/halftone/icons.dart' show parseSvgPath;
+import 'package:quax/halftone/texture.dart';
 import 'package:quax/halftone/tokens.dart';
 
 typedef DoodlePaint = void Function(Canvas canvas, Size size, double t, HalftoneColors h);
@@ -59,6 +61,7 @@ class HalftoneDoodleState extends State<HalftoneDoodle> with SingleTickerProvide
     ..addStatusListener(_onStatus);
   int _played = 0;
   bool _started = false;
+  Timer? _delayTimer;
 
   /// Whether the drawing is moving right now (tests and the performance checks read it).
   bool get isMoving => _c.isAnimating;
@@ -85,7 +88,7 @@ class HalftoneDoodleState extends State<HalftoneDoodle> with SingleTickerProvide
     if (widget.delay == Duration.zero) {
       _c.forward(from: 0);
     } else {
-      Future.delayed(widget.delay, () {
+      _delayTimer = Timer(widget.delay, () {
         if (mounted && !Halftone.reduceMotion(context)) _c.forward(from: 0);
       });
     }
@@ -100,6 +103,7 @@ class HalftoneDoodleState extends State<HalftoneDoodle> with SingleTickerProvide
 
   @override
   void dispose() {
+    _delayTimer?.cancel();
     _c.dispose();
     super.dispose();
   }
@@ -176,7 +180,7 @@ class HalftoneEmptyArt extends StatelessWidget {
       for (var col = 0; col < 12; col++) {
         final wave = .5 + .5 * math.cos(2 * math.pi * t - (col * .42 + row * .3));
         final r = .5 + 2.1 * wave * (col + row + 2) / 17;
-        canvas.drawCircle(Offset(16 + col * 8.0, 12 + row * 8.0), r, dot);
+        inkDot(canvas, Offset(16 + col * 8.0, 12 + row * 8.0), r, dot);
       }
     }
     canvas.drawPath(svgPath(_emptyRule), _stroke(h.ink, 2));
@@ -185,7 +189,7 @@ class HalftoneEmptyArt extends StatelessWidget {
     final lift = 12 * hop;
     final squash = hop < .12 ? (1 - hop / .12) * .14 : 0.0;
     final w = 12 * (1 + squash), hgt = 12 * (1 - squash);
-    canvas.drawRect(Rect.fromLTWH(60 - w / 2, 77 - hgt - lift, w, hgt), _fill(h.accent));
+    inkRect(canvas, Rect.fromLTWH(60 - w / 2, 77 - hgt - lift, w, hgt), _fill(h.accent));
   }
 
   @override
@@ -219,7 +223,7 @@ class HalftoneOfflineArt extends StatelessWidget {
   static void paintFrame(Canvas canvas, Size size, double t, HalftoneColors h) {
     canvas.drawPath(svgPath(_base), _stroke(h.ink, 2));
     canvas.drawPath(svgPath(_mast), _stroke(h.ink, 2));
-    canvas.drawRect(Rect.fromCenter(center: const Offset(60, 46), width: 5, height: 5), _fill(h.ink));
+    inkRect(canvas, Rect.fromCenter(center: const Offset(60, 46), width: 5, height: 5), _fill(h.ink));
     final dropped = _span(t, .55, .7);
     for (var k = 0; k < _arcs.length; k++) {
       final lit = _span(t, .08 + .14 * k, .2 + .14 * k);
@@ -233,7 +237,7 @@ class HalftoneOfflineArt extends StatelessWidget {
       final dot = _fill(h.mute.withValues(alpha: 1 - fall));
       for (var k = 0; k < 3; k++) {
         final x = 46.0 + k * 14;
-        canvas.drawCircle(Offset(x, 30 + k * 4 + 44 * Curves.easeIn.transform(fall)), 1.8, dot);
+        inkDot(canvas, Offset(x, 30 + k * 4 + 44 * HMotion.exit.transform(fall)), HInk.dot, dot);
       }
     }
     // The red square: no signal
@@ -241,7 +245,7 @@ class HalftoneOfflineArt extends StatelessWidget {
     if (pop > 0) {
       final side = 12 * pop;
       final c = const Offset(80, 58);
-      canvas.drawRect(Rect.fromCenter(center: c, width: side, height: side), _fill(h.accent));
+      inkRect(canvas, Rect.fromCenter(center: c, width: side, height: side), _fill(h.accent));
       if (pop > .6) {
         // the slash of "off", in the plane's own ink
         final s = side / 2 - 3;
@@ -280,11 +284,11 @@ class HalftoneGlitchArt extends StatelessWidget {
       for (var col = 0; col < 11; col++) {
         final r = .4 + 2.2 * (col / 10) * (1 - (row - 3).abs() / 4.5);
         if (r <= .45) continue;
-        canvas.drawCircle(Offset(20 + col * 8.0 + dx, 14 + row * 8.0), r, dot);
+        inkDot(canvas, Offset(20 + col * 8.0 + dx, 14 + row * 8.0), r, dot);
       }
     }
     final sq = Offset(98 + 6 * slip, 62 - 10 * slip);
-    canvas.drawRect(Rect.fromCenter(center: sq, width: 10, height: 10), _fill(h.accent));
+    inkRect(canvas, Rect.fromCenter(center: sq, width: 10, height: 10), _fill(h.accent));
   }
 
   @override
@@ -292,7 +296,7 @@ class HalftoneGlitchArt extends StatelessWidget {
         size: Size(width, width * 88 / 120),
         viewBox: const Size(120, 88),
         loops: 2,
-        duration: const Duration(milliseconds: 1600),
+        duration: HMotion.loop,
         paint: paintFrame,
       );
 }
@@ -317,12 +321,12 @@ class HalftoneMark extends StatelessWidget {
         final start = (i + j) / 6 * .5;
         final grow = kHalftoneOvershoot.transform(_clamp01((t - start) / .3));
         final r = (1.3 + 2.4 * (i + j) / 6) * grow;
-        if (r > 0) canvas.drawCircle(Offset(5 + 10.0 * i, 5 + 10.0 * j), r, dot);
+        if (r > 0) inkDot(canvas, Offset(5 + 10.0 * i, 5 + 10.0 * j), r, dot);
       }
     }
     final drop = kHalftoneOvershoot.transform(_clamp01((t - .6) / .4));
     if (drop > 0) {
-      canvas.drawRect(Rect.fromLTWH(31, 31 - 18 * (1 - drop), 8, 8), _fill(h.accent.withValues(alpha: _clamp01(drop * 3))));
+      inkRect(canvas, Rect.fromLTWH(31, 31 - 18 * (1 - drop), 8, 8), _fill(h.accent.withValues(alpha: _clamp01(drop * 3))));
     }
   }
 
@@ -330,7 +334,7 @@ class HalftoneMark extends StatelessWidget {
   Widget build(BuildContext context) => HalftoneDoodle(
         size: Size.square(size),
         viewBox: const Size(40, 40),
-        duration: const Duration(milliseconds: 1100),
+        duration: HMotion.loop,
         delay: delay,
         paint: paintFrame,
       );
@@ -358,7 +362,7 @@ class HalftoneLogoReveal extends StatelessWidget {
           builder: (context, c) => HalftoneDoodle(
             size: c.biggest,
             viewBox: c.biggest,
-            duration: const Duration(milliseconds: 900),
+            duration: HMotion.extraLong,
             paint: (canvas, size, t, h) {
               const n = 8;
               final cell = size.width / n;
@@ -368,7 +372,7 @@ class HalftoneLogoReveal extends StatelessWidget {
                   final start = (i + j) / (2 * n - 2) * .55;
                   final k = 1 - kHalftoneEase.transform(_clamp01((t - start) / .45));
                   if (k <= 0) continue;
-                  canvas.drawCircle(Offset(cell * (i + .5), cell * (j + .5)), cell * .72 * k, cover);
+                  inkDot(canvas, Offset(cell * (i + .5), cell * (j + .5)), cell * .72 * k, cover);
                 }
               }
             },
@@ -396,7 +400,7 @@ class HalftoneLiftArrow extends StatelessWidget {
   Widget build(BuildContext context) => HalftoneDoodle(
         size: Size.square(size),
         viewBox: const Size(24, 24),
-        duration: const Duration(milliseconds: 700),
+        duration: HMotion.long,
         loops: 2,
         paint: (canvas, size, t, h) {
           final lift = math.sin(math.pi * t);
@@ -411,7 +415,7 @@ class HalftoneLiftArrow extends StatelessWidget {
                 ..strokeCap = StrokeCap.round
                 ..strokeJoin = StrokeJoin.round);
           canvas.restore();
-          if (lift > .05) canvas.drawCircle(const Offset(12, 22.5), 1.6 * lift, _fill(color.withValues(alpha: lift)));
+          if (lift > .05) inkDot(canvas, const Offset(12, 22.5), HInk.dotSmall * lift, _fill(color.withValues(alpha: lift)));
         },
       );
 }

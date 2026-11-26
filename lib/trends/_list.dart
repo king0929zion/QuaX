@@ -73,8 +73,8 @@ class _TrendsListState extends State<TrendsList> {
                 return HRise(
                   index: rank - 1,
                   id: 'trend-${trend.name}-$rank',
-                  step: const Duration(milliseconds: 45),
-                  duration: const Duration(milliseconds: 500),
+                  step: HMotion.stagger,
+                  duration: HMotion.long,
                   child: ListTile(
                     minLeadingWidth: 28,
                     shape: Border(bottom: BorderSide(color: Halftone.of(context).line)),

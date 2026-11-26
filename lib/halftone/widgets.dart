@@ -11,6 +11,7 @@ import 'package:quax/halftone/motion.dart';
 import 'package:quax/halftone/tokens.dart';
 import 'package:quax/halftone/motion_art.dart';
 import 'package:quax/halftone/motion_art_r11.dart';
+import 'package:quax/halftone/texture.dart';
 
 export 'package:quax/halftone/doodles.dart';
 export 'package:quax/halftone/motion.dart';
@@ -583,9 +584,12 @@ class HalftoneRow extends StatelessWidget {
     final h = Halftone.of(context);
     return HRise(
       index: index,
-      step: const Duration(milliseconds: 45),
-      duration: const Duration(milliseconds: 500),
-      child: Material(
+      step: HMotion.stagger,
+      duration: HMotion.long,
+      child: HalftonePress(
+        enabled: onTap != null || onLongPress != null,
+        scale: .985,
+        child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
@@ -616,6 +620,7 @@ class HalftoneRow extends StatelessWidget {
             ]),
           ),
         ),
+      ),
       ),
     );
   }

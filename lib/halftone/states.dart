@@ -1,5 +1,8 @@
 // Halftone loading states, used in place of Material's round spinner everywhere a page or a list loads:
 // a 2px hairline track with a red block running across it, and a skeleton of posts for the feeds.
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/halftone/strings.dart';
 import 'package:quax/halftone/widgets.dart';
@@ -20,21 +23,34 @@ class HalftoneLoading extends StatefulWidget {
   State<HalftoneLoading> createState() => _HalftoneLoadingState();
 }
 
-class _HalftoneLoadingState extends State<HalftoneLoading> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+class _HalftoneLoadingState extends State<HalftoneLoading> with TickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: HMotion.extraLong);
+
+  // Round 12: a load that ends within [HMotion.short] never flashes a loader; a longer one fades it in
+  late final AnimationController _appear = AnimationController(vsync: this, duration: HMotion.short);
+  Timer? _appearTimer;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (Halftone.reduceMotion(context)) {
       _c.stop();
-    } else if (!_c.isAnimating) {
-      _c.repeat(reverse: true);
+      _appearTimer?.cancel();
+      _appear.value = 1;
+    } else {
+      if (!_c.isAnimating) _c.repeat(reverse: true);
+      if (_appear.value == 0 && _appearTimer == null) {
+        _appearTimer = Timer(HMotion.short, () {
+          if (mounted) _appear.forward();
+        });
+      }
     }
   }
 
   @override
   void dispose() {
+    _appearTimer?.cancel();
+    _appear.dispose();
     _c.dispose();
     super.dispose();
   }
@@ -49,7 +65,8 @@ class _HalftoneLoadingState extends State<HalftoneLoading> with SingleTickerProv
       child: AnimatedBuilder(
         animation: _c,
         builder: (context, _) {
-          final t = kHalftoneEase.transform(_c.value);
+          // Sine in-out: the block slows the same way at both ends, so the ping-pong never jerks on the way back
+          final t = .5 - .5 * math.cos(math.pi * _c.value);
           return Stack(clipBehavior: Clip.hardEdge, children: [
             Positioned.fill(child: ColoredBox(color: h.line)),
             Positioned(left: (widget.width - block) * t, top: 0, bottom: 0, width: block, child: ColoredBox(color: h.accent)),
@@ -62,13 +79,16 @@ class _HalftoneLoadingState extends State<HalftoneLoading> with SingleTickerProv
       label: text,
       liveRegion: true,
       child: ExcludeSemantics(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          track,
-          if (widget.label) ...[
-            const SizedBox(height: 10),
-            Text(text.toUpperCase(), style: HalftoneType.label(h.mute)),
-          ],
-        ]),
+        child: FadeTransition(
+          opacity: CurvedAnimation(parent: _appear, curve: HMotion.standard),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            track,
+            if (widget.label) ...[
+              const SizedBox(height: 10),
+              Text(text.toUpperCase(), style: HalftoneType.label(h.mute)),
+            ],
+          ]),
+        ),
       ),
     );
   }

@@ -16,6 +16,7 @@ import 'package:quax/halftone/doodles.dart' show svgPath;
 import 'package:quax/halftone/haptics.dart';
 import 'package:quax/halftone/motion_art_r11.dart';
 import 'package:quax/halftone/strings.dart';
+import 'package:quax/halftone/texture.dart';
 import 'package:quax/halftone/tokens.dart';
 
 enum HalftoneRefreshPhase { pulling, armed, refreshing }
@@ -46,7 +47,7 @@ class HalftoneRefreshState extends State<HalftoneRefresh> with TickerProviderSta
   RefreshIndicatorStatus? _status;
 
   /// Runs the wave while refreshing.
-  late final AnimationController _wave = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+  late final AnimationController _wave = AnimationController(vsync: this, duration: HMotion.loop);
 
   /// Shrinks the tag away once the refresh is over: 1 = shown, 0 = gone.
   late final AnimationController _settle =
@@ -96,7 +97,7 @@ class HalftoneRefreshState extends State<HalftoneRefresh> with TickerProviderSta
             (before == RefreshIndicatorStatus.refresh || before == RefreshIndicatorStatus.snap)) {
           _done = true;
           _doneTimer?.cancel();
-          _doneTimer = Timer(const Duration(milliseconds: 1400), () {
+          _doneTimer = Timer(HMotion.hold, () {
             if (mounted) setState(() => _done = false);
           });
         }
@@ -178,7 +179,7 @@ class HalftoneRefreshState extends State<HalftoneRefresh> with TickerProviderSta
               final progress = phase == HalftoneRefreshPhase.refreshing ? 1.0 : (_pull.value / _armDistance).clamp(0.0, 1.0);
               // Drops 8px with the pull and grows from 85% (never tucked under the bar), then waits while refreshing
               final travel = phase == HalftoneRefreshPhase.refreshing || phase == null ? 1.0 : progress;
-              final eased = Curves.easeOut.transform(travel);
+              final eased = HMotion.standard.transform(travel);
               return Transform.translate(
                 offset: Offset(0, 6 + 8 * eased),
                 // Round 10: the plate is opaque from the first pixel of the pull (it used to fade in with it and let the
@@ -313,7 +314,7 @@ class _DotsPainter extends CustomPainter {
           radius = 1.7 * grow;
         }
         if (radius <= .05) continue;
-        canvas.drawCircle(Offset(3 + c * step, 4 + r * step), radius, dot);
+        inkDot(canvas, Offset(3 + c * step, 4 + r * step), radius, dot);
       }
     }
     // The red square: in the middle once armed, running along the dots while refreshing
@@ -321,12 +322,12 @@ class _DotsPainter extends CustomPainter {
     if (phase == HalftoneRefreshPhase.armed) {
       x = 3 + 4 * step;
     } else if (phase == HalftoneRefreshPhase.refreshing) {
-      x = w == null ? 3 + 4 * step : 3 + 8 * step * Curves.easeInOut.transform(1 - (2 * w - 1).abs());
+      x = w == null ? 3 + 4 * step : 3 + 8 * step * HMotion.standard.transform(1 - (2 * w - 1).abs());
     }
     if (x != null) {
       canvas.save();
       canvas.translate(x, 7);
-      canvas.drawRect(const Rect.fromLTWH(-4.5, -4.5, 9, 9), Paint()..color = bg);
+      inkRect(canvas, const Rect.fromLTWH(-4.5, -4.5, 9, 9), Paint()..color = bg);
       canvas.drawPath(svgPath(_square), red);
       canvas.restore();
     }

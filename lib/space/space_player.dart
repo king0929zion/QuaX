@@ -238,7 +238,7 @@ class _PlayButton extends StatelessWidget {
                 key: const ValueKey('ready'),
                 tween: Tween(end: value.isPlaying ? 1 : 0),
                 duration: _playPauseMorph,
-                curve: Curves.easeInOut,
+                curve: HMotion.standard,
                 builder: (context, playing, _) => AnimatedIcon(
                   icon: AnimatedIcons.play_pause,
                   progress: AlwaysStoppedAnimation(playing),

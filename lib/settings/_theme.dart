@@ -100,6 +100,14 @@ class SettingsThemeFragment extends StatelessWidget {
             ),
             LabeledPref(
               child: HalftonePrefSwitch(
+                glyph: HSettingIcons.paper,
+                title: Text(HalftoneStrings.of(context).paperTexture),
+                pref: optionThemePaperTexture,
+                subtitle: Text(HalftoneStrings.of(context).paperTextureHint),
+              ),
+            ),
+            LabeledPref(
+              child: HalftonePrefSwitch(
                 glyph: HSettingIcons.navLabels,
                 title: Text(l10n.show_navigation_labels),
                 pref: optionShowNavigationLabels,

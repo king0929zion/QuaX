@@ -64,6 +64,8 @@ const optionDefaultProfileTab = 'subscription.default_tab';
 const optionThemeMode = 'theme.mode';
 const optionThemeColor = 'theme.color';
 const optionThemeTrueBlack = 'theme.true_black';
+/// Round 12: the paper grain laid over the app (static, drawn once).
+const optionThemePaperTexture = 'theme.paper_texture';
 const optionThemeTrueBlackTweetCards = 'theme.true_black_tweet_cards';
 const optionShowNavigationLabels = 'theme.show_navigation_labels';
 const optionUseAbsoluteTimestamp = "option.absolute_timestamp";

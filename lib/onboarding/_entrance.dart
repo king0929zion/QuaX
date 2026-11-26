@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/tokens.dart';
 import 'package:pref/pref.dart';
 import 'package:quax/constants.dart';
 
@@ -21,7 +22,7 @@ class _EntranceState extends State<Entrance> with SingleTickerProviderStateMixin
   late final _controller = AnimationController(vsync: this, duration: widget.delay + _duration);
   late final _animation = CurvedAnimation(
     parent: _controller,
-    curve: Interval(widget.delay.inMilliseconds / _controller.duration!.inMilliseconds, 1, curve: Curves.easeOutCubic),
+    curve: Interval(widget.delay.inMilliseconds / _controller.duration!.inMilliseconds, 1, curve: HMotion.standard),
   );
 
   @override

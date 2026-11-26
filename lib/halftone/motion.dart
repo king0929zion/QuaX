@@ -7,9 +7,11 @@
 //   roll    .38s           translateY(70%) -> 0, opacity 0 -> 1
 //   flash   1.6s ease-out  background accent 14% -> transparent
 //   page    .45s           push from the right, the page below moves -22% and dims to brightness .94
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/texture.dart';
 import 'package:quax/halftone/tokens.dart';
 
 // ---------------------------------------------------------------------------
@@ -192,6 +194,8 @@ class HRise extends StatefulWidget {
 class _HRiseState extends State<HRise> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this, duration: widget.duration);
   bool _started = false;
+  // Round 12: a Timer (not Future.delayed), so a row scrolled away before it rises leaves nothing behind
+  Timer? _delay;
 
   @override
   void didChangeDependencies() {
@@ -209,7 +213,7 @@ class _HRiseState extends State<HRise> with SingleTickerProviderStateMixin {
     if (delay == Duration.zero) {
       _c.forward();
     } else {
-      Future.delayed(delay, () {
+      _delay = Timer(delay, () {
         if (mounted) _c.forward();
       });
     }
@@ -217,6 +221,7 @@ class _HRiseState extends State<HRise> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
+    _delay?.cancel();
     _c.dispose();
     super.dispose();
   }
@@ -347,7 +352,7 @@ class _HPopBurstState extends State<HPopBurst> with SingleTickerProviderStateMix
       child: widget.child,
       builder: (context, child) {
         final t = _c.value;
-        final burstT = Curves.easeOut.transform(t);
+        final burstT = HMotion.standard.transform(t);
         final ring = t < 1
             ? Opacity(
                 opacity: (.9 * (1 - burstT)).clamp(0, 1),
@@ -401,9 +406,9 @@ class _SpecksPainter extends CustomPainter {
       final p = c + Offset(math.cos(a), math.sin(a)) * d;
       final s = 3.2 * (1 - t * .7);
       if (k.isEven) {
-        canvas.drawRect(Rect.fromCenter(center: p, width: s, height: s), red);
+        inkRect(canvas, Rect.fromCenter(center: p, width: s, height: s), red);
       } else {
-        canvas.drawCircle(p, s * .45, dot);
+        inkDot(canvas, p, s * .45, dot);
       }
     }
   }
@@ -481,14 +486,14 @@ class _DropsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final fade = (1 - t).clamp(0.0, 1.0);
-    final fall = Curves.easeIn.transform(t.clamp(0.0, 1.0));
+    final fall = HMotion.exit.transform(t.clamp(0.0, 1.0));
     final base = Offset(size.width / 2, size.height * .78);
     for (var k = 0; k < 3; k++) {
       final p = base + Offset((k - 1) * 4.5, 2 + (8 + 3.0 * k) * fall);
       if (k == 1) {
-        canvas.drawRect(Rect.fromCenter(center: p, width: 3.4, height: 3.4), Paint()..color = accent.withValues(alpha: fade));
+        inkRect(canvas, Rect.fromCenter(center: p, width: 3.4, height: 3.4), Paint()..color = accent.withValues(alpha: fade));
       } else {
-        canvas.drawCircle(p, 1.3, Paint()..color = ink.withValues(alpha: fade * .8));
+        inkDot(canvas, p, HInk.glyphDot, Paint()..color = ink.withValues(alpha: fade * .8));
       }
     }
   }
@@ -571,7 +576,7 @@ class _HFlashState extends State<HFlash> with SingleTickerProviderStateMixin {
       animation: _c,
       child: widget.child,
       builder: (context, child) {
-        final a = .14 * (1 - Curves.easeOut.transform(_c.value));
+        final a = .14 * (1 - HMotion.standard.transform(_c.value));
         if (a <= 0) return child!;
         return ColoredBox(color: accent.withValues(alpha: a), child: child);
       },
@@ -599,27 +604,14 @@ class HPressScale extends StatefulWidget {
 }
 
 class _HPressScaleState extends State<HPressScale> {
-  bool _down = false;
-
-  void _set(bool v) {
-    if (_down != v) setState(() => _down = v);
-  }
-
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onTap != null || widget.onLongPress != null;
-    Widget w = AnimatedScale(
-      scale: _down ? widget.scale : 1,
-      duration: Halftone.reduceMotion(context) ? Duration.zero : HalftoneDurations.press,
-      curve: kHalftoneEase,
-      child: widget.child,
-    );
+    // Round 12: the press sinks and ink gathers under the finger (HalftonePress), the same feedback as the rows
+    Widget w = HalftonePress(scale: widget.scale, enabled: enabled, child: widget.child);
     if (!enabled) return w;
     w = GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTapDown: (_) => _set(true),
-      onTapUp: (_) => _set(false),
-      onTapCancel: () => _set(false),
       onTap: widget.onTap,
       onLongPress: widget.onLongPress,
       child: w,

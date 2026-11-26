@@ -78,6 +78,7 @@ abstract final class LucideGlyphs {
   static const lGamepad2 = HalftoneGlyph(['M6 11L10 11', 'M8 9L8 13', 'M15 12L15.01 12', 'M18 10L18.01 10', 'M 17.32 5 H 6.68 a 4 4 0 0 0 -3.978 3.59 c -.006 .052 -.01 .101 -.017 .152 C 2.604 9.416 2 14.456 2 16 a 3 3 0 0 0 3 3 c 1 0 1.5 -.5 2 -1 l 1.414 -1.414 A 2 2 0 0 1 9.828 16 h 4.344 a 2 2 0 0 1 1.414 .586 L 17 18 c .5 .5 1 1 2 1 a 3 3 0 0 0 3 -3 c 0 -1.545 -.604 -6.584 -.685 -7.258 -.007 -.05 -.011 -.1 -.017 -.151 A 4 4 0 0 0 17.32 5 z']);
   static const lGauge = HalftoneGlyph(['m 12 14 4 -4', 'M 3.34 19 a 10 10 0 1 1 17.32 0']);
   static const lGlobe = HalftoneGlyph(['M 12 2 a 14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0 -20', 'M 2 12 h 20'], circles: [(12, 12, 10)]);
+  static const lGrip = HalftoneGlyph([], circles: [(12, 5, 1), (19, 5, 1), (5, 5, 1), (12, 12, 1), (19, 12, 1), (5, 12, 1), (12, 19, 1), (19, 19, 1), (5, 19, 1)]);
   static const lGripHorizontal = HalftoneGlyph([], circles: [(12, 9, 1), (19, 9, 1), (5, 9, 1), (12, 15, 1), (19, 15, 1), (5, 15, 1)]);
   static const lGripVertical = HalftoneGlyph([], circles: [(9, 12, 1), (9, 5, 1), (9, 19, 1), (15, 12, 1), (15, 5, 1), (15, 19, 1)]);
   static const lHash = HalftoneGlyph(['M4 9L20 9', 'M4 15L20 15', 'M10 3L8 21', 'M16 3L14 21']);
@@ -520,4 +521,5 @@ abstract final class HSettingIcons {
   static const darkUntil = LucideGlyphs.lSunrise;
   static const lineHeight = LucideGlyphs.lUnfoldVertical;
   static const haptics = LucideGlyphs.lVibrate;
+  static const paper = LucideGlyphs.lGrip;
 }

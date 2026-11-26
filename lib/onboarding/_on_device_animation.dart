@@ -3,6 +3,7 @@ import 'package:quax/halftone/icons.dart';
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:quax/halftone/tokens.dart';
 import 'package:pref/pref.dart';
 import 'package:quax/constants.dart';
 import 'package:quax/onboarding/_page.dart';
@@ -45,14 +46,14 @@ class _OnDeviceAnimationState extends State<OnDeviceAnimation> with SingleTicker
     super.dispose();
   }
 
-  Animation<double> _interval(double begin, double end, [Curve curve = Curves.easeInOut]) => CurvedAnimation(
+  Animation<double> _interval(double begin, double end, [Curve curve = HMotion.standard]) => CurvedAnimation(
     parent: _controller,
     curve: Interval(begin, end, curve: curve),
   );
 
   Widget _droppedIcon(int index, Color color) {
     final start = 0.46 + index * 0.08;
-    final progress = _interval(start, start + 0.14, Curves.easeOutBack);
+    final progress = _interval(start, start + 0.14, HMotion.settle);
     final top = lerpDouble(-40, 52.0 + index * 40, progress.value)!;
     return Positioned(
       top: top,
@@ -73,7 +74,7 @@ class _OnDeviceAnimationState extends State<OnDeviceAnimation> with SingleTicker
       child: Opacity(
         opacity: _interval(0.74, 0.86).value,
         child: Transform.scale(
-          scale: _interval(0.74, 1, Curves.easeOutBack).value,
+          scale: _interval(0.74, 1, HMotion.settle).value,
           // Halftone: a flat square ink plate rather than a round avatar
           child: Container(
             width: 52,
@@ -110,7 +111,7 @@ class _OnDeviceAnimationState extends State<OnDeviceAnimation> with SingleTicker
                     child: CustomPaint(
                       painter: _PhonePainter(
                         outline: _interval(0, 0.4).value,
-                        homeIndicator: _interval(0.38, 0.48, Curves.easeOut).value,
+                        homeIndicator: _interval(0.38, 0.48, HMotion.standard).value,
                         color: colors.primary,
                       ),
                     ),

@@ -19,6 +19,7 @@ import 'dart:ui' show PathMetric;
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/halftone/doodles.dart';
 import 'package:quax/halftone/strings.dart';
+import 'package:quax/halftone/texture.dart';
 import 'package:quax/halftone/tokens.dart';
 
 Paint _stroke(Color c, double w) => Paint()
@@ -78,7 +79,7 @@ class HalftoneDotLoader extends StatefulWidget {
 class HalftoneDotLoaderState extends State<HalftoneDotLoader>
     with SingleTickerProviderStateMixin, _LoopingTicker<HalftoneDotLoader> {
   @override
-  Duration get period => const Duration(milliseconds: 1100);
+  Duration get period => HMotion.loop;
 
   bool get isMoving => loop.isAnimating;
 
@@ -119,9 +120,9 @@ class _ScanPainter extends CustomPainter {
       final c = Offset(6 + 8.0 * i, 6);
       if (d < .5) {
         final side = 5.5 + 2 * swell;
-        canvas.drawRect(Rect.fromCenter(center: c, width: side, height: side), _fill(accent));
+        inkRect(canvas, Rect.fromCenter(center: c, width: side, height: side), _fill(accent));
       } else {
-        canvas.drawCircle(c, 1.4 + 1.6 * swell, dot);
+        inkDot(canvas, c, 1.4 + 1.6 * swell, dot);
       }
     }
   }
@@ -161,7 +162,7 @@ class HalftoneDotRing extends StatefulWidget {
 class HalftoneDotRingState extends State<HalftoneDotRing>
     with SingleTickerProviderStateMixin, _LoopingTicker<HalftoneDotRing> {
   @override
-  Duration get period => const Duration(milliseconds: 1200);
+  Duration get period => HMotion.loop;
 
   bool get isMoving => loop.isAnimating;
 
@@ -236,7 +237,7 @@ class _RingPainter extends CustomPainter {
       final lit = (v.clamp(0.0, 1.0) * n);
       for (var i = 0; i < n; i++) {
         final on = _c01(lit - i);
-        canvas.drawCircle(at(i), dotR * (1 + .25 * on), _fill(Color.lerp(track, color, on)!));
+        inkDot(canvas, at(i), dotR * (1 + .25 * on), _fill(Color.lerp(track, color, on)!));
       }
       return;
     }
@@ -246,10 +247,10 @@ class _RingPainter extends CustomPainter {
       final behind = (head - i) % n;
       if (behind < .5 || behind > n - .5) {
         final side = dotR * 3;
-        canvas.drawRect(Rect.fromCenter(center: at(i), width: side, height: side), _fill(accent));
+        inkRect(canvas, Rect.fromCenter(center: at(i), width: side, height: side), _fill(accent));
       } else {
         final k = _c01(1 - behind / 6);
-        canvas.drawCircle(at(i), dotR * (.6 + .6 * k), _fill(Color.lerp(track, color, k)!));
+        inkDot(canvas, at(i), dotR * (.6 + .6 * k), _fill(Color.lerp(track, color, k)!));
       }
     }
   }
@@ -289,20 +290,20 @@ class HalftoneSearchArt extends StatelessWidget {
         final p = Offset(16 + col * 8.0, 22 + row * 8.0);
         final base = .6 + 1.2 * (col / 11);
         final inside = (p - center).distance < glass - 2;
-        canvas.drawCircle(p, inside ? base * 1.8 : base, inside ? _fill(h.ink) : dot);
+        inkDot(canvas, p, inside ? base * 1.8 : base, inside ? _fill(h.ink) : dot);
       }
     }
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate(wobble);
-    canvas.drawCircle(Offset.zero, glass, _stroke(h.ink, 2));
+    inkDot(canvas, Offset.zero, glass, _stroke(h.ink, 2));
     canvas.translate(glass * .72, glass * .72);
     canvas.drawPath(svgPath(_handle), _stroke(h.ink, 3.2));
     canvas.restore();
     // nothing found: the square drops on the rule at the end of each pass
     final drop = kHalftoneOvershoot.transform(_c01((t - .78) / .22));
     if (drop > 0) {
-      canvas.drawRect(Rect.fromLTWH(96, 77 - 9 - 16 * (1 - drop), 9, 9), _fill(h.accent.withValues(alpha: _c01(drop * 3))));
+      inkRect(canvas, Rect.fromLTWH(96, 77 - 9 - 16 * (1 - drop), 9, 9), _fill(h.accent.withValues(alpha: _c01(drop * 3))));
     }
   }
 
@@ -311,7 +312,7 @@ class HalftoneSearchArt extends StatelessWidget {
         size: Size(width, width * 88 / 120),
         viewBox: const Size(120, 88),
         loops: 2,
-        duration: const Duration(milliseconds: 2200),
+        duration: HMotion.ambient,
         paint: paintFrame,
       );
 }
@@ -340,13 +341,13 @@ class HalftoneListEnd extends StatelessWidget {
       final r = (2.2 - .55 * k) * show;
       final dx = gap - 8 - 11.0 * k;
       final p = _fill(h.mute);
-      canvas.drawCircle(Offset(mid - dx - 4, y), r, p);
-      canvas.drawCircle(Offset(mid + dx + 4, y), r, p);
+      inkDot(canvas, Offset(mid - dx - 4, y), r, p);
+      inkDot(canvas, Offset(mid + dx + 4, y), r, p);
     }
     final drop = kHalftoneOvershoot.transform(_c01((t - .62) / .38));
     if (drop > 0) {
       const side = 8.0;
-      canvas.drawRect(
+      inkRect(canvas, 
           Rect.fromCenter(center: Offset(mid, y - 14 * (1 - drop)), width: side, height: side),
           _fill(h.accent.withValues(alpha: _c01(drop * 3))));
     }
@@ -369,7 +370,7 @@ class HalftoneListEnd extends StatelessWidget {
               return HalftoneDoodle(
                 size: Size(w, 24),
                 viewBox: Size(w, 24),
-                duration: const Duration(milliseconds: 1100),
+                duration: HMotion.loop,
                 paint: paintFrame,
               );
             }),
@@ -401,7 +402,7 @@ class HalftoneSpaceWave extends StatelessWidget {
       key: const ValueKey('halftone-space-wave'),
       size: Size(height * 24 / 11, height),
       viewBox: const Size(24, 11),
-      duration: const Duration(milliseconds: 1400),
+      duration: HMotion.loop,
       loops: 3,
       paint: (canvas, size, t, h) {
         final dot = _fill(ink ?? h.accent);
@@ -411,7 +412,7 @@ class HalftoneSpaceWave extends StatelessWidget {
           for (var row = 0; row < 3; row++) {
             final on = row < lit;
             final y = 9.5 - row * 4.0;
-            canvas.drawCircle(Offset(2 + col * 4.0, y), on ? 1.5 : .6, on ? dot : _fill((ink ?? h.accent).withValues(alpha: .3)));
+            inkDot(canvas, Offset(2 + col * 4.0, y), on ? 1.5 : .6, on ? dot : _fill((ink ?? h.accent).withValues(alpha: .3)));
           }
         }
       },
@@ -440,7 +441,7 @@ class HDrawCheck extends StatefulWidget {
 
 class HDrawCheckState extends State<HDrawCheck> with SingleTickerProviderStateMixin {
   late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 900), value: 1);
+      AnimationController(vsync: this, duration: HMotion.extraLong, value: 1);
 
   bool get isMoving => _c.isAnimating;
 
@@ -508,7 +509,7 @@ class _CheckPainter extends CustomPainter {
       for (var k = 0; k < 3; k++) {
         final a = -math.pi / 2 + (k - 1) * .7;
         final p = const Offset(19, 7.5) + Offset(math.cos(a), math.sin(a)) * (2 + 6 * pop);
-        canvas.drawCircle(p, 1.3 * (1 - pop), Paint()..color = (k == 1 ? accent : ink).withValues(alpha: 1 - pop));
+        inkDot(canvas, p, HInk.glyphDot * (1 - pop), Paint()..color = (k == 1 ? accent : ink).withValues(alpha: 1 - pop));
       }
     }
   }

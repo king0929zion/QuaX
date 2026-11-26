@@ -1,6 +1,7 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quax/halftone/motion_art.dart';
+import 'package:quax/halftone/texture.dart';
 import 'package:quax/halftone/tokens.dart';
 import 'package:quax/halftone/motion_art_r11.dart';
 
@@ -29,7 +30,7 @@ class _TweetPhotoState extends State<TweetPhoto> with SingleTickerProviderStateM
   Animation<double>? _doubleClickAnimation;
   late void Function() _doubleClickAnimationListener;
   late final AnimationController _doubleClickAnimationController =
-      AnimationController(duration: const Duration(milliseconds: 150), vsync: this);
+      AnimationController(duration: HMotion.short, vsync: this);
 
   /// Round 11: where the last double tap landed in the viewer, and how many there were (each plays the pulse once).
   Offset? _pulseAt;
@@ -90,9 +91,13 @@ class _TweetPhotoState extends State<TweetPhoto> with SingleTickerProviderStateM
         enableSlideOutPage: widget.pullToClose,
         // Round 10: while the picture loads, a halftone scan on the soft plane instead of a round spinner; the loaded
         // and failed states keep the package's own handling
-        loadStateChanged: (state) => state.extendedImageLoadState == LoadState.loading
-            ? HalftonePhotoLoading(onDark: widget.pullToClose)
-            : null,
+        loadStateChanged: (state) => switch (state.extendedImageLoadState) {
+              LoadState.loading => HalftonePhotoLoading(onDark: widget.pullToClose),
+              // Round 12: a photo that just arrived comes up from the plate; one already in memory shows at once
+              LoadState.completed => HalftoneImageFade(
+                  synchronous: state.wasSynchronouslyLoaded, child: state.completedWidget),
+              _ => null,
+            },
         initGestureConfigHandler: (state) {
           return GestureConfig(
             inPageView: widget.inPageView,
